@@ -24,7 +24,9 @@ export function validateRelease({identity, bytes, evidence, manifest, version, c
   validateRuntimeEvidence(evidence.reports, identity);
   assert.equal(manifest.name, identity.name);
   assert.equal(manifest.version, version);
-  assert.equal(manifest.repository, "https://github.com/runetree/runetree-ts");
+  // Package managers may normalize the source shorthand into a repository object.
+  const repositoryUrl = typeof manifest.repository === "string" ? manifest.repository : manifest.repository?.url;
+  assert.equal(repositoryUrl, "https://github.com/runetree/runetree-ts", "Wrong package repository");
   assert.equal(manifest.publishConfig?.tag, "alpha");
   assert.equal(manifest.publishConfig?.access, "public");
   assert.equal(manifest.publishConfig?.registry, "https://registry.npmjs.org/");

@@ -36,3 +36,17 @@ test.each(["private", "commit", "version", "bytes", "evidence", "runtime", "tag"
   if (fault === "packedVersion") data.manifest.version = "0.9.4-alpha.2";
   expect(() => validateRelease(data)).toThrow();
 });
+
+// pnpm pack normalizes the source repository string into this object in the hosted archive.
+test("accepts the packed Git repository object without weakening URL validation", () => {
+  const data = release();
+  data.manifest.repository = {type: "git", url: "https://github.com/runetree/runetree-ts"};
+  expect(() => validateRelease(data)).not.toThrow();
+});
+
+test.each([undefined, {}, {type: "git", url: "https://github.com/other/runetree-ts"},
+  "https://github.com/runetree/runetree-ts-fork"])("rejects a missing or different packed repository: %j", repository => {
+  const data = release();
+  data.manifest.repository = repository;
+  expect(() => validateRelease(data)).toThrow();
+});
