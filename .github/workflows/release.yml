@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
+# SPDX-License-Identifier: Apache-2.0
+name: npm alpha release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact alpha version from package.json
+        required: true
+        default: 0.9.4-alpha.1
+        type: string
+      publish:
+        description: Publish the qualified archive to npm (requires configured trusted publisher)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-alpha-release
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    uses: ./.github/workflows/library.yml
+  release:
+    needs: qualify
+    if: github.ref == 'refs/heads/main' && github.repository == 'runetree/runetree-ts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Install publishing CLI
+        run: npm install --global npm@11.21.0
+      - uses: actions/download-artifact@v7
+        with:
+          name: library-package-ubuntu-latest
+          path: tmp/release/package
+      - uses: actions/download-artifact@v7
+        with:
+          name: runtime-support
+          path: tmp/release/evidence
+      - name: Verify qualified archive and runtime evidence
+        run: node scripts/verify-npm-release.mjs tmp/release/package tmp/release/evidence
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      - name: Preview exact package without rebuilding
+        run: npm publish ./tmp/release/package/package.tgz --dry-run --ignore-scripts --tag alpha --access public
+      - name: Publish exact qualified package
+        if: inputs.publish
+        run: npm publish ./tmp/release/package/package.tgz --ignore-scripts --tag alpha --access public --provenance

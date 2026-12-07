@@ -102,7 +102,6 @@ Each rule below has an anchor made from its ID with dots replaced by hyphens, fo
 | <a id="doc-lang"></a>`doc.lang` | `invalid_jd` | — |
 | <a id="doc-lang-set"></a>`doc.lang.set` | `internal_validator` | — |
 | <a id="doc-name-lang-type"></a>`doc.name-lang.type` | `operation_failed` | — |
-| <a id="doc-name-file"></a>`doc.name.file` | `invalid_jd` | `name` |
 | <a id="doc-name-set"></a>`doc.name.set` | `internal_validator` | — |
 | <a id="doc-roots-duplicate"></a>`doc.roots.duplicate` | `invalid_jd` | — |
 | <a id="doc-runeset-init"></a>`doc.runeset.init` | `invalid_jd` | `name` |

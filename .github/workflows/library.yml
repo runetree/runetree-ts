@@ -4,6 +4,7 @@ name: Library
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -34,6 +35,8 @@ jobs:
           run_install: false
       - name: Frozen development dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generated error rules and documentation
+        run: pnpm run errors:check
       - name: Type checking
         run: pnpm run typecheck
       - name: Repository tests (corpus excluded)

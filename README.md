@@ -45,3 +45,5 @@ RuneTree combines a human-readable portable JSON file format with a live, contin
 ## License & Project Status
 
 Apache-2.0. See the included [LICENSE](LICENSE) file.
+
+Release maintainers: see [Publishing the npm alpha](docs/publishing.md) for qualification, initial package creation, and manual trusted publishing.
