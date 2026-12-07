@@ -1,0 +1,238 @@
+{
+  "generatedAt": "2026-12-06T22:19:18.810Z",
+  "platform": "linux-x64",
+  "hostNode": "v22.23.5",
+  "packageVersion": "0.9.4-alpha.1",
+  "summary": {
+    "passedTargets": 4,
+    "failedTargets": 0,
+    "skippedTargets": 0
+  },
+  "results": [
+    {
+      "target": "node-v22.23.5 (dist/index.js ESM)",
+      "version": "0.9.4-alpha.1",
+      "ok": true,
+      "passed": 9,
+      "failed": 0,
+      "total": 9,
+      "checks": [
+        {
+          "name": "exports-and-crypto-info",
+          "ok": true,
+          "durationMs": 3.688
+        },
+        {
+          "name": "define-and-typed-runeset",
+          "ok": true,
+          "durationMs": 27.035
+        },
+        {
+          "name": "create-tree-and-domain-fields",
+          "ok": true,
+          "durationMs": 31.237
+        },
+        {
+          "name": "live-validation-and-rollback-invariants",
+          "ok": true,
+          "durationMs": 4.84
+        },
+        {
+          "name": "transactional-manage-commit-and-rollback",
+          "ok": true,
+          "durationMs": 9.388
+        },
+        {
+          "name": "portable-rtj-utf8-roundtrip-with-expect",
+          "ok": true,
+          "durationMs": 17.943
+        },
+        {
+          "name": "expect-mismatch-and-version-policy",
+          "ok": true,
+          "durationMs": 32.413
+        },
+        {
+          "name": "untrusted-input-security-guards",
+          "ok": true,
+          "durationMs": 0.611
+        },
+        {
+          "name": "schema-only-document-roundtrip",
+          "ok": true,
+          "durationMs": 22.808
+        }
+      ]
+    },
+    {
+      "target": "node-v22.23.5 (require(ESM) dist/index.js)",
+      "version": "0.9.4-alpha.1",
+      "ok": true,
+      "passed": 10,
+      "failed": 0,
+      "total": 10,
+      "checks": [
+        {
+          "name": "exports-and-crypto-info",
+          "ok": true,
+          "durationMs": 0.147
+        },
+        {
+          "name": "define-and-typed-runeset",
+          "ok": true,
+          "durationMs": 3.517
+        },
+        {
+          "name": "create-tree-and-domain-fields",
+          "ok": true,
+          "durationMs": 10.547
+        },
+        {
+          "name": "live-validation-and-rollback-invariants",
+          "ok": true,
+          "durationMs": 1.342
+        },
+        {
+          "name": "transactional-manage-commit-and-rollback",
+          "ok": true,
+          "durationMs": 2.352
+        },
+        {
+          "name": "portable-rtj-utf8-roundtrip-with-expect",
+          "ok": true,
+          "durationMs": 10.082
+        },
+        {
+          "name": "expect-mismatch-and-version-policy",
+          "ok": true,
+          "durationMs": 24.033
+        },
+        {
+          "name": "untrusted-input-security-guards",
+          "ok": true,
+          "durationMs": 0.288
+        },
+        {
+          "name": "schema-only-document-roundtrip",
+          "ok": true,
+          "durationMs": 15.025
+        },
+        {
+          "name": "single-instance-import-require-extend-identity",
+          "ok": true,
+          "durationMs": 2.688
+        }
+      ]
+    },
+    {
+      "target": "node-v22.23.5 (dist/runetree.esm.js)",
+      "version": "0.9.4-alpha.1",
+      "ok": true,
+      "passed": 9,
+      "failed": 0,
+      "total": 9,
+      "checks": [
+        {
+          "name": "exports-and-crypto-info",
+          "ok": true,
+          "durationMs": 0.276
+        },
+        {
+          "name": "define-and-typed-runeset",
+          "ok": true,
+          "durationMs": 21.445
+        },
+        {
+          "name": "create-tree-and-domain-fields",
+          "ok": true,
+          "durationMs": 28.023
+        },
+        {
+          "name": "live-validation-and-rollback-invariants",
+          "ok": true,
+          "durationMs": 3.847
+        },
+        {
+          "name": "transactional-manage-commit-and-rollback",
+          "ok": true,
+          "durationMs": 9.428
+        },
+        {
+          "name": "portable-rtj-utf8-roundtrip-with-expect",
+          "ok": true,
+          "durationMs": 14.32
+        },
+        {
+          "name": "expect-mismatch-and-version-policy",
+          "ok": true,
+          "durationMs": 26.154
+        },
+        {
+          "name": "untrusted-input-security-guards",
+          "ok": true,
+          "durationMs": 0.496
+        },
+        {
+          "name": "schema-only-document-roundtrip",
+          "ok": true,
+          "durationMs": 18.556
+        }
+      ]
+    },
+    {
+      "target": "web-only-vm-isolate (dist/runetree.umd.js)",
+      "version": "0.9.4-alpha.1",
+      "ok": true,
+      "passed": 9,
+      "failed": 0,
+      "total": 9,
+      "checks": [
+        {
+          "name": "exports-and-crypto-info",
+          "ok": true,
+          "durationMs": 0.358
+        },
+        {
+          "name": "define-and-typed-runeset",
+          "ok": true,
+          "durationMs": 24.58
+        },
+        {
+          "name": "create-tree-and-domain-fields",
+          "ok": true,
+          "durationMs": 34.721
+        },
+        {
+          "name": "live-validation-and-rollback-invariants",
+          "ok": true,
+          "durationMs": 4.444
+        },
+        {
+          "name": "transactional-manage-commit-and-rollback",
+          "ok": true,
+          "durationMs": 9.127
+        },
+        {
+          "name": "portable-rtj-utf8-roundtrip-with-expect",
+          "ok": true,
+          "durationMs": 22.184
+        },
+        {
+          "name": "expect-mismatch-and-version-policy",
+          "ok": true,
+          "durationMs": 38.53
+        },
+        {
+          "name": "untrusted-input-security-guards",
+          "ok": true,
+          "durationMs": 0.645
+        },
+        {
+          "name": "schema-only-document-roundtrip",
+          "ok": true,
+          "durationMs": 27.926
+        }
+      ]
+    }
+  ]
+}

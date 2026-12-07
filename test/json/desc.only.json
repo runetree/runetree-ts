@@ -1,0 +1,28 @@
+{
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "descName",
+    "uniqId": "00000000-0000-0000-0000-000000000000"
+  },
+  "runes": [
+    {
+      "id": 1,
+      "name": "dataEnt",
+      "fields": [
+        2
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "id": 2,
+      "key": "someValue",
+      "type": "str",
+      "constraint": {
+        "maxLength": 63
+      }
+    }
+  ],
+  "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+}

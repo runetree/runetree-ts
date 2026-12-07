@@ -1,0 +1,218 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "projectWorkspace.json",
+    "uniqId": "11111111-1111-4111-8111-111111111111",
+    "created": 1793491200000,
+    "modified": 1793491200000
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "projectWorkspace_desc",
+      "uniqId": "11111111-1111-4111-8111-111111111112",
+      "created": 1793491200000,
+      "modified": 1793491200000
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "title",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1
+        }
+      },
+      {
+        "id": 3,
+        "key": "notes",
+        "type": "str"
+      },
+      {
+        "id": 4,
+        "key": "enabled",
+        "type": "bool"
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "workspace",
+        "fields": [
+          2,
+          3
+        ],
+        "childIds": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "dataInfo": true
+      },
+      {
+        "id": 2,
+        "name": "memo",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2,
+          3
+        ],
+        "dataInfo": true
+      },
+      {
+        "id": 3,
+        "name": "profile",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2
+        ],
+        "dataInfo": true,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "id": 4,
+        "name": "settings",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2,
+          4
+        ],
+        "dataInfo": true,
+        "maxCount": 1
+      },
+      {
+        "id": 5,
+        "name": "owner",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2
+        ],
+        "dataInfo": true,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "id": 6,
+        "name": "task",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2,
+          3
+        ],
+        "dataInfo": true,
+        "minCount": 1
+      }
+    ],
+    "version": 1
+  },
+  "data": [
+    {
+      "stave": "workspace",
+      "rune": 1,
+      "rtInfo": {
+        "name": "workspace",
+        "uniqId": "SpMa0wXCRniJaST4Vr0WFw",
+        "created": 1794460097402,
+        "modified": 1794460097402
+      },
+      "title": "Website launch",
+      "notes": "Optional workspace notes",
+      "branches": [
+        {
+          "stave": "kickoff",
+          "rune": 2,
+          "rtInfo": {
+            "name": "kickoff",
+            "uniqId": "wrjXedvwQoqkDSIFznvtWA",
+            "created": 1794460097402,
+            "modified": 1794460097402
+          },
+          "title": "Kickoff memo",
+          "notes": "Optional memo body"
+        },
+        {
+          "stave": "review",
+          "rune": 2,
+          "rtInfo": {
+            "name": "review",
+            "uniqId": "6NusVHqvQyq7DDtWSzxERA",
+            "created": 1794460097402,
+            "modified": 1794460097402
+          },
+          "title": "Review memo"
+        },
+        {
+          "stave": "profile",
+          "rune": 3,
+          "rtInfo": {
+            "name": "profile",
+            "uniqId": "gVDkrSEAT3qKhxQ5XPrtwg",
+            "created": 1794460097402,
+            "modified": 1794460097402
+          },
+          "title": "Required project profile"
+        },
+        {
+          "stave": "settings",
+          "rune": 4,
+          "rtInfo": {
+            "name": "settings",
+            "uniqId": "IPZFQ4ERTI-yELmTVD_7NA",
+            "created": 1794460097402,
+            "modified": 1794460097402
+          },
+          "title": "Optional Single Rune settings",
+          "enabled": true
+        },
+        {
+          "stave": "owner",
+          "rune": 5,
+          "rtInfo": {
+            "name": "owner",
+            "uniqId": "GSULCCVPQIKK3OL_1AB7TQ",
+            "created": 1794460097402,
+            "modified": 1794460097402
+          },
+          "title": "Exactly one project owner"
+        },
+        {
+          "stave": "prepare",
+          "rune": 6,
+          "rtInfo": {
+            "name": "prepare",
+            "uniqId": "y1LrGLmcSku6enTwScNURw",
+            "created": 1794460097402,
+            "modified": 1794460097402
+          },
+          "title": "Prepare launch",
+          "notes": "At least one task must remain"
+        },
+        {
+          "stave": "publish",
+          "rune": 6,
+          "rtInfo": {
+            "name": "publish",
+            "uniqId": "AflaX7daT8C236kWeh6HPA",
+            "created": 1794460097402,
+            "modified": 1794460097402
+          },
+          "title": "Publish website"
+        }
+      ]
+    }
+  ]
+}

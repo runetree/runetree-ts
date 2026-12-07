@@ -1,0 +1,223 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "runeStructures.rtj",
+    "uniqId": "22222222-2222-4222-8222-222222222221",
+    "created": 1793491200000,
+    "modified": 1793491200000
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "runeStructures",
+      "uniqId": "22222222-2222-4222-8222-222222222222",
+      "created": 1793491200000,
+      "modified": 1793491200000
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "title",
+        "type": "str"
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "memo",
+        "fields": [
+          2
+        ]
+      },
+      {
+        "id": 2,
+        "name": "requiredRune",
+        "fields": [
+          2
+        ],
+        "minCount": 1
+      },
+      {
+        "id": 3,
+        "name": "singleRune",
+        "fields": [
+          2
+        ],
+        "maxCount": 1
+      },
+      {
+        "id": 4,
+        "name": "requiredSingleRune",
+        "fields": [
+          2
+        ],
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "id": 5,
+        "name": "listRune",
+        "fields": [
+          2
+        ],
+        "childKeys": "indexed",
+        "childIds": [
+          9
+        ]
+      },
+      {
+        "id": 6,
+        "name": "requiredListRune",
+        "fields": [
+          2
+        ],
+        "childKeys": "indexed",
+        "childIds": [
+          9
+        ],
+        "minCount": 1
+      },
+      {
+        "id": 7,
+        "name": "singleListRune",
+        "fields": [
+          2
+        ],
+        "childKeys": "indexed",
+        "childIds": [
+          9
+        ],
+        "maxCount": 1
+      },
+      {
+        "id": 8,
+        "name": "requiredSingleListRune",
+        "fields": [
+          2
+        ],
+        "childKeys": "indexed",
+        "childIds": [
+          10
+        ],
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "id": 9,
+        "name": "entry",
+        "fields": [
+          2
+        ],
+        "parentIds": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "id": 10,
+        "name": "row",
+        "fields": [
+          2
+        ],
+        "parentIds": [
+          8
+        ],
+        "childKeys": "indexed",
+        "childIds": [
+          11
+        ],
+        "minCount": 1
+      },
+      {
+        "id": 11,
+        "name": "cell",
+        "fields": [
+          2
+        ],
+        "parentIds": [
+          10
+        ],
+        "minCount": 1
+      }
+    ],
+    "version": 1
+  },
+  "data": [
+    {
+      "rune": 1,
+      "stave": "memo",
+      "title": "Memo"
+    },
+    {
+      "rune": 2,
+      "stave": "requiredRune",
+      "title": "Task"
+    },
+    {
+      "rune": 3,
+      "stave": "singleRune",
+      "title": "Settings"
+    },
+    {
+      "rune": 4,
+      "stave": "requiredSingleRune",
+      "title": "Profile"
+    },
+    {
+      "rune": 5,
+      "stave": "listRune",
+      "title": "Reading queue",
+      "branches": [
+        {
+          "rune": 9,
+          "stave": "rtIdx0",
+          "title": "First entry"
+        }
+      ]
+    },
+    {
+      "rune": 6,
+      "stave": "requiredListRune",
+      "title": "Workflow",
+      "branches": [
+        {
+          "rune": 9,
+          "stave": "rtIdx0",
+          "title": "First entry"
+        }
+      ]
+    },
+    {
+      "rune": 7,
+      "stave": "singleListRune",
+      "title": "Saved queue",
+      "branches": [
+        {
+          "rune": 9,
+          "stave": "rtIdx0",
+          "title": "First entry"
+        }
+      ]
+    },
+    {
+      "rune": 8,
+      "stave": "requiredSingleListRune",
+      "title": "Board",
+      "branches": [
+        {
+          "rune": 10,
+          "stave": "rtIdx0",
+          "title": "First row",
+          "branches": [
+            {
+              "rune": 11,
+              "stave": "rtIdx0",
+              "title": "First cell"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

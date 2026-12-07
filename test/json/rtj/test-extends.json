@@ -1,0 +1,190 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "rtInfo": {
+      "created": 1701390090598,
+      "modified": 1701390090598,
+      "name": "extends",
+      "uniqId": "8012a533-d011-481f-925a-523cc28641c0"
+    },
+    "runes": [
+      {
+        "id": 1,
+        "name": "alpha",
+        "fields": [
+          2,
+          3
+        ],
+        "parentIds": [
+          0
+        ],
+        "props": {
+          "all": false,
+          "bil": "name",
+          "can": 3
+        }
+      },
+      {
+        "id": 2,
+        "name": "beta",
+        "extendIds": [
+          1
+        ],
+        "fields": [
+          4
+        ],
+        "parentIds": [
+          0
+        ],
+        "props": {
+          "all": true,
+          "jeb": 7
+        }
+      },
+      {
+        "id": 3,
+        "name": "gamma",
+        "extendIds": [
+          2
+        ],
+        "fields": [
+          5
+        ],
+        "parentIds": [
+          0
+        ]
+      },
+      {
+        "id": 4,
+        "name": "delta",
+        "extendIds": [
+          3
+        ],
+        "fields": [
+          6
+        ],
+        "parentIds": [
+          0
+        ]
+      },
+      {
+        "id": 5,
+        "name": "gamma_sub",
+        "extendIds": [
+          3
+        ],
+        "fields": [
+          7
+        ],
+        "parentIds": [
+          0
+        ],
+        "props": {
+          "dad": 32
+        }
+      },
+      {
+        "id": 6,
+        "name": "beta_and_gamma_sub",
+        "extendIds": [
+          2,
+          5
+        ],
+        "fields": [
+          8
+        ],
+        "parentIds": [
+          0
+        ],
+        "props": {
+          "jeb": 2,
+          "all": 4
+        }
+      }
+    ],
+    "fields": [
+      {
+        "id": 2,
+        "key": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "id": 3,
+        "key": "keyName3",
+        "type": "str",
+        "constraint": {
+          "maxLength": 299
+        }
+      },
+      {
+        "id": 4,
+        "key": "keyName4",
+        "type": "numb"
+      },
+      {
+        "id": 5,
+        "key": "keyName5",
+        "type": "numb"
+      },
+      {
+        "id": 6,
+        "key": "keyName6",
+        "type": "str",
+        "constraint": {
+          "maxLength": 299
+        }
+      },
+      {
+        "id": 7,
+        "key": "keyName7",
+        "type": "numb"
+      },
+      {
+        "id": 8,
+        "key": "keyName8",
+        "type": "numb"
+      }
+    ],
+    "lang": "en",
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "test-extends.json",
+    "uniqId": "76e52221-9dd0-439a-bebf-7dcff279740e"
+  },
+  "data": [
+    {
+      "rune": 1,
+      "stave": "home1",
+      "title": "Home1"
+    },
+    {
+      "rune": 2,
+      "stave": "home2",
+      "title": "Home2"
+    },
+    {
+      "rune": 3,
+      "stave": "home3",
+      "title": "Home3"
+    },
+    {
+      "rune": 4,
+      "stave": "home4",
+      "title": "Home4"
+    },
+    {
+      "rune": 5,
+      "stave": "home5",
+      "title": "Home5"
+    },
+    {
+      "rune": 6,
+      "stave": "home6",
+      "title": "Home6"
+    }
+  ]
+}

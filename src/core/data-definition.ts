@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
+// SPDX-License-Identifier: Apache-2.0
+
+import {isArray} from "./aliases.js";
+import type {RuneDataJD} from "./interfaces.js";
+import {assertCoreSD, assertDataKeys} from "./restrict.js";
+import {isInfo} from "./validators.js";
+import {isStave} from "./field-types.js";
+import {hasUniqKeys} from "../util/verify.js";
+import {isObjectOrFunction} from "../util/std-funcs.js";
+import {createValidError, ruleMessage} from "../util/error.js";
+
+/** Shape checks for RuneDataJD input (RuneData[STORAGE_ASSERT]): identity, rtInfo, branches, and field keys. */
+export function assertDataJD(inData: RuneDataJD) {
+  if (!isObjectOrFunction(inData)) {
+    throw createValidError("record.shape", undefined, "RuneData");
+  } else {
+    assertCoreSD(inData, "RuneData");
+  }
+
+  const info = inData.rtInfo;
+  if (info && !isInfo(info, true)) {
+    // Compact metadata names must be valid keys; name that problem when it is the only one.
+    if (typeof info.name === "string" && !isStave(info.name) && isInfo({...info, name: inData.stave}, true)) {
+      throw createValidError("record.info.name", {name: info.name}, "RuneData");
+    }
+    throw new Error(ruleMessage("record.info.invalid", {stave: inData.stave}));
+  } else if (info && info.name !== inData.stave) {
+    throw createValidError("record.info.stave-mismatch", undefined, "RuneData");
+  }
+
+  if (inData.branches) {
+    if (isArray(inData.branches)) {
+      if (inData.branches.length > 1 && !hasUniqKeys(inData.branches, true)) {
+        throw createValidError("record.children.duplicate", {stave: inData.stave}, "RuneData");
+      } else {
+        for (const subDataJD of inData.branches) {
+          assertDataJD(subDataJD);
+        }
+      }
+    } else {
+      throw createValidError("record.branches.array", undefined, "RuneData." + inData.stave);
+    }
+  }
+
+  if (!assertDataKeys(inData)) {
+    throw createValidError("record.keys.validate", undefined, "RuneData." + inData.stave);
+  }
+}

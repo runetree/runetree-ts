@@ -1,0 +1,131 @@
+[
+  {
+    "id": "multiple-rounded",
+    "path": "fixtures/multiple-rounded.rtj",
+    "sha256": "a00bfbed57dfe1b92236d0313ad4fbce8957f15b7014547db6125cff7dc5f8f8",
+    "expected": "accept",
+    "storedValue": 6
+  },
+  {
+    "id": "multiple-negative",
+    "path": "fixtures/multiple-negative.rtj",
+    "sha256": "76400f07bbdeb77a700b6b4b2e3cf8e5602527e80018b2cdb26482beb78a4110",
+    "expected": "accept",
+    "storedValue": -6
+  },
+  {
+    "id": "multiple-underflow",
+    "path": "fixtures/multiple-underflow.rtj",
+    "sha256": "da1690f1db72a464d1958f754eb29d9ff7ed9bbfaeeefc9f79a1de48f6184494",
+    "expected": "accept",
+    "storedValue": 0
+  },
+  {
+    "id": "multiple-remainder",
+    "path": "fixtures/multiple-remainder.rtj",
+    "sha256": "c52d3d8d7a698d32afaccbadf9e736b431e81f619474c2adaa31a373965c7210",
+    "expected": "reject"
+  },
+  {
+    "id": "multiple-fractional-value",
+    "path": "fixtures/multiple-fractional-value.rtj",
+    "sha256": "f09499f4e4c72c222db1ca95a1ad5f9202dbb9a4f5146278f390751d7773a0b7",
+    "expected": "reject"
+  },
+  {
+    "id": "multiple-fractional-divisor",
+    "path": "fixtures/multiple-fractional-divisor.rtj",
+    "sha256": "bb755a353d166f5876e9b11bbab9a34d8b428a8f8a532e4554e714605f4dd563",
+    "expected": "accept",
+    "storedValue": 1
+  },
+  {
+    "id": "multiple-zero-divisor",
+    "path": "fixtures/multiple-zero-divisor.rtj",
+    "sha256": "1700ec141950d9635775a933ca303e516fdc6bcc270a30d72e41e482379e9586",
+    "expected": "reject"
+  },
+  {
+    "id": "multiple-negative-divisor",
+    "path": "fixtures/multiple-negative-divisor.rtj",
+    "sha256": "bf4097f0140ba0dffb10546c8f7d62eeaf8386ba7efbf25a01b601d3f8ede1f9",
+    "expected": "reject"
+  },
+  {
+    "id": "multiple-safe-boundary",
+    "path": "fixtures/multiple-safe-boundary.rtj",
+    "sha256": "315106bb6ae8fefaa6aacbfa1fc7dddec1f9b9cae2ed62bc0b897a57fab9ccb7",
+    "expected": "accept",
+    "storedValue": -9007199254740991
+  },
+  {
+    "id": "multiple-unsafe-divisor",
+    "path": "fixtures/multiple-unsafe-divisor.rtj",
+    "sha256": "85cda707a405ab894642acaa4a4ee2c6e5afed5101382cc84baa4a14fc6ab9dd",
+    "expected": "reject"
+  },
+  {
+    "id": "multiple-unsafe-value",
+    "path": "fixtures/multiple-unsafe-value.rtj",
+    "sha256": "510db68e47dccd502885b473a1f50c2cec3c2c5c97d032d24a818b2ee5d58140",
+    "expected": "reject"
+  },
+  {
+    "id": "integer-rounded",
+    "path": "fixtures/integer-rounded.rtj",
+    "sha256": "173ba7876aab0aeb0d83cdb439feeed484357e36c0e736c66425dea1a35e332d",
+    "expected": "accept",
+    "storedValue": 1
+  },
+  {
+    "id": "integer-fractional",
+    "path": "fixtures/integer-fractional.rtj",
+    "sha256": "e28155b6a09c0893e29f3ce3178ad0cf52431f749a36ab01438a30305ee78821",
+    "expected": "reject"
+  },
+  {
+    "id": "integer-unsafe",
+    "path": "fixtures/integer-unsafe.rtj",
+    "sha256": "e981dfc499ad9bebf9b04b8bb24d650ce06f5db39ef0f54fcc0e4796436d0adf",
+    "expected": "reject"
+  },
+  {
+    "id": "timestamp-rounded-endpoint",
+    "path": "fixtures/timestamp-rounded-endpoint.rtj",
+    "sha256": "e52d6d9a4918d0c9724f54b0ebec54e9b05bdff2d3d8aa2863734381b7c082f2",
+    "expected": "accept",
+    "storedValue": 8640000000000000
+  },
+  {
+    "id": "timestamp-outside-endpoint",
+    "path": "fixtures/timestamp-outside-endpoint.rtj",
+    "sha256": "808ada177237ed8a000ed7b2df7b260646927130713c3e839767a4f99ca41fbd",
+    "expected": "reject"
+  },
+  {
+    "id": "bom-none",
+    "path": "fixtures/bom-none.rtj",
+    "sha256": "dfee841f4c2891e6d44856bcd9759847aa9bbfeaa177eec10aa1ae6702ca977d",
+    "expected": "accept",
+    "storedValue": "a﻿b"
+  },
+  {
+    "id": "bom-one",
+    "path": "fixtures/bom-one.rtj",
+    "sha256": "785949cccdbdf860b229178c0f2e2252d4795c0b66fd87de84588e8e09f33522",
+    "expected": "accept",
+    "storedValue": "a﻿b"
+  },
+  {
+    "id": "bom-two",
+    "path": "fixtures/bom-two.rtj",
+    "sha256": "6045fc317aa263e40efa171406d1a78d0a20d5559f7ceb816ba7a89c916ef06e",
+    "expected": "reject"
+  },
+  {
+    "id": "bom-after-whitespace",
+    "path": "fixtures/bom-after-whitespace.rtj",
+    "sha256": "09ce1c2aff28f6066ede3149a9d58ed5345fe72e693ec7cc95f7ff0b05938944",
+    "expected": "reject"
+  }
+]

@@ -1,0 +1,240 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "appSettingsPreset.rtj",
+    "uniqId": "11111111-1111-4111-8111-000000000001",
+    "created": 1793491200000,
+    "modified": 1793491200000
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "appSettingsRunes",
+      "uniqId": "11111111-1111-4111-8111-000000000065",
+      "created": 1793491200000,
+      "modified": 1793491200000
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "active",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "id": 3,
+        "key": "appName",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 4,
+        "key": "displayName",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 5,
+        "key": "enabled",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "id": 6,
+        "key": "label",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 7,
+        "key": "locale",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 2,
+          "maxLength": 16
+        }
+      },
+      {
+        "id": 8,
+        "key": "params",
+        "type": "obj-str",
+        "constraint": {
+          "maxProperties": 16
+        }
+      },
+      {
+        "id": 9,
+        "key": "priority",
+        "type": "int32",
+        "required": true,
+        "constraint": {
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      {
+        "id": 10,
+        "key": "profileId",
+        "type": "uuid",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 11,
+        "key": "sectionTags",
+        "type": "ary-str",
+        "constraint": {
+          "enum": [
+            "core",
+            "editor",
+            "theme",
+            "sync",
+            "a11y",
+            "perf"
+          ],
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      },
+      {
+        "id": 12,
+        "key": "shortcuts",
+        "type": "obj-str",
+        "constraint": {
+          "maxProperties": 32
+        }
+      },
+      {
+        "id": 13,
+        "key": "telemetry",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "id": 14,
+        "key": "themeMode",
+        "type": "enum-int",
+        "required": true,
+        "constraint": {
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "id": 15,
+        "key": "title",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 16,
+        "key": "uiScale",
+        "type": "numb",
+        "required": true,
+        "constraint": {
+          "minimum": 0.5,
+          "maximum": 2,
+          "multipleOf": 0.25
+        }
+      },
+      {
+        "id": 17,
+        "key": "updatedOn",
+        "type": "date",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "preset",
+        "parentIds": [
+          3
+        ],
+        "fields": [
+          2,
+          6,
+          8,
+          9
+        ],
+        "minCount": 1
+      },
+      {
+        "id": 2,
+        "name": "profile",
+        "parentIds": [
+          4
+        ],
+        "fields": [
+          4,
+          10,
+          13,
+          17
+        ],
+        "maxCount": 1
+      },
+      {
+        "id": 3,
+        "name": "section",
+        "parentIds": [
+          4
+        ],
+        "fields": [
+          5,
+          11,
+          15
+        ],
+        "childIds": [
+          1
+        ],
+        "childKeys": "indexed"
+      },
+      {
+        "id": 4,
+        "name": "settings",
+        "fields": [
+          3,
+          7,
+          12,
+          14,
+          16
+        ],
+        "childIds": [
+          2,
+          3
+        ],
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "version": 1
+  },
+  "data": []
+}

@@ -1,0 +1,194 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "salesCrm.rtj",
+    "uniqId": "7f14d3d9-205e-49b7-a5a3-ed7b3f0e7448",
+    "created": 1793454519088,
+    "modified": 1793454519088
+  },
+  "runeSet": {
+    "rtInfo": {
+      "name": "sales_crm_description",
+      "uniqId": "7cf4cbd9-c6e2-4b2e-a19d-d6a7348db20f",
+      "created": 1793454519088,
+      "modified": 1793454519088
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "companyName",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      {
+        "id": 3,
+        "key": "accountStatus",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "enum": [
+            "Prospect",
+            "Customer"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "key": "fullName",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      {
+        "id": 5,
+        "key": "email",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "maxLength": 254
+        }
+      },
+      {
+        "id": 6,
+        "key": "phone",
+        "type": "str",
+        "constraint": {
+          "maxLength": 32
+        }
+      },
+      {
+        "id": 7,
+        "key": "primaryContact",
+        "type": "bool"
+      },
+      {
+        "id": 8,
+        "key": "opportunityName",
+        "type": "str",
+        "required": true
+      },
+      {
+        "id": 9,
+        "key": "stage",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "enum": [
+            "Discovery",
+            "Proposal",
+            "Negotiation",
+            "Closed won"
+          ]
+        }
+      },
+      {
+        "id": 10,
+        "key": "amount",
+        "type": "numb",
+        "required": true,
+        "constraint": {
+          "minimum": 0,
+          "multipleOf": 1
+        }
+      },
+      {
+        "id": 11,
+        "key": "expectedClose",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "maxLength": 10
+        }
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "account",
+        "fields": [
+          2,
+          3
+        ],
+        "childIds": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": 2,
+        "name": "contact",
+        "fields": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "parentIds": [
+          1
+        ],
+        "minCount": 1
+      },
+      {
+        "id": 3,
+        "name": "opportunity",
+        "fields": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "parentIds": [
+          1
+        ],
+        "dataInfo": true
+      }
+    ],
+    "lang": "en",
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "data": [
+    {
+      "rune": 1,
+      "stave": "northstar",
+      "companyName": "Northstar Studio",
+      "accountStatus": "Customer",
+      "branches": [
+        {
+          "rune": 2,
+          "stave": "avery",
+          "fullName": "Avery Morgan",
+          "email": "avery@northstar.example",
+          "phone": "+1-202-555-0101",
+          "primaryContact": true
+        },
+        {
+          "rune": 2,
+          "stave": "riley",
+          "fullName": "Riley Chen",
+          "email": "riley@northstar.example"
+        },
+        {
+          "rune": 3,
+          "stave": "team_subscription",
+          "opportunityName": "Annual team subscription",
+          "stage": "Closed won",
+          "amount": 14400,
+          "expectedClose": "2026-10-20",
+          "rtInfo": {
+            "name": "team_subscription",
+            "uniqId": "lyKL6ib-ReaY7AU_c2JwMQ",
+            "created": 1793454519088,
+            "modified": 1793541000000
+          }
+        }
+      ]
+    }
+  ]
+}

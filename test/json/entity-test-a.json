@@ -1,0 +1,103 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "rtInfo": {
+      "created": 1701390090598,
+      "modified": 1701390090598,
+      "name": "descName4573",
+      "uniqId": "acb26d2f-9e17-4913-bc66-ac37f1b1b4f3"
+    },
+    "runes": [
+      {
+        "id": 1,
+        "name": "table",
+        "parentIds": [
+          0
+        ],
+        "childIds": [
+          2
+        ],
+        "childKeys": "indexed"
+      },
+      {
+        "id": 2,
+        "name": "tableRow",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": 3,
+        "name": "otherEnt",
+        "parentIds": [
+          0
+        ],
+        "fields": [
+          4
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "id": 2,
+        "key": "tableRowValue01",
+        "required": true,
+        "type": "str"
+      },
+      {
+        "id": 3,
+        "key": "tableRowValue02",
+        "required": true,
+        "type": "numb"
+      },
+      {
+        "id": 4,
+        "key": "firstTable",
+        "type": "safe-int"
+      }
+    ],
+    "lang": "en",
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "entity-test-a.json",
+    "uniqId": "1703f767-7e6c-401e-b77b-c5dd9f18fe27"
+  },
+  "data": [
+    {
+      "stave": "firstTable",
+      "rune": 1,
+      "branches": [
+        {
+          "stave": "rtIdx0",
+          "rune": 2,
+          "tableRowValue01": "sadfasf",
+          "tableRowValue02": 22
+        },
+        {
+          "stave": "rtIdx1",
+          "rune": 2,
+          "tableRowValue01": "sadfasf",
+          "tableRowValue02": 22
+        },
+        {
+          "stave": "rtIdx2",
+          "rune": 2,
+          "tableRowValue01": "sadfasf",
+          "tableRowValue02": 22
+        }
+      ]
+    },
+    {
+      "stave": "otherData",
+      "rune": 3,
+      "firstTable": 0
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "rtInfo": {
+      "created": 0,
+      "modified": 0,
+      "name": "descName",
+      "uniqId": "00000000-0000-0000-0000-000000000000"
+    },
+    "version": 1,
+    "runes": [],
+    "fields": [],
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "rtj-blank-good.json",
+    "uniqId": "00000000-0000-0000-0000-000000000000"
+  },
+  "data": []
+}

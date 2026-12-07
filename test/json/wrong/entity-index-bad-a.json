@@ -1,0 +1,126 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "rtInfo": {
+      "created": 1701390090598,
+      "modified": 1701390090598,
+      "name": "descName",
+      "uniqId": "acb26d2f-9e17-4913-bc66-ac37f1b1b4f3"
+    },
+    "runes": [
+      {
+        "id": 1,
+        "name": "table",
+        "childIds": [
+          2
+        ],
+        "childKeys": "indexed"
+      },
+      {
+        "id": 2,
+        "name": "tableRow",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2,
+          3,
+          5
+        ]
+      },
+      {
+        "id": 3,
+        "name": "tableBeta",
+        "childIds": [
+          3
+        ],
+        "childKeys": "indexed"
+      },
+      {
+        "id": 4,
+        "name": "secondTableRow",
+        "fields": [
+          2,
+          3,
+          4
+        ],
+        "parentIds": [
+          3
+        ]
+      },
+      {
+        "id": 5,
+        "name": "otherEnt",
+        "parentIds": [
+          0
+        ],
+        "fields": [
+          4
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "id": 2,
+        "key": "tableRowValue01",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "id": 3,
+        "key": "tableRowValue02",
+        "required": true,
+        "type": "numb"
+      },
+      {
+        "id": 4,
+        "key": "firstTable",
+        "type": "safe-int"
+      },
+      {
+        "id": 5,
+        "key": "secondTable",
+        "type": "safe-int"
+      }
+    ],
+    "lang": "en",
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "entity-index-bad-a.json",
+    "uniqId": "1703f767-7e6c-401e-b77b-c5dd9f18fe27"
+  },
+  "data": [
+    {
+      "stave": "firstTable",
+      "rune": 1,
+      "subChildren": [
+        {
+          "stave": "rtIdx0",
+          "rune": 2,
+          "tableRowValue01": "sadfasf",
+          "tableRowValue02": 22
+        }
+      ]
+    },
+    {
+      "stave": "secondTable",
+      "rune": 1,
+      "subChildren": [
+        {
+          "stave": "rtIdx0",
+          "rune": 2,
+          "tableRowValue01": "sadfasf",
+          "tableRowValue02": 22
+        }
+      ]
+    },
+    {
+      "stave": "otherData",
+      "rune": 3,
+      "firstTable": 0
+    }
+  ]
+}

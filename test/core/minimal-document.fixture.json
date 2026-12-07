@@ -1,0 +1,50 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "catalog.rtj",
+    "uniqId": "123e4567-e89b-42d3-a456-426614174000",
+    "created": 1800000000000,
+    "modified": 1800000000000
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "catalog_description",
+      "uniqId": "123e4567-e89b-42d3-a456-426614174001",
+      "created": 1800000000000,
+      "modified": 1800000000000
+    },
+    "version": 1,
+    "fields": [
+      {
+        "id": 2,
+        "key": "title",
+        "type": "str",
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "required": true
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "folder",
+        "fields": [
+          2
+        ],
+        "parentIds": [
+          0
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "rune": 1,
+      "stave": "catalog",
+      "title": "My catalog"
+    }
+  ]
+}

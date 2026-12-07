@@ -1,0 +1,125 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "indexedReadingQueue.json",
+    "uniqId": "22222222-2222-4222-8222-222222222221",
+    "created": 1793491200000,
+    "modified": 1793491200000
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "indexedReadingQueue_desc",
+      "uniqId": "22222222-2222-4222-8222-222222222222",
+      "created": 1793491200000,
+      "modified": 1793491200000
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "title",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1
+        }
+      },
+      {
+        "id": 3,
+        "key": "notes",
+        "type": "str"
+      },
+      {
+        "id": 4,
+        "key": "progress",
+        "type": "numb",
+        "constraint": {
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "reading_queue",
+        "fields": [
+          2,
+          3
+        ],
+        "childIds": [
+          2
+        ],
+        "dataInfo": true,
+        "childKeys": "indexed"
+      },
+      {
+        "id": 2,
+        "name": "reading_entry",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2,
+          3,
+          4
+        ],
+        "dataInfo": true
+      }
+    ],
+    "version": 1
+  },
+  "data": [
+    {
+      "stave": "reading_queue",
+      "rune": 1,
+      "rtInfo": {
+        "name": "reading_queue",
+        "uniqId": "MB4QOiA9RaKI3mugZHyvTQ",
+        "created": 1794460097346,
+        "modified": 1794460097346
+      },
+      "title": "Research reading order",
+      "notes": "Children are named by position",
+      "branches": [
+        {
+          "stave": "rtIdx0",
+          "rune": 2,
+          "rtInfo": {
+            "name": "rtIdx0",
+            "uniqId": "fMUibuwARL6PJaz4oIjqXg",
+            "created": 1794460097347,
+            "modified": 1794460097347
+          },
+          "title": "JSON interoperability",
+          "progress": 75,
+          "notes": "Review the numeric examples"
+        },
+        {
+          "stave": "rtIdx1",
+          "rune": 2,
+          "rtInfo": {
+            "name": "rtIdx1",
+            "uniqId": "PIv4Wg4rT_mcQWNqtAtqqQ",
+            "created": 1794460097347,
+            "modified": 1794460097347
+          },
+          "title": "Tree editing invariants",
+          "progress": 25
+        },
+        {
+          "stave": "rtIdx2",
+          "rune": 2,
+          "rtInfo": {
+            "name": "rtIdx2",
+            "uniqId": "03cM3qPFQiylHzKgQgK-TA",
+            "created": 1794460097347,
+            "modified": 1794460097347
+          },
+          "title": "Lexicon design",
+          "progress": 0
+        }
+      ]
+    }
+  ]
+}

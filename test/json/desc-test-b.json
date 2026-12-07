@@ -1,0 +1,22 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "rtInfo": {
+      "created": 1701390090598,
+      "modified": 1701390090598,
+      "name": "descName",
+      "uniqId": "acb26d2f-9e17-4913-bc66-ac37f1b1b4f3"
+    },
+    "runes": [],
+    "fields": [],
+    "lang": "en",
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "desc-test-b.json",
+    "uniqId": "1703f767-7e6c-401e-b77b-c5dd9f18fe27"
+  },
+  "data": []
+}

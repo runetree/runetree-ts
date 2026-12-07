@@ -1,0 +1,160 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "lang": "en",
+    "rtInfo": {
+      "created": 1701390090598,
+      "modified": 1701390090598,
+      "name": "mini-db-users",
+      "uniqId": "1788d461-25a8-47ab-b843-09e8b3070aa4"
+    },
+    "runes": [
+      {
+        "id": 1,
+        "name": "productTable",
+        "childIds": [
+          2
+        ],
+        "props": {
+          "key_idx": 2
+        },
+        "childKeys": "indexed"
+      },
+      {
+        "id": 2,
+        "name": "product",
+        "fields": [
+          2,
+          3
+        ],
+        "parentIds": [
+          0,
+          1
+        ],
+        "childIds": [
+          3
+        ]
+      },
+      {
+        "id": 3,
+        "name": "categoryTable",
+        "childIds": [
+          4
+        ],
+        "props": {
+          "key_idx": 2
+        },
+        "childKeys": "indexed"
+      },
+      {
+        "id": 4,
+        "name": "category",
+        "fields": [
+          2,
+          3
+        ],
+        "parentIds": [
+          2
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "id": 2,
+        "key": "keyIdx",
+        "type": "numb",
+        "required": true
+      },
+      {
+        "id": 3,
+        "key": "description",
+        "type": "str",
+        "constraint": {
+          "maxLength": 299
+        }
+      }
+    ],
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "testFileA",
+    "uniqId": "692ecaca-e3b5-4e01-9150-686f4b7af66c"
+  },
+  "data": [
+    {
+      "rune": 1,
+      "stave": "home",
+      "title": "Home",
+      "branches": [
+        {
+          "rune": 2,
+          "stave": "home_page1",
+          "title": "Home Page 1",
+          "branches": [
+            {
+              "rune": 2,
+              "stave": "article1",
+              "title": "Article 1"
+            },
+            {
+              "rune": 2,
+              "stave": "article2",
+              "title": "Article 2"
+            },
+            {
+              "rune": 2,
+              "stave": "article3",
+              "title": "Article 3"
+            }
+          ]
+        },
+        {
+          "rune": 2,
+          "stave": "home_page2",
+          "title": "Home Page 2",
+          "branches": [
+            {
+              "rune": 3,
+              "stave": "article1",
+              "title": "Article 1"
+            },
+            {
+              "rune": 3,
+              "stave": "article2",
+              "title": "Article 2"
+            },
+            {
+              "rune": 3,
+              "stave": "article3",
+              "title": "Article 3"
+            }
+          ]
+        },
+        {
+          "rune": 2,
+          "stave": "home_page3",
+          "title": "Home Page 3",
+          "branches": [
+            {
+              "rune": 3,
+              "stave": "article1",
+              "title": "Article 1"
+            },
+            {
+              "rune": 3,
+              "stave": "article2",
+              "title": "Article 2"
+            },
+            {
+              "rune": 3,
+              "stave": "article3",
+              "title": "Article 3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

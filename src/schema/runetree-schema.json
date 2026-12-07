@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "type": "object",
+  "title": "RuneTree Schema",
+  "required": [
+    "$id",
+    "runeSet",
+    "rtInfo",
+    "data"
+  ],
+  "properties": {
+    "$id": {
+      "type": "string",
+      "const": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json"
+    },
+    "rtInfo": {
+      "type": "object",
+      "$ref": "#/definitions/info",
+      "title": "File name, uniqId, created/modified for RuneTree file."
+    },
+    "runeSet": {
+      "$ref": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+    },
+    "data": {
+      "type": "array",
+      "default": [],
+      "title": "The top level RuneData objects",
+      "items": {
+        "$ref": "#/definitions/runeData"
+      }
+    },
+    "lang": {
+      "type": "string",
+      "pattern": "^(?:(?:[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[A-Za-z]{4,8})(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*(?:-[A-WYZa-wyz0-9](?:-[A-Za-z0-9]{2,8})+)*(?:-[Xx](?:-[A-Za-z0-9]{1,8})+)?|[Xx](?:-[A-Za-z0-9]{1,8})+)?(?![\\s\\S])",
+      "maxLength": 64,
+      "default": "en"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "info": {
+      "$ref": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json#/definitions/info"
+    },
+    "runeData": {
+      "type": "object",
+      "description": "Standardized expandable RuneData object",
+      "properties": {
+        "stave": {
+          "type": "string",
+          "title": "Key id/name/route of data node",
+          "maxLength": 64
+        },
+        "rune": {
+          "title": "Rune archetype ID associated with data",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 63
+        },
+        "rtInfo": {
+          "$ref": "#/definitions/info",
+          "type": "object",
+          "title": "Optional descriptor object for tracking data changes"
+        },
+        "branches": {
+          "title": "Child RuneData array",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/runeData"
+          }
+        }
+      },
+      "required": [
+        "stave",
+        "rune"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "$comment": "Initial release contract, version 1. Version metadata belongs to this schema resource, not document instances."
+}

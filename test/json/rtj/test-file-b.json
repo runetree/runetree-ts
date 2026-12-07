@@ -1,0 +1,199 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "rtInfo": {
+      "created": 1701390090598,
+      "modified": 1701390090598,
+      "name": "betadesc",
+      "uniqId": "5e5fa1d4-4aba-4a89-8dd3-0f7fbd704222"
+    },
+    "runes": [
+      {
+        "id": 1,
+        "name": "alpha",
+        "fields": [
+          2,
+          3
+        ],
+        "childIds": [
+          1,
+          2,
+          3
+        ],
+        "parentIds": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": 2,
+        "name": "beta",
+        "extendIds": [
+          1
+        ],
+        "fields": [
+          4
+        ],
+        "childIds": [
+          1,
+          2,
+          3
+        ],
+        "parentIds": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": 3,
+        "name": "gamma",
+        "extendIds": [
+          2
+        ],
+        "childIds": [
+          1,
+          2,
+          3
+        ],
+        "fields": [
+          5
+        ],
+        "parentIds": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "id": 2,
+        "key": "title",
+        "type": "str",
+        "constraint": {
+          "maxLength": 63
+        },
+        "required": true
+      },
+      {
+        "id": 3,
+        "key": "wordText",
+        "type": "str",
+        "constraint": {
+          "maxLength": 299
+        }
+      },
+      {
+        "id": 4,
+        "key": "counts",
+        "type": "numb",
+        "required": true
+      },
+      {
+        "id": 5,
+        "key": "jumbo",
+        "type": "numb"
+      }
+    ],
+    "lang": "en",
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "test-file-b.json",
+    "uniqId": "76e52221-9dd0-439a-bebf-7dcff279740e"
+  },
+  "data": [
+    {
+      "rune": 1,
+      "stave": "home",
+      "title": "Home",
+      "branches": [
+        {
+          "rune": 2,
+          "stave": "home_page1",
+          "title": "Home Page 1",
+          "counts": 34,
+          "branches": [
+            {
+              "rune": 3,
+              "stave": "article1",
+              "title": "Article 1",
+              "counts": 43
+            },
+            {
+              "rune": 3,
+              "stave": "article2",
+              "title": "Article 2",
+              "counts": 43
+            },
+            {
+              "rune": 3,
+              "stave": "article3",
+              "title": "Article 3",
+              "counts": 43
+            }
+          ]
+        },
+        {
+          "rune": 2,
+          "stave": "home_page2",
+          "title": "Home Page 2",
+          "counts": 22,
+          "branches": [
+            {
+              "rune": 3,
+              "stave": "article1",
+              "title": "Article 1",
+              "counts": 43
+            },
+            {
+              "rune": 3,
+              "stave": "article2",
+              "title": "Article 2",
+              "counts": 43
+            },
+            {
+              "rune": 3,
+              "stave": "article3",
+              "title": "Article 3",
+              "counts": 43
+            }
+          ]
+        },
+        {
+          "rune": 2,
+          "stave": "home_page3",
+          "title": "Home Page 3",
+          "counts": 43,
+          "branches": [
+            {
+              "rune": 3,
+              "stave": "article1",
+              "title": "Article 1",
+              "counts": 43
+            },
+            {
+              "rune": 3,
+              "stave": "article2",
+              "title": "Article 2",
+              "counts": 43
+            },
+            {
+              "rune": 3,
+              "stave": "article3",
+              "title": "Article 3",
+              "counts": 43
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

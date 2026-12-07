@@ -1,0 +1,47 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "portable.rtj",
+    "uniqId": "7f14d3d9-205e-49b7-a5a3-ed7b3f0e7448",
+    "created": 1793454519088,
+    "modified": 1793454519088
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "portable_fields",
+      "uniqId": "7cf4cbd9-c6e2-4b2e-a19d-d6a7348db20f",
+      "created": 1793454519088,
+      "modified": 1793454519088
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "value",
+        "type": "numb",
+        "constraint": {
+          "multipleOf": 3
+        }
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "entry",
+        "parentIds": [
+          0
+        ],
+        "fields": [
+          2
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "stave": "entry",
+      "rune": 1,
+      "value": 7
+    }
+  ]
+}

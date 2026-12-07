@@ -1,0 +1,254 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "studioPlanning.json",
+    "uniqId": "33333333-3333-4333-8333-333333333331",
+    "created": 1793491200000,
+    "modified": 1793491200000
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "studioPlanning_desc",
+      "uniqId": "33333333-3333-4333-8333-333333333332",
+      "created": 1793491200000,
+      "modified": 1793491200000
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "title",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1
+        }
+      },
+      {
+        "id": 3,
+        "key": "notes",
+        "type": "str"
+      },
+      {
+        "id": 4,
+        "key": "done",
+        "type": "bool"
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "studio",
+        "fields": [
+          2,
+          3
+        ],
+        "childIds": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "dataInfo": true
+      },
+      {
+        "id": 2,
+        "name": "ordered_board",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2,
+          3
+        ],
+        "childIds": [
+          3
+        ],
+        "dataInfo": true,
+        "childKeys": "indexed"
+      },
+      {
+        "id": 3,
+        "name": "work_card",
+        "parentIds": [
+          1,
+          2
+        ],
+        "fields": [
+          2,
+          3,
+          4
+        ],
+        "dataInfo": true
+      },
+      {
+        "id": 4,
+        "name": "studio_profile",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2
+        ],
+        "dataInfo": true,
+        "minCount": 1
+      },
+      {
+        "id": 5,
+        "name": "studio_owner",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2
+        ],
+        "dataInfo": true,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "id": 6,
+        "name": "studio_settings",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          2
+        ],
+        "maxCount": 1
+      }
+    ],
+    "version": 1
+  },
+  "data": [
+    {
+      "stave": "studio",
+      "rune": 1,
+      "rtInfo": {
+        "name": "studio",
+        "uniqId": "05qyATepRyOuRtInMNSdfA",
+        "created": 1794460097470,
+        "modified": 1794460097470
+      },
+      "title": "Production studio",
+      "notes": "Move cards between the backlog and ordered boards",
+      "branches": [
+        {
+          "stave": "backlog_card",
+          "rune": 3,
+          "rtInfo": {
+            "name": "backlog_card",
+            "uniqId": "XB0i7M78Q6mkWtjZB1jZmw",
+            "created": 1794460097470,
+            "modified": 1794460097470
+          },
+          "title": "Record introduction",
+          "done": false
+        },
+        {
+          "stave": "editing_board",
+          "rune": 2,
+          "rtInfo": {
+            "name": "editing_board",
+            "uniqId": "NNCza8tFQxicyftVM_1K6Q",
+            "created": 1794460097470,
+            "modified": 1794460097470
+          },
+          "title": "Editing order",
+          "branches": [
+            {
+              "stave": "rtIdx0",
+              "rune": 3,
+              "rtInfo": {
+                "name": "rtIdx0",
+                "uniqId": "LZlTMqg6Spiv5KmGi0ob5A",
+                "created": 1794460097470,
+                "modified": 1794460097470
+              },
+              "title": "Clean up dialogue",
+              "done": false,
+              "notes": "Optional editing instructions"
+            },
+            {
+              "stave": "rtIdx1",
+              "rune": 3,
+              "rtInfo": {
+                "name": "rtIdx1",
+                "uniqId": "pd4dVhEoTOGg5dazo900yw",
+                "created": 1794460097470,
+                "modified": 1794460097470
+              },
+              "title": "Balance music",
+              "done": true
+            }
+          ]
+        },
+        {
+          "stave": "release_board",
+          "rune": 2,
+          "rtInfo": {
+            "name": "release_board",
+            "uniqId": "4AQ4wkBoQ8yACqJwXMkxUA",
+            "created": 1794460097470,
+            "modified": 1794460097470
+          },
+          "title": "Release order",
+          "branches": [
+            {
+              "stave": "rtIdx0",
+              "rune": 3,
+              "rtInfo": {
+                "name": "rtIdx0",
+                "uniqId": "_CnJ-iS2S-CaA5HATPl9Og",
+                "created": 1794460097470,
+                "modified": 1794460097470
+              },
+              "title": "Create captions",
+              "done": false
+            },
+            {
+              "stave": "rtIdx1",
+              "rune": 3,
+              "rtInfo": {
+                "name": "rtIdx1",
+                "uniqId": "NO1nzY7bTj6JuPTN96Lsxw",
+                "created": 1794460097470,
+                "modified": 1794460097470
+              },
+              "title": "Export master",
+              "done": false
+            }
+          ]
+        },
+        {
+          "stave": "profile",
+          "rune": 4,
+          "rtInfo": {
+            "name": "profile",
+            "uniqId": "Xoyns3wMRDOcFx29Nt-BJw",
+            "created": 1794460097470,
+            "modified": 1794460097470
+          },
+          "title": "At least one studio profile"
+        },
+        {
+          "stave": "owner",
+          "rune": 5,
+          "rtInfo": {
+            "name": "owner",
+            "uniqId": "-ELII3mTQs6MpqMnY3T2Dw",
+            "created": 1794460097470,
+            "modified": 1794460097470
+          },
+          "title": "Studio owner"
+        },
+        {
+          "stave": "settings",
+          "rune": 6,
+          "title": "Studio settings"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "runeSet": {
+    "rtInfo": {
+      "created": 1701390090598,
+      "modified": 1701390090598,
+      "name": "descNameF34s",
+      "uniqId": "acb26d2f-9e17-4913-bc66-ac37f1b1b4f3"
+    },
+    "runes": [
+      {
+        "id": 1,
+        "name": "dataEnt",
+        "fields": [
+          2
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "id": 2,
+        "key": "someValue",
+        "type": "str",
+        "constraint": {
+          "maxLength": 63
+        }
+      }
+    ],
+    "version": 1,
+    "lang": "en",
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
+  },
+  "rtInfo": {
+    "created": 1701390090598,
+    "modified": 1701390090598,
+    "name": "rtj-empty-good.json",
+    "uniqId": "1703f767-7e6c-401e-b77b-c5dd9f18fe27"
+  },
+  "data": []
+}

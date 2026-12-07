@@ -1,0 +1,17 @@
+# Store and check out text files with LF on every OS. Git decides what is text.
+* text=auto eol=lf
+
+# Windows-only scripts need CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary: never convert
+*.png  binary
+*.jpg  binary
+*.gif  binary
+*.ico  binary
+*.tgz  binary
+*.gz   binary
+*.zip  binary
+*.wasm binary

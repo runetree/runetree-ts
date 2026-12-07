@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
+# SPDX-License-Identifier: Apache-2.0
+name: Library
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - name: Frozen development dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Type checking
+        run: pnpm run typecheck
+      - name: Repository tests (corpus excluded)
+        run: pnpm run test:ci
+      - name: Independent staged package gate
+        run: pnpm run test:package
+      - name: Complete builds and lifecycle packing
+        run: pnpm run test:pack
+        env:
+          RUNETREE_CI_ARTIFACT_DIR: tmp/ci/package
+      - name: Upload qualified archive
+        uses: actions/upload-artifact@v6
+        with:
+          name: library-package-${{ matrix.os }}
+          path: tmp/ci/package/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: library-diagnostics-${{ matrix.os }}
+          path: |
+            tmp/ci/tests.json
+            tmp/package-qualification/**/report.json
+            tmp/package-qualification/**/pack-output.txt
+            tmp/package-qualification/**/lifecycle-summary.json
+            tmp/compatibility-doc-*/report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  runtime:
+    name: Archive runtime (${{ matrix.os }}, Node ${{ matrix.node }})
+    needs: quality
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: '22.13.0'
+          - os: ubuntu-latest
+            node: '24'
+          - os: windows-latest
+            node: '24'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: library-package-ubuntu-latest
+          path: tmp/ci/package
+      # No dependency install or rebuild: all targets consume the exact same tarball.
+      - name: Verify digest and smoke archived modules
+        run: node scripts/ci-release.mjs smoke tmp/ci/package tmp/ci/runtime
+      - name: Retain raw runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: library-runtime-${{ matrix.os }}-${{ matrix.node }}
+          path: tmp/ci/runtime/smoke.json
+          if-no-files-found: error
+          retention-days: 14
+
+  runtime-support:
+    name: Runtime evidence gate
+    needs: [quality, runtime]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require all quality and runtime jobs
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          RUNTIME_RESULT: ${{ needs.runtime.result }}
+        run: test "$QUALITY_RESULT" = success && test "$RUNTIME_RESULT" = success
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: library-package-ubuntu-latest
+          path: tmp/ci/package
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: library-runtime-*
+          path: tmp/ci/runtime-evidence
+      - name: Require floor and platform evidence for one archive
+        run: node scripts/ci-release.mjs merge tmp/ci/runtime-evidence tmp/ci/package tmp/ci/runtime-support
+      - uses: actions/upload-artifact@v6
+        with:
+          name: runtime-support
+          path: tmp/ci/runtime-support/
+          if-no-files-found: error
+          retention-days: 14

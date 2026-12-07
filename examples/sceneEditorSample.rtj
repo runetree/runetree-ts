@@ -1,0 +1,775 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {
+    "name": "sceneEditorSample.rtj",
+    "uniqId": "11111111-1111-4111-8111-000000000009",
+    "created": 1793491200000,
+    "modified": 1793491200000
+  },
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {
+      "name": "sceneGraphRunes",
+      "uniqId": "11111111-1111-4111-8111-00000000006d",
+      "created": 1793491200000,
+      "modified": 1793491200000
+    },
+    "fields": [
+      {
+        "id": 2,
+        "key": "active",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "id": 3,
+        "key": "albedo",
+        "type": "vec4",
+        "required": true
+      },
+      {
+        "id": 4,
+        "key": "ambientColor",
+        "type": "vec4",
+        "required": true
+      },
+      {
+        "id": 5,
+        "key": "bounds",
+        "type": "vec3",
+        "required": true
+      },
+      {
+        "id": 6,
+        "key": "color",
+        "type": "vec4",
+        "required": true
+      },
+      {
+        "id": 7,
+        "key": "flags",
+        "type": "obj-bool",
+        "constraint": {
+          "maxProperties": 16
+        }
+      },
+      {
+        "id": 8,
+        "key": "gravity",
+        "type": "vec3",
+        "required": true
+      },
+      {
+        "id": 9,
+        "key": "groupLabel",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 10,
+        "key": "intensity",
+        "type": "numb",
+        "required": true,
+        "constraint": {
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      {
+        "id": 11,
+        "key": "kind",
+        "type": "enum-int",
+        "required": true,
+        "constraint": {
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "id": 12,
+        "key": "label",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 13,
+        "key": "layerName",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 14,
+        "key": "layerVisible",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "id": 15,
+        "key": "lodCount",
+        "type": "uint32",
+        "required": true,
+        "constraint": {
+          "minimum": 1,
+          "maximum": 8
+        }
+      },
+      {
+        "id": 16,
+        "key": "meshHash",
+        "type": "hex",
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "id": 17,
+        "key": "meshTags",
+        "type": "ary-str",
+        "constraint": {
+          "enum": [
+            "hero",
+            "static",
+            "shadow",
+            "fx",
+            "collision"
+          ],
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      },
+      {
+        "id": 18,
+        "key": "position",
+        "type": "vec3",
+        "required": true
+      },
+      {
+        "id": 19,
+        "key": "rotation",
+        "type": "vec3",
+        "required": true
+      },
+      {
+        "id": 20,
+        "key": "roughness",
+        "type": "numb",
+        "required": true,
+        "constraint": {
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      {
+        "id": 21,
+        "key": "scale",
+        "type": "vec3",
+        "required": true
+      },
+      {
+        "id": 22,
+        "key": "title",
+        "type": "str",
+        "required": true,
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      {
+        "id": 23,
+        "key": "uvOffset",
+        "type": "vec2",
+        "required": true
+      },
+      {
+        "id": 24,
+        "key": "uvScale",
+        "type": "vec2",
+        "required": true
+      },
+      {
+        "id": 25,
+        "key": "visible",
+        "type": "bool",
+        "required": true
+      },
+      {
+        "id": 26,
+        "key": "zOrder",
+        "type": "int32",
+        "required": true,
+        "constraint": {
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    ],
+    "runes": [
+      {
+        "id": 1,
+        "name": "group",
+        "parentIds": [
+          5
+        ],
+        "fields": [
+          9,
+          19,
+          21
+        ],
+        "extendIds": [
+          7
+        ],
+        "childIds": [
+          2,
+          4
+        ]
+      },
+      {
+        "id": 2,
+        "name": "light",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          6,
+          10,
+          11
+        ],
+        "extendIds": [
+          7
+        ]
+      },
+      {
+        "id": 3,
+        "name": "material",
+        "parentIds": [
+          6
+        ],
+        "fields": [
+          3,
+          7,
+          12,
+          20,
+          24
+        ]
+      },
+      {
+        "id": 4,
+        "name": "mesh",
+        "parentIds": [
+          1
+        ],
+        "fields": [
+          5,
+          15,
+          16,
+          17,
+          23
+        ],
+        "extendIds": [
+          7
+        ]
+      },
+      {
+        "id": 5,
+        "name": "renderLayer",
+        "parentIds": [
+          6
+        ],
+        "fields": [
+          13,
+          14,
+          26
+        ],
+        "childIds": [
+          1
+        ],
+        "childKeys": "indexed"
+      },
+      {
+        "id": 6,
+        "name": "scene",
+        "fields": [
+          2,
+          4,
+          8,
+          22
+        ],
+        "childIds": [
+          3,
+          5
+        ],
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "id": 7,
+        "name": "spatialNode",
+        "fields": [
+          18,
+          25
+        ]
+      }
+    ],
+    "version": 1
+  },
+  "data": [
+    {
+      "rune": 6,
+      "stave": "worldScene",
+      "title": "Interactive Viewport Scene",
+      "ambientColor": [
+        0.15,
+        0.18,
+        0.22,
+        1
+      ],
+      "gravity": [
+        0,
+        -9.81,
+        0
+      ],
+      "active": true,
+      "branches": [
+        {
+          "rune": 3,
+          "stave": "mat_0",
+          "label": "Material 0",
+          "albedo": [
+            0,
+            0.5,
+            0.75,
+            1
+          ],
+          "uvScale": [
+            1,
+            1
+          ],
+          "roughness": 0.1,
+          "flags": {
+            "doubleSided": true,
+            "castShadow": true
+          }
+        },
+        {
+          "rune": 3,
+          "stave": "mat_1",
+          "label": "Material 1",
+          "albedo": [
+            0.1,
+            0.5,
+            0.75,
+            1
+          ],
+          "uvScale": [
+            1,
+            1
+          ],
+          "roughness": 0.2,
+          "flags": {
+            "doubleSided": false,
+            "castShadow": true
+          }
+        },
+        {
+          "rune": 5,
+          "stave": "layer_0",
+          "layerName": "Render Layer 0",
+          "zOrder": 0,
+          "layerVisible": true,
+          "branches": [
+            {
+              "rune": 1,
+              "stave": "rtIdx0",
+              "groupLabel": "Group 0.0",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "visible": true,
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "branches": [
+                {
+                  "rune": 4,
+                  "stave": "mesh_0_0_0",
+                  "position": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 1,
+                  "meshTags": [
+                    "hero",
+                    "shadow"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 4,
+                  "stave": "mesh_0_0_1",
+                  "position": [
+                    1.5,
+                    0,
+                    0
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 2,
+                  "meshTags": [
+                    "static",
+                    "fx"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 2,
+                  "stave": "light_0_0_0",
+                  "position": [
+                    0,
+                    5,
+                    0
+                  ],
+                  "visible": true,
+                  "color": [
+                    1,
+                    0.95,
+                    0.85,
+                    1
+                  ],
+                  "intensity": 12.5,
+                  "kind": 0
+                }
+              ]
+            },
+            {
+              "rune": 1,
+              "stave": "rtIdx1",
+              "groupLabel": "Group 0.1",
+              "position": [
+                2,
+                0,
+                0
+              ],
+              "visible": true,
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "branches": [
+                {
+                  "rune": 4,
+                  "stave": "mesh_0_1_0",
+                  "position": [
+                    0,
+                    0.5,
+                    0
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 1,
+                  "meshTags": [
+                    "static",
+                    "fx"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 4,
+                  "stave": "mesh_0_1_1",
+                  "position": [
+                    1.5,
+                    0.5,
+                    0
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 2,
+                  "meshTags": [
+                    "shadow",
+                    "collision"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 2,
+                  "stave": "light_0_1_0",
+                  "position": [
+                    0,
+                    5,
+                    0
+                  ],
+                  "visible": true,
+                  "color": [
+                    1,
+                    0.95,
+                    0.85,
+                    1
+                  ],
+                  "intensity": 12.5,
+                  "kind": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rune": 5,
+          "stave": "layer_1",
+          "layerName": "Render Layer 1",
+          "zOrder": 1,
+          "layerVisible": true,
+          "branches": [
+            {
+              "rune": 1,
+              "stave": "rtIdx0",
+              "groupLabel": "Group 1.0",
+              "position": [
+                0,
+                0,
+                4
+              ],
+              "visible": true,
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "branches": [
+                {
+                  "rune": 4,
+                  "stave": "mesh_1_0_0",
+                  "position": [
+                    0,
+                    0,
+                    2
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 1,
+                  "meshTags": [
+                    "hero",
+                    "shadow"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 4,
+                  "stave": "mesh_1_0_1",
+                  "position": [
+                    1.5,
+                    0,
+                    2
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 2,
+                  "meshTags": [
+                    "static",
+                    "fx"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 2,
+                  "stave": "light_1_0_0",
+                  "position": [
+                    0,
+                    5,
+                    0
+                  ],
+                  "visible": true,
+                  "color": [
+                    1,
+                    0.95,
+                    0.85,
+                    1
+                  ],
+                  "intensity": 12.5,
+                  "kind": 0
+                }
+              ]
+            },
+            {
+              "rune": 1,
+              "stave": "rtIdx1",
+              "groupLabel": "Group 1.1",
+              "position": [
+                2,
+                0,
+                4
+              ],
+              "visible": true,
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "branches": [
+                {
+                  "rune": 4,
+                  "stave": "mesh_1_1_0",
+                  "position": [
+                    0,
+                    0.5,
+                    2
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 1,
+                  "meshTags": [
+                    "static",
+                    "fx"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 4,
+                  "stave": "mesh_1_1_1",
+                  "position": [
+                    1.5,
+                    0.5,
+                    2
+                  ],
+                  "visible": true,
+                  "bounds": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "uvOffset": [
+                    0,
+                    0
+                  ],
+                  "lodCount": 2,
+                  "meshTags": [
+                    "shadow",
+                    "collision"
+                  ],
+                  "meshHash": "a1b2c3d4"
+                },
+                {
+                  "rune": 2,
+                  "stave": "light_1_1_0",
+                  "position": [
+                    0,
+                    5,
+                    0
+                  ],
+                  "visible": true,
+                  "color": [
+                    1,
+                    0.95,
+                    0.85,
+                    1
+                  ],
+                  "intensity": 12.5,
+                  "kind": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
