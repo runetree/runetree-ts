@@ -7,13 +7,22 @@ keywords: [publishing, npm, release, dist-tags, beta, alpha, latest, sha256, int
 
 # npm releases and publishing policy
 
-## Unpublished beta candidate `0.9.5-beta.2`
+## Published beta `0.9.5-beta.2`
 
-The `0.9.5-beta.1` candidate was qualified for a bounded scope (Gate 6) but never published. `0.9.5-beta.2` carries its changes plus the `rtj-v1-2026-12-10` contract alignment.
+`runetree@0.9.5-beta.2` was published to the public npm registry on **2026-12-11 at 03:02:02 UTC**, by hand with the package owner's npm account. The published file is the locally built archive that the RTJ v1 freeze assessed; it was not an OIDC publication and does not claim GitHub Actions publishing provenance. The `0.9.5-beta.1` candidate was qualified for a bounded scope (Gate 6) but never published; `0.9.5-beta.2` carries its changes plus the RTJ v1 contract alignment.
 
-Not yet published. After the manual publication (plan Phase 9), record here: publication time, source commit and `v0.9.5-beta.2` tag, archive SHA-256 and npm integrity, and the observed dist-tags (`latest` and `beta` on `0.9.5-beta.2`, `alpha` still on `0.9.4-alpha.1`).
+- Source commit: `1e5be45b4ee7a62ce94877049b35110b7ef706ad9bb9bfbd5a98f8f8047a6871`.
+- Release tag: `v0.9.5-beta.2`.
+- [Published npm package](https://www.npmjs.com/package/runetree/v/0.9.5-beta.2).
+- Archive SHA-256: `f92014088fc4b419a2465ee11b8d7ad815849a7bbb915fb7cfa3a2e68c062f25`.
+- Archive integrity: `sha512-CT0kOy2svgviWpFcZrRBf5MoVey0prJPTY5GtfmtUgHXb5ppTICDcm3YzSDZ+bsWI/5q5Jai8xBn9noPAL/n+Q==` (shasum `0d64ae5b4e9c5cd748cbd00eb4f49926d63cff8b`).
+- RTJ v1 freeze: the public-schemas freeze record (`rtj/v1/freeze.json`, revision `rtj-v1-2026-12-12`) names this archive as the assessed artifact. Its evidence is `evidence/qualification/freeze-rtj-v1-2026-12-12/` and `evidence/qualification/freeze-rtj-v1-2026-12-12-bounded-win32.json`: 425/425 neutral checks within a 585/585 bounded run on win32-x64, Node.js v24.16.0.
 
-After publication, install the exact release with:
+Independent registry verification on 2026-12-11 downloaded the npm tarball; its SHA-256 and integrity match the archive above. Observed dist-tags: **`beta` and `latest` → `0.9.5-beta.2`, `alpha` → `0.9.4-alpha.1`**.
+
+The packaged README for this version still describes RTJ v1 as editable alpha `rtj-v1-2026-12-10` in one paragraph and its CHANGELOG entry still calls it a candidate; both were written before the freeze and are corrected in the repository. Published archives are immutable, so the correction reaches the npm page with the next release.
+
+Install the exact release with:
 
 ```sh
 npm install --save-exact runetree@0.9.5-beta.2
@@ -42,7 +51,7 @@ The local `0.9.4-alpha.2` archive was [qualified for a recorded scope](qualifica
 
 ## Installation and dist-tag policy
 
-There is no stable (1.0) release yet. **The planned policy is for `latest` to follow the beta** (decided 2026-12-09): when `0.9.5-beta.2` is published, both `beta` and `latest` are intended to point at it, while `alpha` stays on `0.9.4-alpha.1`. This tag change has not been performed; the last verified `latest` and `alpha` observations above refer to the initial alpha publication. `latest` is npm's default selection tag, not a stability certification, and `beta` and `alpha` are moving selection tags. Prefer `--save-exact`, commit your lockfile, and use `npm ci` to reproduce the locked dependency graph. Review [CHANGELOG.md](../../CHANGELOG.md) and saved-file compatibility before changing pinned versions.
+There is no stable (1.0) release yet. **`latest` follows the beta** (decided 2026-12-09): since 2026-12-11 both `beta` and `latest` point at `0.9.5-beta.2`, while `alpha` stays on `0.9.4-alpha.1`. `latest` is npm's default selection tag, not a stability certification, and `beta` and `alpha` are moving selection tags. Prefer `--save-exact`, commit your lockfile, and use `npm ci` to reproduce the locked dependency graph. Review [CHANGELOG.md](../../CHANGELOG.md) and saved-file compatibility before changing pinned versions.
 
 `npm install runetree@beta` (or `@latest`) follows that tag at install time rather than immutable bytes. Use `npm view runetree dist-tags --json` to inspect current tags without modifying them. This document's tag observations are dated evidence, not a live registry status page.
 
@@ -50,7 +59,7 @@ Registry history also includes `0.0.0-stage` (recorded December 7, 2026), a stag
 
 ## Published package versus development source
 
-Published archives are immutable; source corrections reach installed users only through a new release. Current development source is the unpublished `0.9.5-beta.2` candidate, with the [API changes since `0.9.4-alpha.1`](migration.md) and [structural-edit improvements](../reference/performance.md#unreleased-structural-edit-improvement).
+Published archives are immutable; source corrections reach installed users only through a new release. The current release is `0.9.5-beta.2`, with the [API changes since `0.9.4-alpha.1`](migration.md) and [structural-edit improvements](../reference/performance.md#unreleased-structural-edit-improvement).
 
 ## Checks for a future authorized release
 

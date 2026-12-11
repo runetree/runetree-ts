@@ -43,7 +43,7 @@ Format and TypeScript API revisions are separate identities: the v1 contract is 
 
 | Identity | Meaning in this release |
 | --- | --- |
-| Core package / `VERSION` | `0.9.5-beta.2` (unpublished candidate). Identifies the TypeScript package; planned npm tag changes are described in [Publishing](../releases/publishing.md). |
+| Core package / `VERSION` | `0.9.5-beta.2` (npm `beta` and `latest`; `alpha` remains `0.9.4-alpha.1`). Identifies the TypeScript package; see [Publishing](../releases/publishing.md). |
 | RTJ schema resource IDs | `https://schemas.runetree.dev/rtj/v1/runetree-schema.json` and `https://schemas.runetree.dev/rtj/v1/rune-set-schema.json`. No other schema IDs, aliases, or network fetches are accepted. |
 | RTJ format metadata | v1 frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`) in [public-schemas](https://github.com/runetree/public-schemas); no `formatVersion` member is added to document data. |
 | Specification revision | `rtj-v1-2026-12-12` (frozen; adopted candidate `rtj-v1-2026-12-10`). |
@@ -60,7 +60,7 @@ Readers validate current rules within their configured processing budgets. There
 - **Release tags:** Every published release is tagged `v<VERSION>` (for example `v0.9.4-alpha.1`).
 - **1.0 planning:** Formal compatibility, deprecation, and support-window commitments will be defined before 1.0; no LTS duration is promised during beta.
 
-`0.9.4-alpha.1` was the initial public npm release and `0.9.5-beta.2` is an unpublished beta candidate; the `0.9.5-beta.1` candidate was qualified locally but never published. Earlier local development artifacts, including the unpublished `0.9.4-alpha.2` candidate, are not a prior stable release line.
+`0.9.4-alpha.1` was the initial public npm release and `0.9.5-beta.2` is the first published beta (2026-12-11); the `0.9.5-beta.1` candidate was qualified locally but never published. Earlier local development artifacts, including the unpublished `0.9.4-alpha.2` candidate, are not a prior stable release line.
 
 ## Runtimes, budgets, and practical size
 

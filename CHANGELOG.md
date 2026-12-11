@@ -16,7 +16,7 @@ Each release is tagged `v<VERSION>`. Entries that affect compatibility start wit
 
 ## [0.9.5-beta.2] - 2026-12-10
 
-Candidate for the first published beta. The `0.9.5-beta.1` candidate below was qualified locally for a bounded scope but never published; its changes ship in this release. Aligns the implementation with the editable alpha RTJ v1 contract `rtj-v1-2026-12-10`.
+First published beta (npm, 2026-12-11 UTC). The `0.9.5-beta.1` candidate below was qualified locally for a bounded scope but never published; its changes ship in this release. Aligns the implementation with the RTJ v1 contract, frozen as `rtj-v1-2026-12-12` from candidate `rtj-v1-2026-12-10`; the freeze record pins this release's archive.
 
 - **Schema / Documentation:** RTJ v1 is frozen as `rtj-v1-2026-12-12`, adopting candidate `rtj-v1-2026-12-10`. The bundled JSON Schemas carry the frozen lifecycle `$comment`; their validation keywords are unchanged.
 - **Schema / Documentation:** the active RTJ v1 alpha contract became `rtj-v1-2026-12-10`, because changes since `rtj-v1-2026-12-08` alter acceptance (see the change list in the public-schemas specification). The schema `$comment` revision, the `dataInfo` description (record metadata is required and never generated when true) and record metadata `name` exclusions (`$id`, `rtIdx`, `rtRootBase`) were updated. Earlier assessments keep their original revision and hashes.

@@ -7,7 +7,7 @@ keywords: [browser, vite, typescript, bundle, gzip, brotli, blob, file input, es
 
 # Browser integration
 
-This guide covers a minimal browser integration using Vite and TypeScript. Its example and measurements are **history from published `runetree@0.9.4-alpha.1`**; the example moves to `0.9.5-beta.2`, the first beta to be published, once it is published, and its code still uses the builder that has since moved to `runetree-utils/builder`. A separate [successor qualification record](../releases/qualification.md) repeats this integration against the local unpublished successor archive.
+This guide covers a minimal browser integration using Vite and TypeScript. Its example and measurements are **history from published `runetree@0.9.4-alpha.1`**; the example has not yet moved to the published `0.9.5-beta.2`, and its code still uses the builder that has since moved to `runetree-utils/builder`. A separate [successor qualification record](../releases/qualification.md) repeats this integration against the local unpublished successor archive.
 
 ## Run the Vite example
 

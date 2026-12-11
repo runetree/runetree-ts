@@ -4,7 +4,7 @@ RuneTree is built to load untrusted `.rtj` uploads safely. If you find a way aro
 
 ## Supported versions
 
-RuneTree is in beta (`0.9.5-beta.2`). Security fixes are made only for the latest published pre-release of `runetree` (the `beta` and `latest` npm dist-tags); once `0.9.5-beta.2` is published, `0.9.4-alpha.1` is no longer supported. Upgrade to that version before reporting, and say which version you tested.
+RuneTree is in beta (`0.9.5-beta.2`). Security fixes are made only for the latest published pre-release of `runetree` (the `beta` and `latest` npm dist-tags); `0.9.4-alpha.1` is no longer supported. Upgrade to that version before reporting, and say which version you tested.
 
 ## Reporting a vulnerability
 
