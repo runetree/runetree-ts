@@ -70,5 +70,6 @@ test("root absence/null routing stays distinct from nested absence/null", () => 
     expect(() => preInputValidator(value)).toThrow(RuneTreeError);
     expect(isRuneStoreValue(value)).toBe(false);
   }
-  expect(() => builtinInput(null)).toThrow(RuneTreeError);
+  // value.builtin is a plain TypeError (not a RuneTreeError) carrying the boundary failure as its cause.
+  expect(() => builtinInput(null)).toThrow(TypeError);
 });

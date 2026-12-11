@@ -7,12 +7,12 @@
 export function createEveryNode(document) {
   const bindings = [], walk = (nodes, prefix) => {
     for (const node of nodes ?? []) {
-      const path = prefix ? prefix + "/" + node.stave : node.stave;
+      const path = prefix === "/" ? "/" + node.stave : prefix + "/" + node.stave;
       bindings.push({path, create: true});
       walk(node.branches, path);
     }
   };
-  walk(document?.data, "");
+  walk(document?.data, "/");
   return bindings;
 }
 

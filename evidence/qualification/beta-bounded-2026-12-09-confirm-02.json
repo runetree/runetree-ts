@@ -1,0 +1,395 @@
+{
+  "profile": "bounded-regression",
+  "scope": "Full baseline, all example round-trips, explicit mutation families and field boundaries, four auxiliary audits; excludes exhaustive target matrix",
+  "archive": "C:\\_work\\code\\_github_runetree\\_tarballs\\beta-candidate\\runetree-0.9.5-beta.1.tgz",
+  "archiveSha256": "5cc854a4ac00027b4ec8fa351c395268d1ef523fc1ef73ebc92fbb081b66e43a",
+  "manifest": "C:\\_work\\code\\_github_runetree\\public-schemas\\corpus\\rtj\\v1\\releases\\2026-12-09.1\\manifest.json",
+  "manifestSha256": "7164168f7a46b000ec08edb08f59bcac1ddfe793d839c63db376b5f70e0608d9",
+  "durationMs": 16750,
+  "deadlineMs": 90000,
+  "stage": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\corpus-contract-hsVmpE",
+  "expected": {
+    "baseline": 301,
+    "examples": 51,
+    "mutations": 21,
+    "mutationFamilies": 21,
+    "boundaryScenarios": 16,
+    "boundaryChecks": 64,
+    "structuralBoundaries": [
+      "root count min=2/max=3",
+      "move source minimum",
+      "move destination maximum",
+      "incompatible parent"
+    ],
+    "contractTotal": 492,
+    "mutationCoverage": [
+      {
+        "action": "clone child subtree and remove it",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx1",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Append/remove indexed child; preserve nested data"
+      },
+      {
+        "action": "clone root subtree and remove it",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Root insertion/removal with spare capacity"
+      },
+      {
+        "action": "duplicate sibling rejects atomically",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx2",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Sibling key uniqueness"
+      },
+      {
+        "action": "export snapshots cannot mutate live data",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx2",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Document, record and definition snapshot isolation"
+      },
+      {
+        "action": "field edit: document",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx1",
+          "field": "title",
+          "destination": null
+        },
+        "covers": "Required nested string via document API"
+      },
+      {
+        "action": "field edit: merge",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue",
+          "field": "notes",
+          "destination": null
+        },
+        "covers": "Optional field merge"
+      },
+      {
+        "action": "field edit: replace",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx2",
+          "field": "notes",
+          "destination": null
+        },
+        "covers": "Replacement retains required fields"
+      },
+      {
+        "action": "field edit: set",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx2",
+          "field": "title",
+          "destination": null
+        },
+        "covers": "Required constrained string direct write"
+      },
+      {
+        "action": "invalid field write and batch reject atomically",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx0",
+          "field": "progress",
+          "destination": null
+        },
+        "covers": "Wrong-type/null writes and batch rollback"
+      },
+      {
+        "action": "invalid rename and self-descendant move reject atomically",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx1",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Invalid key and cyclic placement"
+      },
+      {
+        "action": "move subtree between compatible parents",
+        "file": "advertisingCampaign.rtj",
+        "target": {
+          "path": "/spring_launch/display_budget",
+          "field": null,
+          "destination": "/autumn_preview"
+        },
+        "covers": "Cross-parent relationship, data preservation and source cleanup"
+      },
+      {
+        "action": "remove existing subtree",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx2",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Indexed removal renumbers siblings"
+      },
+      {
+        "action": "rename ordinary instance and restore name",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Ordinary root key round-trip"
+      },
+      {
+        "action": "reorder siblings preserves live objects and values",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx1",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Indexed order, identities and renumbering"
+      },
+      {
+        "action": "required field deletion rejects atomically",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx1",
+          "field": "title",
+          "destination": null
+        },
+        "covers": "Delete, undefined and replacement cannot remove required value"
+      },
+      {
+        "action": "unknown entity insertion rejects atomically",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "document",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Unknown rune ID"
+      },
+      {
+        "action": "unknown field and missing child reject atomically",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx1",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Unknown field and absent child"
+      },
+      {
+        "action": "indexed container rejects an arbitrary next child name",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Contiguous indexed naming"
+      },
+      {
+        "action": "optional field removal and restoration",
+        "file": "indexedReadingQueue.rtj",
+        "target": {
+          "path": "/reading_queue/rtIdx2",
+          "field": "progress",
+          "destination": null
+        },
+        "covers": "Optional constrained value may be absent"
+      },
+      {
+        "action": "protected entity removal rejects atomically",
+        "file": "projectWorkspace.rtj",
+        "target": {
+          "path": "/workspace/owner",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Positive minimum count"
+      },
+      {
+        "action": "single-instance entity rejects a second sibling",
+        "file": "projectWorkspace.rtj",
+        "target": {
+          "path": "/workspace/profile",
+          "field": null,
+          "destination": null
+        },
+        "covers": "Finite maximum count"
+      }
+    ],
+    "boundaryCoverage": [
+      {
+        "id": "inclusive-numeric",
+        "type": "numb",
+        "constraint": {
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      {
+        "id": "exclusive-numeric",
+        "type": "numb",
+        "constraint": {
+          "exclusiveMinimum": 1,
+          "exclusiveMaximum": 3
+        }
+      },
+      {
+        "id": "integer-domain",
+        "type": "int32",
+        "constraint": {
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      {
+        "id": "safe-integer-domain",
+        "type": "safe-int",
+        "constraint": {
+          "minimum": 0
+        }
+      },
+      {
+        "id": "unicode-length",
+        "type": "str",
+        "constraint": {
+          "minLength": 1,
+          "maxLength": 2
+        }
+      },
+      {
+        "id": "scalar-enum",
+        "type": "str",
+        "constraint": {
+          "enum": [
+            "aa",
+            "bb"
+          ]
+        }
+      },
+      {
+        "id": "scalar-const",
+        "type": "numb",
+        "constraint": {
+          "const": 0
+        }
+      },
+      {
+        "id": "array-cardinality-uniqueness",
+        "type": "ary-num",
+        "constraint": {
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      },
+      {
+        "id": "array-member-enum",
+        "type": "ary-str",
+        "constraint": {
+          "enum": [
+            "aa",
+            "bb"
+          ],
+          "minItems": 1
+        }
+      },
+      {
+        "id": "object-cardinality",
+        "type": "obj-num",
+        "constraint": {
+          "minProperties": 1,
+          "maxProperties": 2
+        }
+      },
+      {
+        "id": "object-member-enum",
+        "type": "obj-str",
+        "constraint": {
+          "enum": [
+            "aa",
+            "bb"
+          ]
+        }
+      },
+      {
+        "id": "hex-encoding-length",
+        "type": "hex",
+        "constraint": {
+          "minLength": 2,
+          "maxLength": 4
+        }
+      },
+      {
+        "id": "base64url-encoding-length",
+        "type": "base64url",
+        "constraint": {
+          "minLength": 2,
+          "maxLength": 4
+        }
+      },
+      {
+        "id": "multipleof-adopted-tolerance",
+        "type": "numb",
+        "constraint": {
+          "multipleOf": 1
+        }
+      },
+      {
+        "id": "multipleof-adopted-decimal",
+        "type": "numb",
+        "constraint": {
+          "multipleOf": 0.1
+        }
+      },
+      {
+        "id": "multipleof-adopted-zero-scale-divisor",
+        "type": "numb",
+        "constraint": {
+          "multipleOf": 1e-7
+        }
+      }
+    ]
+  },
+  "audits": [
+    {
+      "file": "suites/examples/test/eligibility-audit.test.mjs",
+      "tests": 51
+    },
+    {
+      "file": "suites/examples/test/feature-examples.test.mjs",
+      "tests": 3
+    },
+    {
+      "file": "suites/examples/test/registration.test.mjs",
+      "tests": 17
+    },
+    {
+      "file": "suites/examples/test/sample-data.test.mjs",
+      "tests": 12
+    }
+  ],
+  "inputsUnchanged": true,
+  "rawReport": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\corpus-contract-hsVmpE\\tests.json",
+  "passed": true,
+  "total": 575,
+  "failed": 0,
+  "timedOut": false
+}

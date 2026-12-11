@@ -17,7 +17,7 @@ const CHILDREN = 5000, EDITS = 1000, BOUND_MS = 10000;
 const TEST_TIMEOUT_MS = BOUND_MS + 10000;
 
 function wideDocument() {
-  return new RuneTree({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("wide.json"),
+  return new RuneTree({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("wide.json"),
     runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD("wide_description"),
       fields: [{id: 2, key: "title", type: "str", required: true}],
       runes: [{id: 1, name: "node", fields: [2], parentIds: [0, 1], childIds: [1]}]},

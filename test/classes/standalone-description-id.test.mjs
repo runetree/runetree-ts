@@ -24,7 +24,7 @@ test.each([false, true])("standalone description identified=%s normalizes to raw
   expect(input).toEqual(before);
   expect(doc.runeSet[STORAGE_SNAPSHOT]()).toHaveProperty("$id", RUNE_SET_SCHEMA);
   const output = doc[STORAGE_SNAPSHOT]();
-  expect(output.$id).toBe(RUNETREE_SCHEMA[0]);
+  expect(output.$id).toBe(RUNETREE_SCHEMA);
   expect(output.runeSet).toHaveProperty("$id", RUNE_SET_SCHEMA);
   expect(output.data).toEqual([]);
 
@@ -33,7 +33,7 @@ test.each([false, true])("standalone description identified=%s normalizes to raw
   expect(tryCreateRuneTree(input).ok).toBe(true);
 });
 
-test.each(["", "unknown", RUNETREE_SCHEMA[0], RUNE_SET_SCHEMA + "#", null, 42, false, {}, []])(
+test.each(["", "unknown", RUNETREE_SCHEMA, RUNE_SET_SCHEMA + "#", null, 42, false, {}, []])(
   "rejects invalid standalone description identifier %j", id => {
     const input = {...structuredClone(fixture.runeSet), $id: id};
     const before = structuredClone(input);

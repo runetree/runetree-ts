@@ -5,7 +5,7 @@ import {getPrototypeOf, isArray} from "../core/aliases.js";
 import {DEFAULT_PROCESSING_LIMITS, limitsFor, preflightBatch, snapshotSubmitted} from "../io/processing-limits.js";
 import {fieldValidator, runeField} from "../runeset/rune-set-access.js";
 import {RuneMutation} from "../tree/mutations.js";
-import {type Result, type RuneDataJD, type RuneDataJDValues, type RuneDataPatchJD} from "../core/interfaces.js";
+import {type Result, type RuneDataJD, type RuneDataJDValues, type RuneDataPatch, type RuneDataPatchJD} from "../core/interfaces.js";
 
 
 import {isRuneStoreValue} from "../core/validators.js";
@@ -30,7 +30,7 @@ export function cloneFieldValue<InputOrOutput>(newVal: InputOrOutput): InputOrOu
 
 /** Copy a batch input's own enumerable fields into a null-prototype snapshot, rejecting non-plain objects. */
 /** Evaluate own enumerable getters once, then detach before inspecting idrune or validating fields. */
-export function snapshotBatch(input: RuneDataJD | RuneDataPatchJD, operation: RuneMutation,
+export function snapshotBatch(input: RuneDataJD | RuneDataPatch | RuneDataPatchJD, operation: RuneMutation,
   fail: NodeErrorFactory, owner?: WeakKey): Result<RuneDataPatchJD> {
   try {
     if (!input || typeof input !== "object" || isArray(input)) {
@@ -54,7 +54,8 @@ export function snapshotBatch(input: RuneDataJD | RuneDataPatchJD, operation: Ru
 /**
  * Normalize and validate each named field of a batch candidate before anything is stored: input
  * conversion, required checks, JSON validity, then the Field validator on an isolated copy.
- * Undeclared or now-empty fields are removed from modObj; the first failure is returned.
+ * An undeclared key fails the batch. A normalized optional absence is removed from modObj.
+ * The first failure is returned.
  */
 export function validateFields(rune: IRune, updateKeys: readonly string[], modObj: RuneDataJD,
   fail: NodeErrorFactory): Result<RuneDataJD> {
@@ -65,8 +66,9 @@ export function validateFields(rune: IRune, updateKeys: readonly string[], modOb
       isValid: boolean;
 
     if (!fieldRef) {
-      delete modObj[itemName];
-      continue;
+      firstError = fail(RuneTreeErrorCode.MISSING_REFERENCE,
+        "field.undeclared", {key: itemName}, "updateKeys");
+      break;
     }
 
     try {

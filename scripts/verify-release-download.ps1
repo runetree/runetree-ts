@@ -6,6 +6,9 @@ param([Parameter(Mandatory = $true)][string]$ArtifactZip)
 # Verification only: never extracts files, tags, pushes, or publishes.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+$repo = Split-Path -Parent $PSScriptRoot
+# The release version comes from package.json, so this script needs no edit per release.
+$version = (Get-Content -LiteralPath (Join-Path $repo 'package.json') -Raw | ConvertFrom-Json).version
 $zipPath = (Resolve-Path -LiteralPath $ArtifactZip).Path
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 try {
@@ -16,7 +19,7 @@ try {
     }
     $reader = New-Object System.IO.StreamReader($zip.GetEntry('identity.json').Open())
     try { $identity = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
-    if ($identity.name -ne 'runetree' -or $identity.version -ne '0.9.4-alpha.1' -or
+    if ($identity.name -ne 'runetree' -or $identity.version -ne $version -or
         $identity.commit -notmatch '^(?:[a-f0-9]{40}|[a-f0-9]{64})$' -or
         $identity.sha256 -notmatch '^[a-f0-9]{64}$' -or -not $identity.integrity) {
         throw 'Missing or unexpected package identity'
@@ -34,7 +37,6 @@ try {
     }
 } finally { $zip.Dispose() }
 
-$repo = Split-Path -Parent $PSScriptRoot
 $headCommit = & git -C $repo rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Cannot read repository HEAD' }
 if ($headCommit.Trim() -ne $identity.commit) { throw 'ZIP belongs to a different commit. Download the artifact for the current qualified commit.' }
@@ -42,17 +44,17 @@ if ($headCommit.Trim() -ne $identity.commit) { throw 'ZIP belongs to a different
 $uri = 'https://api.github.com/repos/runetree/runetree-ts/actions/workflows/release.yml/runs?head_sha=' + $identity.commit + '&status=success&per_page=100'
 $runs = Invoke-RestMethod -Uri $uri -Headers @{ 'User-Agent' = 'RuneTree-release-verification' }
 if (@($runs.workflow_runs | Where-Object { $_.head_sha -eq $identity.commit -and $_.conclusion -eq 'success' }).Count -eq 0) {
-    throw 'No successful npm alpha release workflow exists for this commit. Do not publish this artifact yet.'
+    throw 'No successful npm release workflow exists for this commit. Do not publish this artifact yet.'
 }
-$tag = & git -C $repo tag --list v0.9.4-alpha.1
+$tag = & git -C $repo tag --list "v$version"
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect release tag' }
 if ($tag) {
-    $tagCommit = & git -C $repo rev-parse 'v0.9.4-alpha.1^{commit}'
+    $tagCommit = & git -C $repo rev-parse "v$version^{commit}"
     if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve release tag' }
     if ($tagCommit.Trim() -ne $identity.commit) {
         throw 'Existing release tag points to another commit. Stop and resolve the tag separately; this script will not change it.'
     }
 }
-[pscustomobject]@{ Result = 'PASS'; Zip = $zipPath; Package = 'runetree@0.9.4-alpha.1';
+[pscustomobject]@{ Result = 'PASS'; Zip = $zipPath; Package = "runetree@$version";
     Commit = $identity.commit; SHA256 = $identity.sha256; Tag = $(if ($tag) {'matches'} else {'not created'});
     Published = $false }

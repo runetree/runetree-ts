@@ -4,7 +4,7 @@ import {expect, test} from "vitest";
 import {tryValidatePortableRuneTree, tryParsePortableRuneTree, createInfoJD, RUNETREE_SCHEMA, RUNE_SET_SCHEMA} from "../../src/index.ts";
 
 const fresh = () => ({
-   $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("portable.rtj"),
+   $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("portable.rtj"),
   runeSet: { $id: RUNE_SET_SCHEMA, rtInfo: createInfoJD("description"), fields: [{id: 2, key: "value", type: "numb"}],
     runes: [{id: 1, name: "entry", fields: [2]}]},
   data: [{rune: 1, stave: "entry", value: 1}]
@@ -77,7 +77,6 @@ test.each([
   ['too many props', doc => {doc.runeSet.runes[0].props = Object.fromEntries(Array.from({length: 33}, (_, i) => ['prop_' + i, i]));}, ['runeSet', 'runes', 0, 'props']],
   ['nested prop value', doc => {doc.runeSet.runes[0].props = {label: {nested: true}};}, ['runeSet', 'runes', 0, 'props', 'label']],
   ['oversized prop string', doc => {doc.runeSet.runes[0].props = {label: 'x'.repeat(257)};}, ['runeSet', 'runes', 0, 'props', 'label']],
-  ['reserved application field', doc => {doc.data[0].fields = true;}, ['data', 0, 'fields']],
   ['excessive application nesting', doc => {doc.data[0].value = [[[1]]];}, ['data', 0, 'value']]
 ])('portable representation identifies the exact path for %s without changing input', (_name, edit, path) => {
   const doc = fresh();

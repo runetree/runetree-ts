@@ -86,10 +86,12 @@ describe("Phase 3 4.B: First-Class Tree Navigation & Traversal", () => {
     expect(fileA.isLeaf).toBe(true);
     expect(fileC.isLeaf).toBe(true);
 
-    // canonicalPath
-    expect(root.canonicalPath).toBe("/root_dir");
-    expect(subDir.canonicalPath).toBe("/root_dir/sub_dir");
-    expect(fileA.canonicalPath).toBe("/root_dir/sub_dir/file_a");
+    // path always starts with / and works directly with tree.getBranch
+    expect(root.path).toBe("/root_dir");
+    expect(subDir.path).toBe("/root_dir/sub_dir");
+    expect(fileA.path).toBe("/root_dir/sub_dir/file_a");
+    expect("canonicalPath" in root).toBe(false);
+    expect(tree.getBranch(fileA.path).value).toBe(fileA);
   });
 
   test("kinship traversal: ancestors() generator and siblings() collection", () => {

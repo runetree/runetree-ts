@@ -23,7 +23,8 @@ describe("Rune standalone and binding behavior", () => {
     expect(entity.isData({rune: 1, stave: "home", title: "Home"})).toBe(false);
     expect(() => entity.assertStruct({rune: 1, stave: "home"}, undefined)).toThrow();
     expect(() => entity.runeSet).toThrow(expect.objectContaining({code: RuneTreeErrorCode.MISSING_REFERENCE}));
-    entity.$refreshRefs();
+    expect("$refreshRefs" in entity).toBe(false);
+    expect("$incrementalStructure" in entity).toBe(false);
     expect(entity.fieldRefs).toEqual({});
   });
 

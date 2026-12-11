@@ -30,7 +30,8 @@ const container = (type, entries) => type.startsWith("ary") ? entries
 function setup(type, constraint, required = false, initial) {
 
   const input = structuredClone(fixture);
-  input.runeSet.fields.push({id: 4, key: "checked", type, constraint,
+  input.runeSet.fields.push({id: 4, key: "checked", type,
+    ...(constraint === undefined ? {} : {constraint}),
     ...(required ? {required: true} : {})});
   for (const entity of input.runeSet.runes) { entity.fields.push(4); entity.dataInfo = true; }
   if (initial !== undefined) {
@@ -110,22 +111,22 @@ test.each(types)("%s collection choice compatibility and member enum", (type, fi
 });
 
 test.each(types)("%s retains intrinsic member/shape restrictions without former processing caps", (type, first, second, bad) => {
-  check(type, {}, [container(type, [first]), container(type, [first, second]),
+  check(type, undefined, [container(type, [first]), container(type, [first, second]),
     container(type, []), container(type, Array(200 + 1).fill(first))],
   [
     container(type, [first, bad]), container(type, [null]), container(type, [[first]]),
     container(type, [{value: first}]), type.startsWith("ary") ? {key: first} : [first]]);
   if (type.endsWith("str")) {
     // Intrinsic strings remain well formed; processing lengths are tested with document policy.
-    check(type, {}, [container(type, ["", "a".repeat(64), "\u{1f600}".repeat(64)])],
+    check(type, undefined, [container(type, ["", "a".repeat(64), "\u{1f600}".repeat(64)])],
       [container(type, ["a\ud800"]) ]);
   }
   if (type.endsWith("num")) {
-    check(type, {}, [container(type, [0, -1, 0.5])],
+    check(type, undefined, [container(type, [0, -1, 0.5])],
       [container(type, [NaN]), container(type, [Infinity]), container(type, [-Infinity])]);
   }
   if (type.startsWith("obj")) {
-    check(type, {}, [{["a".repeat(64)]: first}, {["\u{1f600}".repeat(64)]: first}],
+    check(type, undefined, [{["a".repeat(64)]: first}, {["\u{1f600}".repeat(64)]: first}],
       [{"a\ud800": first}, {constructor: first}, {prototype: first}, JSON.parse(`{"__proto__": ${JSON.stringify(first)}}`)]);
   }
 });
@@ -163,6 +164,6 @@ test.each(types)("%s constraints retain their declared maxima independently of f
   }
 });
 
-test("boolean array uniqueness can make an otherwise valid size range unsatisfiable", () => {
-  check("ary-bool", {minItems: 3, uniqueItems: true}, [], [[true, false], [true, false, true], [false, true, false]]);
+test("boolean array uniqueness rejects an impossible size declaration", () => {
+  expect(() => setup("ary-bool", {minItems: 3, uniqueItems: true})).toThrow();
 });

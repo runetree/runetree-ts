@@ -16,7 +16,6 @@ import {RuneTreeDraft, closeDraft} from "../../src/tree/draft.ts";
 import {RuneTreeError, RuneTreeErrorCode} from "../../src/util/error.ts";
 import {assertRTData} from "../../src/io/rtj-data.ts";
 import {compareRuneSets} from "../../src/runeset/rune-set-expect.ts";
-import {compileFieldConstraints} from "../../src/core/builder.ts";
 import {RuneStructure} from "../../src/tree/structure.ts";
 import {compileFixedType} from "../../src/core/constraints.ts";
 import {getBuiltinValidator} from "../../src/core/builtin-types.ts";
@@ -44,20 +43,6 @@ test("public RuneSet comparison reports canonical paths and propagates invalid d
   expect(compareRuneSets(left, {}).ok).toBe(false);
 });
 
-test("builder compiles explicit field constraints and shorthand bounds", () => {
-  expect(compileFieldConstraints({constraint: {minLength: 2}, minLength: 3, max: 9}, "str"))
-    .toEqual({minLength: 3, maxLength: 9});
-  expect(compileFieldConstraints({min: 0, max: 12, multipleOf: 2}, "int32"))
-    .toEqual({minimum: 0, maximum: 12, multipleOf: 2});
-  expect(compileFieldConstraints({minimum: 0, maximum: 12, exclusiveMinimum: -1, exclusiveMaximum: 13}, "numb"))
-    .toEqual({minimum: 0, maximum: 12, exclusiveMinimum: -1, exclusiveMaximum: 13});
-  expect(compileFieldConstraints({minItems: 0, maxItems: 3, uniqueItems: false}, "ary-num"))
-    .toEqual({minItems: 0, maxItems: 3, uniqueItems: false});
-  expect(compileFieldConstraints({minProperties: 0, maxProperties: 2}, "obj-str"))
-    .toEqual({minProperties: 0, maxProperties: 2});
-  expect(compileFieldConstraints({const: false}, "bool")).toEqual({const: false});
-});
-
 test("fixed constraint compilation preserves custom validation and supports omitted constraints", () => {
   const builtin = getBuiltinValidator("uint32");
   expect(compileFixedType({...builtin, isValue: () => true})).toBeUndefined();
@@ -76,9 +61,13 @@ test("prepared structural record validation checks the resolved field types", ()
   expect(() => structure.assertStagedStructure(rune, {...record, branches: []})).not.toThrow();
 });
 
-test("batch field validation discards undeclared fields from the candidate", () => {
+test("batch field validation rejects undeclared fields without dropping them", () => {
   const candidate = {...record, unexpected: true};
-  expect(validateFields({fieldRefs: {}}, ["unexpected"], candidate, fail)).toEqual({ok: true, value: record});
+  const result = validateFields({fieldRefs: {}}, ["unexpected"], candidate, fail);
+  expect(result.ok).toBe(false);
+  expect(result.error.code).toBe(RuneTreeErrorCode.MISSING_REFERENCE);
+  expect(result.error.message).toBe("field.undeclared");
+  expect(candidate.unexpected).toBe(true);
 });
 
 test("dispatches JSON validation for each runtime class and rejects unknown classes", () => {
@@ -140,7 +129,7 @@ test("draft propagates failed changes and rejects collection paths for single-no
   const tree = new RuneTree({ rtInfo: createInfoJD("coverage.rtj"), runeSet: definition(), data: [record]});
   const draft = new RuneTreeDraft(tree);
   for (const action of [
-    () => draft.addData("/", record), () => draft.remove("/missing"), () => draft.get("/missing"),
+    () => draft.addBranch("/", record), () => draft.deleteBranch("/missing"), () => draft.get("/missing"),
     () => draft.move("/missing", "/entry/missing"), () => draft.move("/missing", "/missing"),
     () => draft.rename("/missing", "new_entry"), () => draft.update("/missing", {}),
     () => draft.set("/missing", "title", "new"), () => draft.update("/", {}),
@@ -150,7 +139,7 @@ test("draft propagates failed changes and rejects collection paths for single-no
     expect(action).toThrow(RuneTreeError);
   }
   expect(draft.get("/entry").getKey("title")).toMatchObject({ok: true, value: "Original"});
-  draft[closeDraft]();
+  closeDraft(draft);
   expect(() => draft.get("/entry")).toThrow("draft.ended");
 });
 

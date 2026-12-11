@@ -16,6 +16,6 @@ test.each(["extendIds", "parentIds", "childIds", "fields"])(
 
 test("node metadata applies the info schema to the object itself", () => {
   const definition = schema.definitions.runeData.properties.rtInfo;
-  expect(definition.$ref).toBe("#/definitions/info");
+  expect(definition.$ref).toBe("#/definitions/recordInfo");
   expect(definition).not.toHaveProperty("items");
 });

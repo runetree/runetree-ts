@@ -1,0 +1,453 @@
+{
+  "format": "runetree-sequence-v1",
+  "generatorVersion": 1,
+  "seed": 1,
+  "limits": {
+    "maxDepth": 6,
+    "maxRecords": 40
+  },
+  "initial": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+    "lang": "en",
+    "rtInfo": {
+      "name": "mixed-sequence.rtj",
+      "uniqId": "123e4567-e89b-42d3-a456-000000000001",
+      "created": 1800000000000,
+      "modified": 1800000000000
+    },
+    "runeSet": {
+      "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+      "rtInfo": {
+        "name": "mixed_sequences",
+        "uniqId": "123e4567-e89b-42d3-a456-000000000002",
+        "created": 1800000000000,
+        "modified": 1800000000000
+      },
+      "fields": [
+        {
+          "id": 2,
+          "key": "uid",
+          "type": "str",
+          "required": true
+        },
+        {
+          "id": 3,
+          "key": "title",
+          "type": "str",
+          "required": true,
+          "constraint": {
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        {
+          "id": 4,
+          "key": "score",
+          "type": "int32",
+          "required": true
+        },
+        {
+          "id": 5,
+          "key": "note",
+          "type": "str"
+        }
+      ],
+      "runes": [
+        {
+          "id": 1,
+          "name": "folder",
+          "fields": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "parentIds": [
+            0,
+            1
+          ],
+          "childIds": [
+            1,
+            2,
+            3
+          ],
+          "dataInfo": true
+        },
+        {
+          "id": 2,
+          "name": "item",
+          "fields": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "parentIds": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "childIds": [
+            2
+          ],
+          "maxCount": 5,
+          "dataInfo": true
+        },
+        {
+          "id": 3,
+          "name": "list",
+          "fields": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "parentIds": [
+            0,
+            1
+          ],
+          "childIds": [
+            2
+          ],
+          "childKeys": "indexed",
+          "dataInfo": true
+        }
+      ]
+    },
+    "data": [
+      {
+        "uid": "left",
+        "stave": "left",
+        "rune": 1,
+        "title": "Title left",
+        "score": 0,
+        "note": "initial",
+        "rtInfo": {
+          "name": "left",
+          "uniqId": "Ej5FZ-ibQtOkVgAAAAAACg",
+          "created": 1800000000000,
+          "modified": 1800000000000
+        },
+        "branches": [
+          {
+            "uid": "branch",
+            "stave": "branch",
+            "rune": 2,
+            "title": "Title branch",
+            "score": 0,
+            "note": "initial",
+            "rtInfo": {
+              "name": "branch",
+              "uniqId": "Ej5FZ-ibQtOkVgAAAAAACw",
+              "created": 1800000000000,
+              "modified": 1800000000000
+            },
+            "branches": [
+              {
+                "uid": "leaf",
+                "stave": "leaf",
+                "rune": 2,
+                "title": "Title leaf",
+                "score": 0,
+                "note": "initial",
+                "rtInfo": {
+                  "name": "leaf",
+                  "uniqId": "Ej5FZ-ibQtOkVgAAAAAADA",
+                  "created": 1800000000000,
+                  "modified": 1800000000000
+                }
+              }
+            ]
+          },
+          {
+            "uid": "second",
+            "stave": "second",
+            "rune": 2,
+            "title": "Title second",
+            "score": 0,
+            "note": "initial",
+            "rtInfo": {
+              "name": "second",
+              "uniqId": "Ej5FZ-ibQtOkVgAAAAAADQ",
+              "created": 1800000000000,
+              "modified": 1800000000000
+            }
+          }
+        ]
+      },
+      {
+        "uid": "right",
+        "stave": "right",
+        "rune": 1,
+        "title": "Title right",
+        "score": 0,
+        "note": "initial",
+        "rtInfo": {
+          "name": "right",
+          "uniqId": "Ej5FZ-ibQtOkVgAAAAAADg",
+          "created": 1800000000000,
+          "modified": 1800000000000
+        },
+        "branches": [
+          {
+            "uid": "nested",
+            "stave": "nested",
+            "rune": 3,
+            "title": "Title nested",
+            "score": 0,
+            "note": "initial",
+            "rtInfo": {
+              "name": "nested",
+              "uniqId": "Ej5FZ-ibQtOkVgAAAAAADw",
+              "created": 1800000000000,
+              "modified": 1800000000000
+            },
+            "branches": [
+              {
+                "uid": "queued_a",
+                "stave": "rtIdx0",
+                "rune": 2,
+                "title": "Title queued_a",
+                "score": 0,
+                "note": "initial",
+                "rtInfo": {
+                  "name": "rtIdx0",
+                  "uniqId": "Ej5FZ-ibQtOkVgAAAAAAEA",
+                  "created": 1800000000000,
+                  "modified": 1800000000000
+                }
+              },
+              {
+                "uid": "queued_b",
+                "stave": "rtIdx1",
+                "rune": 2,
+                "title": "Title queued_b",
+                "score": 0,
+                "note": "initial",
+                "rtInfo": {
+                  "name": "rtIdx1",
+                  "uniqId": "Ej5FZ-ibQtOkVgAAAAAAEQ",
+                  "created": 1800000000000,
+                  "modified": 1800000000000
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "uid": "queue",
+        "stave": "queue",
+        "rune": 3,
+        "title": "Title queue",
+        "score": 0,
+        "note": "initial",
+        "rtInfo": {
+          "name": "queue",
+          "uniqId": "Ej5FZ-ibQtOkVgAAAAAAEg",
+          "created": 1800000000000,
+          "modified": 1800000000000
+        },
+        "branches": [
+          {
+            "uid": "queued_c",
+            "stave": "rtIdx0",
+            "rune": 2,
+            "title": "Title queued_c",
+            "score": 0,
+            "note": "initial",
+            "rtInfo": {
+              "name": "rtIdx0",
+              "uniqId": "Ej5FZ-ibQtOkVgAAAAAAEw",
+              "created": 1800000000000,
+              "modified": 1800000000000
+            }
+          }
+        ]
+      },
+      {
+        "uid": "anchor",
+        "stave": "anchor",
+        "rune": 2,
+        "title": "Title anchor",
+        "score": 1,
+        "note": "initial",
+        "rtInfo": {
+          "name": "anchor",
+          "uniqId": "Ej5FZ-ibQtOkVgAAAAAAFA",
+          "created": 1800000000000,
+          "modified": 1800000000000
+        }
+      }
+    ]
+  },
+  "operations": [
+    {
+      "kind": "add",
+      "parent": "nested",
+      "node": {
+        "uid": "indexed_new",
+        "stave": "rtIdx2",
+        "rune": 2,
+        "title": "Title indexed_new",
+        "score": 0,
+        "note": "initial",
+        "rtInfo": {
+          "name": "rtIdx2",
+          "uniqId": "Ej5FZ-ibQtOkVgAAAAALug",
+          "created": 1800000021000,
+          "modified": 1800000021000
+        }
+      },
+      "at": 1800000021000
+    },
+    {
+      "kind": "move",
+      "target": "queued_a",
+      "parent": "queue",
+      "index": 0,
+      "at": 1800000022000
+    },
+    {
+      "kind": "transaction",
+      "steps": [
+        {
+          "kind": "remove",
+          "target": "branch",
+          "at": 1800000025000
+        },
+        {
+          "kind": "add",
+          "parent": "left",
+          "node": {
+            "uid": "rollback_add",
+            "stave": "rollback_add",
+            "rune": 2,
+            "title": "Title rollback_add",
+            "score": 0,
+            "note": "initial",
+            "rtInfo": {
+              "name": "rollback_add",
+              "uniqId": "Ej5FZ-ibQtOkVgAAAAALuw",
+              "created": 1800000025000,
+              "modified": 1800000025000
+            }
+          },
+          "at": 1800000025000
+        },
+        {
+          "kind": "set",
+          "target": "anchor",
+          "field": "score",
+          "value": null,
+          "at": 1800000025000
+        }
+      ],
+      "at": 1800000025000
+    },
+    {
+      "kind": "transaction",
+      "abort": "throw",
+      "steps": [
+        {
+          "kind": "set",
+          "target": "anchor",
+          "field": "score",
+          "value": 100,
+          "at": 1800000026000
+        },
+        {
+          "kind": "move",
+          "target": "queued_c",
+          "parent": "nested",
+          "index": 0,
+          "at": 1800000026000
+        },
+        {
+          "kind": "remove",
+          "target": "leaf",
+          "at": 1800000026000
+        }
+      ],
+      "at": 1800000026000
+    },
+    {
+      "kind": "transaction",
+      "steps": [
+        {
+          "kind": "set",
+          "target": "anchor",
+          "field": "score",
+          "value": 101,
+          "at": 1800000028000
+        },
+        {
+          "kind": "transaction",
+          "allowFailure": true,
+          "abort": "throw",
+          "steps": [
+            {
+              "kind": "remove",
+              "target": "anchor",
+              "at": 1800000028000
+            },
+            {
+              "kind": "add",
+              "parent": null,
+              "node": {
+                "uid": "rollback_replacement",
+                "stave": "anchor",
+                "rune": 2,
+                "title": "Title rollback_replacement",
+                "score": 0,
+                "note": "initial",
+                "rtInfo": {
+                  "name": "anchor",
+                  "uniqId": "Ej5FZ-ibQtOkVgAAAAALvA",
+                  "created": 1800000028000,
+                  "modified": 1800000028000
+                }
+              },
+              "at": 1800000028000
+            }
+          ],
+          "at": 1800000028000
+        },
+        {
+          "kind": "set",
+          "target": "anchor",
+          "field": "note",
+          "value": "after_nested",
+          "at": 1800000028000
+        }
+      ],
+      "at": 1800000028000
+    },
+    {
+      "kind": "transaction",
+      "steps": [
+        {
+          "kind": "set",
+          "target": "anchor",
+          "field": "note",
+          "value": "after_nested",
+          "at": 1800000029000
+        },
+        {
+          "kind": "reorder",
+          "target": "right",
+          "index": 0,
+          "at": 1800000029000
+        }
+      ],
+      "at": 1800000029000
+    },
+    {
+      "kind": "transaction",
+      "steps": [],
+      "at": 1800000030000
+    }
+  ],
+  "description": "Authored indexed-move and nested-rollback regression scenario; not a claimed production defect."
+}

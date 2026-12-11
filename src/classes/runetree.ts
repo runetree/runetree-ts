@@ -12,12 +12,12 @@ import {
   STORAGE_ASSERT,
   STORAGE_SNAPSHOT,
   storageConstructor,
+  storageSnapshot,
   STORED_INPUT
 } from "../core/internal.js";
 import {assertSchemaIdentity} from "../io/schema-identity.js";
-import {assertRTData, normalizeDataInput, dataToRTJD} from "../io/rtj-data.js";
+import {assertRTData, normalizeDataInput, dataToRTJD, resolveSymbolicRuneInput} from "../io/rtj-data.js";
 import {documentPath} from "../tree/document-path.js";
-import {snapshotBatch} from "./data-fields.js";
 import {
   bindInitialLimits,
   bindProcessing,
@@ -53,6 +53,8 @@ import {
 import {attachLazySnapshot} from "../tree/mutation-snapshot.js";
 import {registerDocumentMetadataHooks} from "../tree/storage-commit.js";
 import {structuralCandidate} from "../tree/node-relocation.js";
+import {validateNativeStructuralTarget} from "../tree/structural-validation.js";
+import {registerStructuralSurface} from "../tree/structural-trust.js";
 import {candidateGuard, constructFreshNode, localNodeInput} from "../tree/node-factory.js";
 import type {
   Info,
@@ -60,13 +62,10 @@ import type {
   RuneDataInput,
   RuneDataJD,
   RuneDataPatch,
-  RuneDataPatchJD,
   RuneSetInput,
-  RuneSetInputJD,
   RuneSetJD,
   RuneTreeInput,
   RuneTreeJD,
-  UnknownStringRecord,
   WalkContext
 } from "../core/interfaces.js";
 import {
@@ -100,7 +99,9 @@ import {asStoredRuneValidator, type IRune, type IRuneData, type IRuneSet, type I
 import {finalizeRuneSet, normalizeRuneSetInput, RuneSet, StoredRuneSet} from "./rune-set.js";
 import {RuneData, StoredRuneData, validateDelete} from "./data.js";
 import {createExpectedDocument, hasExpectOptions, type RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
-import type {RuneModel, TypedRuneSet, TypedRuneTree} from "../runeset/typed-model.js";
+import type {RuneModel, TypedRuneSet, TypedRuneTree, TypedRuneData, RuneKey, RootRuneKey,
+  RuneRecordInput, InputRuneKey, ExactRuneInput, RuneRecordPatch, TypedRuneTreeDraft,
+  TypedRuneTreeCommitBatch} from "../runeset/typed-model.js";
 import {builtinStructure, incrementalStructure} from "../tree/structure.js";
 import {filterNodes, findNode} from "../tree/query.js";
 import {createValidError, resultError, resultErrorOrThrow, resultOk, RuneTreeError, RuneTreeErrorCode, ruleError,
@@ -130,7 +131,9 @@ function assertDocumentOptions(options: RuneTreeOptions | undefined): void {
   }
 }
 
-export class RuneTree implements IRuneTree {
+// Schema-aware signatures are compile-time views of this one runtime class. Internal authority
+// helpers explicitly erase the model: validation and storage continue to use their general contracts.
+export class RuneTree<M extends RuneModel = RuneModel> {
   protected _data: RuneData[] = [];
   readonly #storedInput: boolean;
 
@@ -139,8 +142,9 @@ export class RuneTree implements IRuneTree {
   #rtInfo: Info;
 
   // Baseline construction: Load the initial document and metadata without creating edit history.
-  constructor(inJD: RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput, options?: RuneTreeOptions);
-  constructor(inJD: RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput | RuneSetInputJD,
+  constructor(inJD: TypedRuneSet<M>
+    | (RuneModel extends M ? RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput : never), options?: RuneTreeOptions);
+  constructor(inJD: RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput,
     options?: RuneTreeOptions, storage?: typeof STORED_INPUT) {
     this.#storedInput = storage === STORED_INPUT;
     assertDocumentOptions(options);
@@ -160,7 +164,7 @@ export class RuneTree implements IRuneTree {
         assertSchemaIdentity(inJD, "RuneTree");
         assertSchemaIdentity((<RuneTreeJD>inJD).runeSet, "RuneSet");
       }
-      bindInitialLimits(this, limits);
+      bindInitialLimits((<RuneTree><unknown>this), limits);
       initKey = isRuneSetInst ? (<RuneSet><unknown>inJD).name : ((<RuneTreeJD>inJD)?.rtInfo?.name ?? "");
       if (!this.#storedInput) {
         if (isRuneSetInst) {
@@ -174,7 +178,7 @@ export class RuneTree implements IRuneTree {
             wire.data.forEach(assertRTData);
           }
           assertAllowedKeys("RuneTree", ["$id", "rtInfo", "runeSet", "data", "lang"], inJD);
-          if (inJD.$id !== undefined && inJD.$id !== RUNETREE_SCHEMA[0]) {
+          if (inJD.$id !== undefined && inJD.$id !== RUNETREE_SCHEMA) {
             throw createValidError("doc.schema.unknown", undefined, "RuneTree");
           }
         } else if (!hasOwnInputKeys(inJD, "rtInfo", "fields", "runes")) {
@@ -222,8 +226,8 @@ export class RuneTree implements IRuneTree {
 
     try {
       this.build(workJD, limits);
-      bindProcessing(this, limits, this.#snapshot(true));
-      registerDocumentMetadataHooks(this, {
+      bindProcessing((<RuneTree><unknown>this), limits, this.#snapshot(true));
+      registerDocumentMetadataHooks((<RuneTree><unknown>this), {
         snapshot: () => copyInfoJD(this.#rtInfo),
         touch: (before) => this.#finalizeDocumentModified(before)
       });
@@ -232,8 +236,8 @@ export class RuneTree implements IRuneTree {
     }
   }
 
-  get data(): IRuneData[] {
-    return [...this._data];
+  get data(): RuneModel extends M ? IRuneData[] : Array<TypedRuneData<M, RootRuneKey<M>>> {
+    return <RuneModel extends M ? IRuneData[] : Array<TypedRuneData<M, RootRuneKey<M>>>><unknown>[...this._data];
   }
 
   get runeSet(): IRuneSet {
@@ -248,35 +252,22 @@ export class RuneTree implements IRuneTree {
     return this.#lang;
   }
 
-  getBranch(dataPath: string): Result<IRuneData | IRuneData[]> {
-    return builtinStructure.dataByPath(this, dataPath);
+  getBranch(dataPath: string): Result<RuneModel extends M ? IRuneData | IRuneData[]
+    : TypedRuneData<M> | Array<TypedRuneData<M, RootRuneKey<M>>>>;
+  getBranch(dataPath: string): Result<unknown> {
+    return builtinStructure.dataByPath((<RuneTree><unknown>this), dataPath);
   }
 
   // adds & builds RuneDataJD @ dataPath RuneData, includes all children in RuneDataJD
   //
   // Root paths are "." and "/"; empty and bare paths are invalid.
 
-  resolveSymbolicRuneInput(dataJD: RuneDataJD): RuneDataJD {
-    const rawId = (<UnknownStringRecord>dataJD)["rune"];
-    if (typeof rawId === "string") {
-      const rune = this.constructionRuneSet.getRune(rawId);
-      if (!rune) {
-        throw ruleError(RuneTreeErrorCode.MISSING_REFERENCE, "rune.unknown", {rune: rawId, runeset: this.#runeSet.name},
-          {jdType: "RuneTree", operation: "addChild"});
-      }
-      (<UnknownStringRecord>dataJD)["rune"] = rune.id;
-    }
-    if (dataJD.branches && isArray(dataJD.branches)) {
-      for (const child of dataJD.branches) {
-        this.resolveSymbolicRuneInput(child);
-      }
-    }
-    return dataJD;
-  }
-
   // Child addition: Document entry point supports root insertion and delegated nested insertion.
-  addData(dataPath: string, data: RuneDataInput): Result<boolean>;
-  addData(dataPath: string, dataJD: RuneDataJD | RuneDataInput): Result<boolean> {
+  addBranch<P extends string,
+    const R extends RuneModel extends M ? RuneDataInput : RuneRecordInput<M, P extends "." | "/" ? RootRuneKey<M> : RuneKey<M>>>(
+    dataPath: P, data: R & (RuneModel extends M ? unknown : ExactRuneInput<M, R>)):
+  Result<RuneModel extends M ? IRuneData : TypedRuneData<M, InputRuneKey<M, R>>>;
+  addBranch(dataPath: string, dataJD: RuneDataJD | RuneDataInput): Result<unknown> {
     let normalized: RuneDataJD;
     try {
       measureProcessing(dataJD, limitsFor(this), "record", 1);
@@ -284,22 +275,22 @@ export class RuneTree implements IRuneTree {
         assertRTData(dataJD);
       }
       normalized = normalizeDataInput(detachPreflighted(dataJD));
-      this.resolveSymbolicRuneInput(normalized);
+      resolveSymbolicRuneInput(this.constructionRuneSet, normalized, this.#runeSet.name);
     } catch (cause: unknown) {
       const err = cause instanceof RuneTreeError
         ? cause : ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "record.child.invalid", undefined, undefined, cause);
-      return this.executeMutation<boolean>("addChild", () => resultError(err));
+      return this.executeMutation<IRuneData>("addChild", () => resultError(err));
     }
     const identityResult = validateRecordIdentity(normalized, "RuneDataJD");
     if (!identityResult.ok) {
-      return this.executeMutation<boolean>("addChild", () => identityResult);
+      return this.executeMutation<IRuneData>("addChild", () => identityResult);
     }
     if (dataPath === "." || dataPath === "/") {
       return this.executeMutation(RuneMutation.ADD_CHILD, () => this.prepareAddRoot(normalized));
     } else {
-      const lookup = this.getBranch(dataPath);
+      const lookup = (<RuneTree><unknown>this).getBranch(dataPath);
       if (!lookup.ok) {
-        return this.executeMutation<boolean>("addChild", () => lookup);
+        return this.executeMutation<IRuneData>("addChild", () => lookup);
       }
       if (isArray(lookup.value)) {
         return this.executeMutation(RuneMutation.ADD_CHILD, () => this.prepareAddRoot(normalized));
@@ -308,34 +299,30 @@ export class RuneTree implements IRuneTree {
     }
   }
 
-  // updates RuneDataJD of child @ dataPath RuneData, optional overwrite
-  // Edit delegation: Resolve a path and delegate to node editing without a second history entry.
-  updateBranch(dataPath: string, data: RuneDataPatch, overwrite?: boolean): Result<boolean>;
-  updateBranch(dataPath: string, dataJD: RuneDataPatch | RuneDataJD | RuneDataPatchJD, overwrite = false): Result<boolean> {
-    const lookupResult = this.getBranch(dataPath);
+  // updates RuneDataJD of record @ dataPath, optional overwrite
+  // Edit delegation: Resolve target path and delegate to node editing without a second history entry.
+  updateBranch(dataPath: string, data: RuneModel extends M ? RuneDataPatch : RuneRecordPatch<M, RuneKey<M>>,
+    overwrite?: boolean): Result<boolean>;
+  updateBranch(dataPath: string, data: unknown, overwrite = false): Result<boolean> {
+    const dataJD = <RuneDataPatch>data,
+      lookupResult = (<RuneTree><unknown>this).getBranch(dataPath);
     if (!lookupResult.ok) {
       return this.executeMutation<boolean>("updateChild", () => lookupResult);
     }
 
     if (isArray(lookupResult.value)) {
-      const snapshot = snapshotBatch(dataJD, RuneMutation.UPDATE_CHILD,
-        (code, rule, args, operation, cause) => ruleError(code, rule, args, {jdType: "RuneTree", operation}, cause), this);
-      if (!snapshot.ok) {
-        return this.executeMutation<boolean>("updateChild", () => snapshot);
-      }
-      const child = lookupResult.value.find((entry) => entry.stave === snapshot.value.stave);
-      return child ? child.updateKeys(snapshot.value, overwrite)
-        : this.executeMutation<boolean>("updateChild",
-          () => resultError(ruleError(RuneTreeErrorCode.MISSING_REFERENCE, "record.root.missing")));
+      return this.executeMutation<boolean>("updateChild",
+        () => resultError(ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.update.root")));
     }
-    return lookupResult.value.updateBranch(dataJD, overwrite);
+    return lookupResult.value.updateKeys(dataJD, overwrite);
   }
 
   // removes dataPath RuneData object
   // returns data on successful removal
   // Child deletion: Resolve the owning parent or root removal path before committing.
-  deleteBranch(dataPath: string): Result<IRuneData> {
-    const lookupResult = this.getBranch(dataPath);
+  deleteBranch(dataPath: string): Result<RuneModel extends M ? IRuneData : TypedRuneData<M>>;
+  deleteBranch(dataPath: string): Result<unknown> {
+    const lookupResult = (<RuneTree><unknown>this).getBranch(dataPath);
     if (!lookupResult.ok) {
       return this.executeMutation<IRuneData>(RuneMutation.DELETE_CHILD, () => lookupResult);
     }
@@ -355,7 +342,7 @@ export class RuneTree implements IRuneTree {
     return result;
   }
 
-  getRootKeys(): string[] {
+  getRootStaves(): string[] {
     let rtnAry: string[] = [];
     if (this._data && this._data.length > 0) {
       rtnAry = this.data.map((entry) => entry.stave);
@@ -395,54 +382,64 @@ export class RuneTree implements IRuneTree {
     return this.executeMutation("setNameLang", () => this.prepareSetNameLang(name, lang));
   }
 
-  walk(visitor: (node: RuneData, context: WalkContext) => void | false, order: "pre" | "post" = "pre"): void {
+  walk(visitor: (node: RuneModel extends M ? RuneData : TypedRuneData<M>, context: WalkContext) => void | false,
+    order?: "pre" | "post"): void;
+  walk(visitor: unknown, order: "pre" | "post" = "pre"): void {
     for (const rootNode of this._data) {
-      rootNode.walk(visitor, order);
+      rootNode.walk(<(node: RuneData, context: WalkContext) => void | false>visitor, order);
     }
   }
 
-  filter(predicate: (node: RuneData) => boolean): RuneData[] {
-    return filterNodes((visitor) => this.walk(visitor), predicate);
+  filter(predicate: (node: RuneModel extends M ? RuneData : TypedRuneData<M>) => boolean):
+  Array<RuneModel extends M ? RuneData : TypedRuneData<M>>;
+  filter(predicate: unknown): unknown {
+    return filterNodes((visitor) => (<RuneTree><unknown>this).walk(visitor), <(node: RuneData) => boolean>predicate);
   }
 
   /** The first node, in pre-order (the order `filter` returns), for which `predicate` is true. */
-  find(predicate: (node: RuneData) => boolean): RuneData | undefined {
-    return findNode((visitor) => this.walk(visitor), predicate);
+  find(predicate: (node: RuneModel extends M ? RuneData : TypedRuneData<M>) => boolean):
+    (RuneModel extends M ? RuneData : TypedRuneData<M>) | undefined;
+  find(predicate: unknown): unknown {
+    return findNode((visitor) => (<RuneTree><unknown>this).walk(visitor), <(node: RuneData) => boolean>predicate);
   }
 
-  findAll(rune: number | string): RuneData[] {
-    return this.filter((node) => node.isRune(rune));
+  findAll<T extends RuneKey<M>>(rune: T): Array<RuneModel extends M ? RuneData : TypedRuneData<M, T>>;
+  findAll(rune: number | string): Array<RuneModel extends M ? RuneData : TypedRuneData<M>>;
+  findAll(rune: number | string): unknown {
+    return (<RuneTree><unknown>this).filter((node) => node.isRune(rune));
   }
 
   setObservationErrorHandler(handler?: (cause: unknown) => void): void {
-    setObservationErrorHandler(this, handler);
+    setObservationErrorHandler((<RuneTree><unknown>this), handler);
   }
 
-  subscribe(listener: (batch: RuneTreeCommitBatch) => void): () => void {
-    return subscribeTree(this, listener);
+  subscribe(listener: (batch: RuneModel extends M ? RuneTreeCommitBatch : TypedRuneTreeCommitBatch<M>) => void): () => void;
+  subscribe(listener: unknown): () => void {
+    return subscribeTree((<RuneTree><unknown>this), <(batch: RuneTreeCommitBatch) => void>listener);
   }
 
-  manage<T>(scopeFn: (draft: RuneTreeDraft) => T): Result<T> {
-    const {rollback, close} = this.#createSavepoint(), draft = new RuneTreeDraft(this),
+  manage<T>(scopeFn: (draft: RuneModel extends M ? RuneTreeDraft : TypedRuneTreeDraft<M>) => T): Result<T>;
+  manage<T>(scopeFn: unknown): Result<T> {
+    const {rollback, close} = this.#createSavepoint(), draft = new RuneTreeDraft((<RuneTree><unknown>this)),
       beforeDocInfo = copyInfoJD(this.#rtInfo),
-      endObservation = beginTreeObservation(this);
+      endObservation = beginTreeObservation((<RuneTree><unknown>this));
     let success = false, docMeta: MetadataChange | undefined;
     try {
       let result: T;
       try {
-        result = scopeFn(draft);
+        result = (<(draft: RuneTreeDraft) => T>scopeFn)(draft);
         if (isObjectOrFunction(result) && typeof Reflect.get(result, "then") === "function") {
           throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.manage.async");
         }
         if (!(result && typeof result === "object" && "ok" in result && result.ok === false)) {
-          const effects = pendingTransactionEffects(this);
+          const effects = pendingTransactionEffects((<RuneTree><unknown>this));
           if (effects?.length) {
             const validation = this.validateManagedCommit(effects);
             if (!validation.ok) {
               return validation;
             }
           }
-          if (hasPendingEffectiveChange(this)) {
+          if (hasPendingEffectiveChange((<RuneTree><unknown>this))) {
             docMeta = this.#finalizeDocumentModified(beforeDocInfo);
           }
           success = true;
@@ -451,9 +448,9 @@ export class RuneTree implements IRuneTree {
         return resultError(cause instanceof RuneTreeError ? cause
           : ruleError(RuneTreeErrorCode.OPERATION_FAILED, "tree.manage.rollback", undefined, {operation: "manage"}, cause));
       }
-      return success ? resultOk(result !== undefined ? result : (<T><unknown>this)) : <Result<T>><unknown>result;
+      return success ? resultOk(result) : <Result<T>><unknown>result;
     } finally {
-      draft[closeDraft]();
+      closeDraft(draft);
       try {
         if (!success) {
           rollback();
@@ -467,7 +464,7 @@ export class RuneTree implements IRuneTree {
 
   /** Record committed effects before public observers can read dependent state. */
   protected setCommitRecorder(recorder: (batch: RuneTreeCommitBatch) => void): void {
-    setCommitRecorder(this, recorder);
+    setCommitRecorder((<RuneTree><unknown>this), recorder);
   }
 
   /** Validate an outer transaction before its savepoint is released and observers run. */
@@ -504,7 +501,8 @@ export class RuneTree implements IRuneTree {
           {jdType: "RuneTree", operation: "reorderBranch"}));
       }
       const path = documentPath(dataPath),
-        parentPath = "/" + path.split("/").slice(0, -1).join("/");
+        parts = path.split("/").slice(0, -1),
+        parentPath = parts.length <= 1 ? "/" : parts.join("/");
       return this.#prepareStructuralChange("moveBranch", dataPath, parentPath, index, "reorderBranch");
 
     } catch (cause: unknown) {
@@ -512,7 +510,7 @@ export class RuneTree implements IRuneTree {
     }
   }
 
-  protected prepareAddRoot(dataJD: RuneDataJD): Result<PreparedMutation<boolean>> {
+  protected prepareAddRoot(dataJD: RuneDataJD): Result<PreparedMutation<IRuneData>> {
     try {
       measureProcessing(dataJD, limitsFor(this), "record", 1);
       const identity = validateRecordIdentity(dataJD, "RuneDataJD");
@@ -562,22 +560,22 @@ export class RuneTree implements IRuneTree {
         }
 
         // State commit: Insert a completely built and validated root; preserve its insertion position in the action.
-        const liveGuard = mutationGuard([this, ...this._data]), freshGuard = candidateGuard(candidate),
+        const liveGuard = mutationGuard([(<RuneTree><unknown>this), ...this._data]), freshGuard = candidateGuard(candidate),
           guard = () => liveGuard() && freshGuard(),
           details = {operation: <const>"addChild",
-            path: "",
+            path: "/",
             index: this._data.length,
             changesData: true,
             metadata: []};
         attachLazySnapshot(details, "after", () => candidate[STORAGE_SNAPSHOT](true));
-        return resultOk(prepareOwnedMutation(this, details, guard, () => {
+        return resultOk(prepareOwnedMutation((<RuneTree><unknown>this), details, guard, () => {
           runWithStructuralAuthority((scope) => {
             scope.grant(candidate);
             candidate[INTERNAL_CHILD_INDEX] = this._data.length;
             this._data.push(candidate);
           });
-          advanceMutationVersion(this);
-          return resultOk(true);
+          advanceMutationVersion((<RuneTree><unknown>this));
+          return resultOk(candidate);
         }));
       }
 
@@ -598,27 +596,27 @@ export class RuneTree implements IRuneTree {
           {jdType: "RuneTree", operation: "setNameLang"}));
       }
       if (!isInfoName(name)) {
-        return resultError(ruleError(RuneTreeErrorCode.INT_VALIDATOR, "doc.name.set", undefined,
+        return resultError(ruleError(RuneTreeErrorCode.INVALID_JD, "doc.name.set", undefined,
           {jdType: "RuneTree", operation: "setNameLang", path: [name]}));
       }
 
       if (lang !== undefined && !isLanguage(lang)) {
-        return resultError(ruleError(RuneTreeErrorCode.INT_VALIDATOR, "doc.lang.set", undefined,
+        return resultError(ruleError(RuneTreeErrorCode.INVALID_JD, "doc.lang.set", undefined,
           {jdType: "RuneTree", operation: "setNameLang", path:[lang]}));
       }
 
       // Metadata commit: Apply an explicit document-name edit that should be reproduced during replay.
       const nextLang = lang ? normalizeLanguage(lang) : this.#lang;
-      return resultOk(prepareOwnedMutation(this, {operation: "setNameLang",
-        path: "",
+      return resultOk(prepareOwnedMutation((<RuneTree><unknown>this), {operation: "setNameLang",
+        path: "/",
         changesData: name !== this.#rtInfo.name || nextLang !== this.#lang,
         before: {name: this.#rtInfo.name, lang: this.#lang},
         after: {name, lang: nextLang},
         metadata: []},
-      mutationGuard([this]), () => {
+      mutationGuard([(<RuneTree><unknown>this)]), () => {
         this.#rtInfo.name = name;
         this.#lang = nextLang;
-        advanceMutationVersion(this);
+        advanceMutationVersion((<RuneTree><unknown>this));
         return resultOk(true);
       }));
 
@@ -676,18 +674,18 @@ export class RuneTree implements IRuneTree {
           const snapshot = <RuneTreeJD>submitted;
           assertSchemaIdentity(snapshot, "RuneTree");
           assertSchemaIdentity(snapshot.runeSet, "RuneSet");
-          if (snapshot.$id !== RUNETREE_SCHEMA[0]) {
+          if (snapshot.$id !== RUNETREE_SCHEMA) {
             throw createValidError("restore.schema", undefined, "RuneTree");
           }
           assertAllowedKeys("RuneTree", ["$id", "rtInfo", "runeSet", "data", "lang"], snapshot);
           snapshot.data?.forEach(assertRTData);
-          target.$id = <string>RUNETREE_SCHEMA[0];
+          target.$id = RUNETREE_SCHEMA;
           target.runeSet = new RuneSet(snapshot.runeSet)[STORAGE_SNAPSHOT]();
           target.lang ??= "en";
         }
         const retained = bindings.filter((entry): entry is RestorationBinding => "node" in entry),
           {byPath, bound, live} = this.#restorationBindings(retained),
-          guard = mutationGuard([this, ...live, ...bound]),
+          guard = mutationGuard([(<RuneTree><unknown>this), ...live, ...bound]),
           requests = this.#mixedRestorationRequests(bindings);
         this.#validateRestorationTarget(target);
         const created = this.#createRestorationNodes(target, requests, byPath, bound),
@@ -698,9 +696,9 @@ export class RuneTree implements IRuneTree {
         if (!guard()) {
           throw new Error(ruleMessage("internal.restore.changed"));
         }
-        const plan = prepareRestoration(this, () => guard() && newGuard(), () => {
+        const plan = prepareRestoration((<RuneTree><unknown>this), () => guard() && newGuard(), () => {
           for (const node of created) {
-            restorationOwners.set(node, this);
+            restorationOwners.set(node, (<RuneTree><unknown>this));
           }
           for (const write of writes) {
             write();
@@ -708,7 +706,7 @@ export class RuneTree implements IRuneTree {
           this._data = roots;
           this.#rtInfo = info;
           this.#lang = lang;
-          advanceMutationVersion(this);
+          advanceMutationVersion((<RuneTree><unknown>this));
         }, target);
         return resultOk({plan, bindings: resolved});
       } catch (cause: unknown) {
@@ -722,7 +720,7 @@ export class RuneTree implements IRuneTree {
   }
 
   protected commitPreparedRestoration(plan: PreparedRestoration, origin?: unknown, publish?: () => void): Result<boolean> {
-    return commitRestoration(this, plan, origin, publish);
+    return commitRestoration((<RuneTree><unknown>this), plan, origin, publish);
   }
 
   // Baseline construction: Validate and construct initial roots; do not treat load-time insertions as edits.
@@ -730,7 +728,7 @@ export class RuneTree implements IRuneTree {
     runWithStructuralAuthority((_scope) => {
       if (inJson.data && isArray(inJson.data)) {
         for (const rootNode of inJson.data) {
-          this.resolveSymbolicRuneInput(rootNode);
+          resolveSymbolicRuneInput(this.constructionRuneSet, rootNode, this.#runeSet.name);
         }
       }
       const quickLocRef: RuneData[] = [];
@@ -846,13 +844,13 @@ export class RuneTree implements IRuneTree {
       }
 
       const details = {operation: <const>"deleteChild",
-        path: "",
+        path: "/",
         index: locIdx,
         changesData: true,
         metadata: []};
       attachLazySnapshot(details, "before", () => rtnChild[STORAGE_SNAPSHOT](true));
-      return resultOk(prepareOwnedMutation(this, details,
-        mutationGuard([this, ...this._data]), () => {
+      return resultOk(prepareOwnedMutation((<RuneTree><unknown>this), details,
+        mutationGuard([(<RuneTree><unknown>this), ...this._data]), () => {
           runWithStructuralAuthority((scope) => {
             scope.grant(rtnChild);
             for (const root of this._data) {
@@ -869,7 +867,7 @@ export class RuneTree implements IRuneTree {
             }
           });
           revokeStructuralAuthority(rtnChild);
-          advanceMutationVersion(this);
+          advanceMutationVersion((<RuneTree><unknown>this));
           return resultOk(<IRuneData>rtnChild);
         }));
 
@@ -880,14 +878,14 @@ export class RuneTree implements IRuneTree {
 
   #finalizeDocumentModified(before: Info): MetadataChange {
     this.#rtInfo.modified = Date.now();
-    advanceMutationVersion(this);
-    return freeze({path: "", before: freeze(copyInfoJD(before)), after: freeze(copyInfoJD(this.#rtInfo))});
+    advanceMutationVersion((<RuneTree><unknown>this));
+    return freeze({path: "/", before: freeze(copyInfoJD(before)), after: freeze(copyInfoJD(this.#rtInfo))});
   }
 
   #createSavepoint() {
     const roots = [...this._data], info = copyInfoJD(this.#rtInfo), lang = this.#lang,
       original = new Set<RuneData>(), members = new Set<RuneData>(), writes: Array<() => void> = [],
-      restoreBudget = captureProcessingSavepoint(this),
+      restoreBudget = captureProcessingSavepoint((<RuneTree><unknown>this)),
       capture = (nodes: RuneData[], parent: RuneData | undefined, depth: number): void => {
         nodes.forEach((node, index) => {
           original.add(node);
@@ -903,7 +901,7 @@ export class RuneTree implements IRuneTree {
       };
     capture(roots, undefined, 0);
 
-    const close = trackSavepointMembers(this, members),
+    const close = trackSavepointMembers((<RuneTree><unknown>this), members),
       rollback = () => {
         const {live} = this.#restorationBindings([]), detachWrites: Array<() => void> = [];
         this.#planDetachedRestoration([...new Set([...live, ...members])], original, detachWrites);
@@ -922,7 +920,7 @@ export class RuneTree implements IRuneTree {
           this._data = roots;
           this.#rtInfo = info;
           this.#lang = lang;
-          advanceMutationVersion(this);
+          advanceMutationVersion((<RuneTree><unknown>this));
         });
       };
     return {rollback, close};
@@ -961,31 +959,31 @@ export class RuneTree implements IRuneTree {
     if (factory === nativeDocumentFactory) {
       return this.#storedInput ? new StoredRuneData(data, rune, parent) : new RuneData(dataToRTJD(data), rune, parent);
     }
-    return factory.call(this, this.#storedInput ? <RuneDataJD><unknown>data : dataToRTJD(data), rune, parent);
+    return factory.call((<RuneTree><unknown>this), this.#storedInput ? <RuneDataJD><unknown>data : dataToRTJD(data), rune, parent);
   }
 
   #prepareStructuralChange(operation: "renameBranch" | "moveBranch", path: string,
     keyOrParent: string, index?: number,
     diagnosticOperation: "renameBranch" | "moveBranch" | "reorderBranch" = operation): Result<PreparedMutation<boolean>> {
     try {
-      const {live} = this.#restorationBindings([]), guard = mutationGuard([this, ...live]),
-        {target, bindings, effect} = structuralCandidate(this, operation, documentPath(path),
+      const {live} = this.#restorationBindings([]), guard = mutationGuard([(<RuneTree><unknown>this), ...live]),
+        {target, bindings, effect} = structuralCandidate((<RuneTree><unknown>this), operation, documentPath(path),
           operation === "moveBranch" ? documentPath(keyOrParent) : keyOrParent, index, diagnosticOperation);
       if (!effect.changesData) {
-        return resultOk(prepareOwnedMutation(this, effect, guard, () => resultOk(false), target));
+        return resultOk(prepareOwnedMutation((<RuneTree><unknown>this), effect, guard, () => resultOk(false), target));
       }
-      this.#validateRestorationTarget(target);
+      this.#validateRestorationTarget(target, live);
       const {byPath, bound} = this.#restorationBindings(bindings),
         {writes, roots} = this.#planRestorationWrites(target, byPath, bound, live);
       if (!guard()) {
         throw new Error(ruleMessage("internal.structure.changed"));
       }
-      return resultOk(prepareOwnedMutation(this, effect, guard, () => {
+      return resultOk(prepareOwnedMutation((<RuneTree><unknown>this), effect, guard, () => {
         for (const write of writes) {
           write();
         }
         this._data = roots;
-        advanceMutationVersion(this);
+        advanceMutationVersion((<RuneTree><unknown>this));
         return resultOk(true);
       }, target));
     } catch (cause: unknown) {
@@ -1012,7 +1010,7 @@ export class RuneTree implements IRuneTree {
     const created: RuneData[] = [], seen = new Set<string>(),
       walk = (nodes: readonly RuneDataJD[], prefix: string, parent?: RuneData): void => {
         for (const data of nodes) {
-          const path = prefix ? prefix + "/" + data.stave : data.stave, request = requests.get(path),
+          const path = prefix === "/" ? "/" + data.stave : prefix + "/" + data.stave, request = requests.get(path),
             rune = this.#runeSet.getRune(data.rune);
           if (!request || !rune) {
             throw ruleError(RuneTreeErrorCode.MISSING_REFERENCE, "restore.binding.missing", undefined,
@@ -1038,7 +1036,7 @@ export class RuneTree implements IRuneTree {
           walk(data.branches ?? [], path, node);
         }
       };
-    walk(target.data ?? [], "");
+    walk(target.data ?? [], "/");
     if (seen.size !== requests.size) {
       throw new Error(ruleMessage("internal.restore.binding-nonexistent"));
     }
@@ -1064,10 +1062,14 @@ export class RuneTree implements IRuneTree {
     return {byPath, bound, live};
   }
 
-  #validateRestorationTarget(target: RuneTreeJD): void {
+  #validateRestorationTarget(target: RuneTreeJD, nativeStructuralNodes?: readonly RuneData[]): void {
     preflightDocument(target, limitsFor(this));
-    if (!jsonEqual(target.runeSet, this.#runeSet[STORAGE_SNAPSHOT]())) {
+    if (!jsonEqual(target.runeSet, storageSnapshot<RuneSetJD>(this.#runeSet))) {
       throw ruleError(RuneTreeErrorCode.RUNESET_MISMATCH, "restore.runeset.mismatch");
+    }
+    if (nativeStructuralNodes && validateNativeStructuralTarget((<RuneTree><unknown>this), nativeStructuralNodes,
+      target, this.#runeSet, RuneTree[STORAGE_ASSERT])) {
+      return;
     }
     // Construction validates detached normalized storage/structure without input converters.
     const candidate = this.restorationCandidate(target);
@@ -1093,7 +1095,7 @@ export class RuneTree implements IRuneTree {
         writes.push(restore({data, parent, children, depth, index}));
         return node;
       },
-      roots = (target.data ?? []).map((data, index) => build(data, data.stave, undefined, 0, index));
+      roots = (target.data ?? []).map((data, index) => build(data, "/" + data.stave, undefined, 0, index));
     if (used.size !== bound.size) {
       throw new Error(ruleMessage("internal.restore.binding-unused"));
     }
@@ -1129,9 +1131,9 @@ export class RuneTree implements IRuneTree {
 
   #snapshot(storage: boolean): RuneTreeJD {
     const snapshot: RuneTreeJD = {
-      $id: RUNETREE_SCHEMA[0] || "",
+      $id: RUNETREE_SCHEMA,
       rtInfo: copyInfoJD(this.#rtInfo),
-      runeSet: storage ? this.#runeSet[STORAGE_SNAPSHOT]() : this.#runeSet.toRTJ(),
+      runeSet: storage ? storageSnapshot<RuneSetJD>(this.#runeSet) : this.#runeSet.toRTJ(),
       data: this._data.map((node) => (storage ? node[STORAGE_SNAPSHOT](true) : node.toRTJ(true)))
     };
     // Internal snapshots retain the default language; portable exports omit it.
@@ -1141,16 +1143,16 @@ export class RuneTree implements IRuneTree {
     return snapshot;
   }
   // Baseline validation: Input normalization checks storage/depth validity and initializes baseline metadata.
-  #processValidateInJD(inJD: RuneTreeJD | RuneSetInputJD | RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput): RuneTreeJD {
+  #processValidateInJD(inJD: RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput): RuneTreeJD {
     let rtnJson: RuneTreeJD,
       setOrJson: RuneTreeJD | RuneSetJD;
 
     if (inJD instanceof RuneSet) {
       rtnJson = {
 
-        $id: <string>RUNETREE_SCHEMA[0],
+        $id: RUNETREE_SCHEMA,
         rtInfo: createStubInfoJD(inJD.name + ".json"),
-        runeSet: inJD[STORAGE_SNAPSHOT](),
+        runeSet: storageSnapshot<RuneSetJD>(inJD),
         data: []
       };
     } else if (!isObjectOrFunction(inJD) || !isRuneStoreValue(<IntAny>inJD)) {
@@ -1177,7 +1179,7 @@ export class RuneTree implements IRuneTree {
         }
         rtnJson = {
 
-          $id: typeof rtj.$id === "string" ? rtj.$id : <string>RUNETREE_SCHEMA[0],
+          $id: typeof rtj.$id === "string" ? rtj.$id : RUNETREE_SCHEMA,
           rtInfo: docInfo,
           runeSet: normDesc,
           data: normalizedData
@@ -1193,7 +1195,7 @@ export class RuneTree implements IRuneTree {
         const definition = normalizeRuneSetInput(runeSet);
         rtnJson = {
 
-          $id: <string>RUNETREE_SCHEMA[0],
+          $id: RUNETREE_SCHEMA,
           rtInfo: createStubInfoJD(definition.rtInfo.name + ".rtj"),
           runeSet: definition,
           data: []
@@ -1244,7 +1246,7 @@ export class RuneTree implements IRuneTree {
       buildData = constructFreshNode(RuneData, (data) => this.#invokeDataFactory(data, entRef, parent), inDataJD, entRef, parent,
         // eslint-disable-next-line no-use-before-define
         this.createDataNode === nativeDocumentFactory);
-      restorationOwners.set(buildData, this);
+      restorationOwners.set(buildData, (<RuneTree><unknown>this));
     } catch(cause: unknown) {
       return resultError(ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "record.build", {stave: inDataJD.stave},
         {jdType: "RuneTree", operation: "buildStruct"}, cause));
@@ -1265,7 +1267,7 @@ export class RuneTree implements IRuneTree {
     }
 
     if (!isEmptyValue(inJson) && !jsonEqual(inJson, {})) {
-      if (!RUNETREE_SCHEMA.includes(inJson.$id)) {
+      if (inJson.$id !== RUNETREE_SCHEMA) {
         throw createValidError("doc.schema.unknown", {schema: inJson.$id}, label);
       }
     } else {
@@ -1296,7 +1298,7 @@ export class RuneTree implements IRuneTree {
 }
 
 
-function constructDocument(input: RuneTreeJD | RuneSetInputJD | RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput,
+function constructDocument(input: RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput,
   options?: RuneTreeOptions, storage = true): Result<IRuneTree> {
   let rtnJson: IRuneTree;
   try {
@@ -1337,14 +1339,16 @@ export function tryCreateRuneTree(input: unknown,
 }
 
 export function tryCreateStoredRuneTree(input: unknown,
-  options?: RuneTreeOptions | (RuneTreeCreateOptions & RuneTreeExpectOptions<RuneSetJD | RuneSetJD>)): Result<IRuneTree> {
+  options?: RuneTreeOptions | (RuneTreeCreateOptions & RuneTreeExpectOptions)): Result<IRuneTree> {
   if (hasExpectOptions(options)) {
     return createExpectedDocument<RuneTreeOptions>(input, options, ["limits", "runeSet"], constructDocument);
   }
-  return constructDocument(<RuneTreeJD | RuneSetInputJD>input, <RuneTreeOptions | undefined>options);
+  return constructDocument(<RuneTreeJD | RuneSetJD>input, <RuneTreeOptions | undefined>options);
 }
 
 const nativeDocumentFactory = getOwnPropertyDescriptor(RuneTree.prototype, "createDataNode")?.value;
+
+registerStructuralSurface(RuneTree.prototype);
 
 export interface RuneTreeOptions {
   readonly runeSet?: IRuneSet;
@@ -1358,7 +1362,7 @@ export interface RuneTreeCreateOptions {
 
 type StoredTreeConstructor = Omit<typeof RuneTree, "prototype"> & {
   readonly prototype: RuneTree;
-  new(input: RuneTreeJD | RuneSetInputJD | RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput, options?: RuneTreeOptions): RuneTree;
+  new(input: RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput, options?: RuneTreeOptions): RuneTree;
 };
 
 export const StoredRuneTree = <StoredTreeConstructor><unknown>storageConstructor(RuneTree, 2);

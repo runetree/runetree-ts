@@ -15,7 +15,7 @@ import {getRegEx} from "../../src/util/regex.ts";
 
 function file(type = "str", value = "a") {
   return {
-    $id: RUNETREE_SCHEMA[0],
+    $id: RUNETREE_SCHEMA,
     rtInfo: createInfoJD("security.rtj"),
     runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
       rtInfo: createInfoJD("security"),
@@ -64,12 +64,14 @@ test("G3: rule resolution and Description reject field getters before execution"
   expect(getter).not.toHaveBeenCalled();
 });
 
-test("G4: editable standalone Description setters detach arrays and reject invalid names", () => {
+test("G4: standalone RuneSet is read-only after construction and detaches array getters", () => {
   const desc = new RuneSet(file().runeSet), originalLen = desc.runes.length, graph = desc.runes;
-  desc.runes = graph;
   graph.length = 0;
   expect(desc.runes.length).toBe(originalLen);
-  expect(() => { desc.name = "bad/name"; }).toThrow();
+  expect(() => { desc.runes = []; }).toThrow(TypeError);
+  expect(() => { desc.fields = []; }).toThrow(TypeError);
+  expect(() => { desc.name = "bad/name"; }).toThrow(TypeError);
+  expect(() => { desc.lang = "fr"; }).toThrow(TypeError);
   expect(desc.name).not.toBe("bad/name");
 });
 
@@ -77,7 +79,7 @@ test("G5: document addChild reads identity accessors only after record preflight
   const doc = new RuneTree(file()), getter = vi.fn(() => 1), child = {stave: "child", value: "b"};
   Object.defineProperty(child, "rune", {enumerable: true, get: getter});
   const before = doc[STORAGE_SNAPSHOT]();
-  expect(doc.addData("/", child).ok).toBe(false);
+  expect(doc.addBranch("/", child).ok).toBe(false);
   expect(getter).not.toHaveBeenCalled();
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });
@@ -134,7 +136,7 @@ test("G6: lookup paths are capped before parsing and errors quote bounded excerp
 test("RuneTree.assertJD throws RuneTreeError with RuneTreeErrorCode.INVALID_JD when rtInfo is missing", () => {
   let caughtError = null;
   try {
-    RuneTree.assertJD({ $id: RUNETREE_SCHEMA[0]});
+    RuneTree.assertJD({ $id: RUNETREE_SCHEMA});
   } catch (err) {
     caughtError = err;
   }

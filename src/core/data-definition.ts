@@ -19,9 +19,9 @@ export function assertDataJD(inData: RuneDataJD) {
   }
 
   const info = inData.rtInfo;
-  if (info && !isInfo(info, true)) {
+  if (info !== undefined && !isInfo(info, true)) {
     // Compact metadata names must be valid keys; name that problem when it is the only one.
-    if (typeof info.name === "string" && !isStave(info.name) && isInfo({...info, name: inData.stave}, true)) {
+    if (info && typeof info.name === "string" && !isStave(info.name) && isInfo({...info, name: inData.stave}, true)) {
       throw createValidError("record.info.name", {name: info.name}, "RuneData");
     }
     throw new Error(ruleMessage("record.info.invalid", {stave: inData.stave}));

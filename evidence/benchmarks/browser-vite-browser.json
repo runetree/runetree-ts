@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-12-08T04:39:01.752Z",
+  "browser": "148.0.7778.96",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/148.0.7778.96 Safari/537.36",
+  "secureContext": true,
+  "headless": true,
+  "transport": "Real Chromium; Playwright routes localhost requests to measured static build bytes. No remote requests or network timing claims.",
+  "package": "runetree",
+  "version": "0.9.4-alpha.1",
+  "integrity": "sha512-9ys3GIe9VrXa3MmbLKX36ppWmevckinbEKF9r9JNq8v09WA4g5hQfaTcYCrzR/hCnQYEePvk/CssqCQ2HPzD4A==",
+  "packageDistSha256": "023e4c3cb6749a6a66a99294ca5a391fa79a3967e99691738fb12522dbbcdb78",
+  "bundleReportSha256": "b5ef613ba5d059cda23a9831e9d932419e520c4a6e54f53e58dd653ea6fc54d6",
+  "fixtureSha256": "20159dc7f2cce21de37b5b0f25c33d4ffb836208bd22efd559b183961e822f59",
+  "fixtureBytes": 943,
+  "fixtureRecordDepth": 2,
+  "timings": {
+    "samples": {
+      "load": [
+        2.100000001490116,
+        2.3000000044703484,
+        2.100000001490116,
+        2.100000001490116,
+        2.7000000029802322,
+        2.100000001490116,
+        1.9000000059604645,
+        2.0999999940395355,
+        2.2000000029802322
+      ],
+      "edit": [
+        0.19999999552965164,
+        0.19999999552965164,
+        0.19999999552965164,
+        0.19999999552965164,
+        0.10000000149011612,
+        0.09999999403953552,
+        0.09999999403953552,
+        0.10000000149011612,
+        0.20000000298023224
+      ],
+      "rejected": [
+        0,
+        0.20000000298023224,
+        0,
+        0.20000000298023224,
+        0,
+        0.10000000149011612,
+        0.10000000149011612,
+        0.10000000149011612,
+        0
+      ],
+      "export": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "records": 2,
+    "warmup": 3,
+    "iterations": 9,
+    "summary": {
+      "load": {
+        "p50Ms": 2.100000001490116,
+        "p95Ms": 2.7000000029802322
+      },
+      "edit": {
+        "p50Ms": 0.19999999552965164,
+        "p95Ms": 0.20000000298023224
+      },
+      "rejected": {
+        "p50Ms": 0.10000000149011612,
+        "p95Ms": 0.20000000298023224
+      },
+      "export": {
+        "p50Ms": 0,
+        "p95Ms": 0
+      }
+    },
+    "protocol": "Warm operations on a two-record fixture; 3 warmups then 9 samples. Setup/reset excluded; parse includes expect checks; export includes toRTJ and JSON stringify. Timer precision and JIT/GC limit interpretation."
+  },
+  "checks": [
+    {
+      "name": "secure localhost context",
+      "ok": true
+    },
+    {
+      "name": "save disabled before load",
+      "ok": true
+    },
+    {
+      "name": "sample loaded",
+      "ok": true
+    },
+    {
+      "name": "valid edit committed",
+      "ok": true
+    },
+    {
+      "name": "invalid edit rejected with rule",
+      "ok": true
+    },
+    {
+      "name": "rejected edit preserved document",
+      "ok": true
+    },
+    {
+      "name": "download has expected filename",
+      "ok": true
+    },
+    {
+      "name": "export contains edited value",
+      "ok": true
+    },
+    {
+      "name": "download reopens through file input",
+      "ok": true
+    },
+    {
+      "name": "invalid file preserves previous document",
+      "ok": true
+    },
+    {
+      "name": "small validation build executes",
+      "ok": true
+    },
+    {
+      "name": "full public API build executes",
+      "ok": true
+    },
+    {
+      "name": "no browser JavaScript errors",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "qualification": "This pinned published-package example only; not unreleased core, all browsers, large-workload performance or cross-language exchange."
+}

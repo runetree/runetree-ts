@@ -9,7 +9,7 @@ import {prepareMutation} from '../mutation.fixture.mjs';
 
 const unwrap=result=>{if(!result.ok)throw result.error;return result.value;};
 function fixture() {
-  return { $id:RUNETREE_SCHEMA[0],rtInfo:createInfoJD('ownership.json'),runeSet:{ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo:createInfoJD('ownership'),
+  return { $id:RUNETREE_SCHEMA,rtInfo:createInfoJD('ownership.json'),runeSet:{ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo:createInfoJD('ownership'),
     fields:[
       {id:2,key:'value',type:'ary-num'},
       {id:3,key:'speed',type:'numb',required: true,constraint:{minimum:0,maximum:10}}

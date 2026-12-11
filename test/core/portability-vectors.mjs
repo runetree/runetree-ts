@@ -3,7 +3,7 @@
 
 // Shared local JavaScript regression inputs; not a language-neutral corpus or manifest.
 export const numbers = [
-  ["1.0", {}, 1, true], ["1e0", {const: 1}, 1, true],
+  ["1.0", undefined, 1, true], ["1e0", {const: 1}, 1, true],
   ["9007199254740993", {const: 9007199254740992}, 9007199254740992, true],
   ["1e-4000", {const: 0}, 0, true], ["-1e-4000", {const: 0}, -0, true],
   ["1.00000000000000001", {multipleOf: 1}, 1, true],

@@ -24,10 +24,10 @@ const createDocument = () => new RuneTree(metadataInput());
 describe("document operation atomicity", () => {
 
   test.each([
-    ["duplicate root", doc => doc.addData("/", structuredClone(fixture.data[0]))],
-    ["invalid root value", doc => doc.addData("/", {rune: 1, stave: "another_root", title: 42})],
-    ["duplicate child", doc => doc.addData("/home", {rune: 2, stave: "home_page1", title: "Duplicate"})],
-    ["invalid child update", doc => doc.updateBranch("/home", {rune: 2, stave: "home_page1", title: 42})],
+    ["duplicate root", doc => doc.addBranch("/", structuredClone(fixture.data[0]))],
+    ["invalid root value", doc => doc.addBranch("/", {rune: 1, stave: "another_root", title: 42})],
+    ["duplicate child", doc => doc.addBranch("/home", {rune: 2, stave: "home_page1", title: "Duplicate"})],
+    ["invalid child update", doc => doc.updateBranch("/home/home_page1", {rune: 2, stave: "home_page1", title: 42})],
     ["missing deletion path", doc => doc.deleteBranch("/home/missing")],
     ["invalid filename", doc => doc.setNameLang("", "fr")],
     ["invalid language", doc => doc.setNameLang("renamed.json", "en_US")]
@@ -94,8 +94,8 @@ describe("document construction and detached-root isolation", () => {
     expect(root.parent).toBeNull();
     expect(root).not.toHaveProperty("$parentRef");
     expect(root.depth).toBe(0);
-    expect(root.path).toBe("home");
-    expect(doc.getRootKeys()).toEqual(["home"]);
+    expect(root.path).toBe("/home");
+    expect(doc.getRootStaves()).toEqual(["home"]);
     expect(doc[STORAGE_SNAPSHOT]().data).toHaveLength(1);
     expect(doc[STORAGE_SNAPSHOT]().data[0].stave).toBe("home");
     expect(JSON.parse(JSON.stringify(doc[STORAGE_SNAPSHOT]()))).toEqual(doc[STORAGE_SNAPSHOT]());
@@ -136,7 +136,7 @@ describe("document modification timestamp propagation", () => {
 
     // Nested add / delete
     vi.setSystemTime(start + 4000);
-    expect(doc.addData("/home/home_page1", {rune: 3, stave: "article_new", title: "New"}).ok).toBe(true);
+    expect(doc.addBranch("/home/home_page1", {rune: 3, stave: "article_new", title: "New"}).ok).toBe(true);
     assertModifiedAt(start + 4000);
 
     vi.setSystemTime(start + 5000);
@@ -154,7 +154,7 @@ describe("document modification timestamp propagation", () => {
 
     // Root add / root delete + detached subtree edit isolation
     vi.setSystemTime(start + 8000);
-    expect(doc.addData("/", {rune: 1, stave: "extra_root", title: "Extra", branches: [
+    expect(doc.addBranch("/", {rune: 1, stave: "extra_root", title: "Extra", branches: [
       {rune: 2, stave: "extra_page", title: "Page"}
     ]}).ok).toBe(true);
     assertModifiedAt(start + 8000);
@@ -235,12 +235,12 @@ describe("document modification timestamp propagation", () => {
       ["tree", 2, start + 3000],
       ["node", start + 3000]
     ]);
-    const firstDocMeta = seen[0][3].filter(entry => entry.path === "");
+    const firstDocMeta = seen[0][3].filter(entry => entry.path === "/");
     expect(firstDocMeta).toHaveLength(1);
     expect(firstDocMeta[0].before.modified).toBe(start);
     expect(firstDocMeta[0].after.modified).toBe(start + 1500);
     expect(Object.isFrozen(firstDocMeta[0])).toBe(true);
-    const secondDocMeta = seen[2][3].filter(entry => entry.path === "");
+    const secondDocMeta = seen[2][3].filter(entry => entry.path === "/");
     expect(secondDocMeta).toHaveLength(1);
     expect(secondDocMeta[0].before.modified).toBe(start + 1500);
     expect(secondDocMeta[0].after.modified).toBe(start + 3000);

@@ -4,207 +4,95 @@
 // Public-API RuneSet schemas for the Typical Workload Profile (T1–T4).
 // Accepts an imported `runetree` namespace so Node, Vitest, and browser harnesses share one definition.
 
+/** A finalized RuneSet from canonical RTJ v1 parts, built through the public API under test. */
+export function canonicalRuneSet(api, name, fields, runes) {
+  return api.tryCreateRuneSet({$id: api.RUNE_SET_SCHEMA, rtInfo: api.createInfoJD(name), fields, runes}).unwrap();
+}
+
 export function createSettingsRuneSet(api) {
-  return api.defineRuneSet("appSettingsRunes", [
-    {
-      settings: {
-        rule: "req_single",
-        branches: ["profile", "section"],
-        fields: {
-          appName: {type: "str", minLength: 1, maxLength: 64},
-          themeMode: {type: "enum-int", enum: [0, 1, 2]},
-          uiScale: {type: "numb", minimum: 0.5, maximum: 2.0, multipleOf: 0.25},
-          locale: {type: "str", minLength: 2, maxLength: 16},
-          shortcuts: {type: "obj-str", maxProperties: 32, required: false},
-        },
-      },
-    },
-    {
-      profile: {
-        rule: "single",
-        parents: ["settings"],
-        fields: {
-          displayName: {type: "str", minLength: 1, maxLength: 64},
-          profileId: "uuid",
-          updatedOn: "date",
-          telemetry: "bool",
-        },
-      },
-    },
-    {
-      section: {
-        rule: "list",
-        parents: ["settings"],
-        branches: ["preset"],
-        fields: {
-          title: {type: "str", minLength: 1, maxLength: 64},
-          enabled: "bool",
-          sectionTags: {
-            type: "ary-str",
-            uniqueItems: true,
-            enum: ["core", "editor", "theme", "sync", "a11y", "perf"],
-            required: false,
-          },
-        },
-      },
-    },
-    {
-      preset: {
-        rule: "req",
-        parents: ["section"],
-        fields: {
-          label: {type: "str", minLength: 1, maxLength: 64},
-          active: "bool",
-          priority: {type: "int32", minimum: 0, maximum: 100},
-          params: {type: "obj-str", maxProperties: 16, required: false},
-        },
-      },
-    },
+  return canonicalRuneSet(api, "appSettingsRunes", [
+    {id: 2, key: "active", type: "bool", required: true},
+    {id: 3, key: "appName", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 4, key: "displayName", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 5, key: "enabled", type: "bool", required: true},
+    {id: 6, key: "label", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 7, key: "locale", type: "str", required: true, constraint: {minLength: 2, maxLength: 16}},
+    {id: 8, key: "params", type: "obj-str", constraint: {maxProperties: 16}},
+    {id: 9, key: "priority", type: "int32", required: true, constraint: {minimum: 0, maximum: 100}},
+    {id: 10, key: "profileId", type: "uuid", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 11, key: "sectionTags", type: "ary-str", constraint: {enum: ["core", "editor", "theme", "sync", "a11y", "perf"], maxItems: 64, uniqueItems: true}},
+    {id: 12, key: "shortcuts", type: "obj-str", constraint: {maxProperties: 32}},
+    {id: 13, key: "telemetry", type: "bool", required: true},
+    {id: 14, key: "themeMode", type: "enum-int", required: true, constraint: {enum: [0, 1, 2]}},
+    {id: 15, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 16, key: "uiScale", type: "numb", required: true, constraint: {minimum: 0.5, maximum: 2, multipleOf: 0.25}},
+    {id: 17, key: "updatedOn", type: "date", required: true, constraint: {minLength: 1, maxLength: 64}}
+  ], [
+    {id: 1, name: "preset", parentIds: [3], fields: [2, 6, 8, 9], minCount: 1},
+    {id: 2, name: "profile", parentIds: [4], fields: [4, 10, 13, 17], maxCount: 1},
+    {id: 3, name: "section", parentIds: [4], fields: [5, 11, 15], childIds: [1], childKeys: "indexed"},
+    {id: 4, name: "settings", fields: [3, 7, 12, 14, 16], childIds: [2, 3], minCount: 1, maxCount: 1}
   ]);
 }
 
 export function createWorkspaceRuneSet(api) {
-  return api.defineRuneSet("projectWorkspaceRunes", [
-    {
-      workspace: {
-        rule: "req_single",
-        branches: ["folder"],
-        fields: {
-          title: {type: "str", minLength: 1, maxLength: 80},
-          workspaceId: "uuid",
-          createdOn: "date",
-          updatedAt: "timestamp-ms",
-        },
-      },
-    },
-    {
-      folder: {
-        parents: ["workspace", "folder"],
-        branches: ["folder", "taskList"],
-        fields: {
-          name: {type: "str", minLength: 1, maxLength: 64},
-          archived: "bool",
-        },
-      },
-    },
-    {
-      taskList: {
-        rule: "req_list",
-        parents: ["folder"],
-        branches: ["task"],
-        fields: {
-          listTitle: {type: "str", minLength: 1, maxLength: 64},
-          wipLimit: {type: "uint32", minimum: 1, maximum: 200, required: false},
-        },
-      },
-    },
-    {
-      task: {
-        parents: ["taskList"],
-        fields: {
-          summary: {type: "str", minLength: 1, maxLength: 120},
-          done: "bool",
-          priority: {type: "enum-int", enum: [1, 2, 3, 4]},
-          dueDate: {type: "date", required: false},
-          estimateHours: {type: "numb", minimum: 0, maximum: 200, multipleOf: 0.5, required: false},
-          tags: {
-            type: "ary-str",
-            uniqueItems: true,
-            enum: ["bug", "feature", "docs", "perf", "ui", "security"],
-            required: false,
-          },
-        },
-      },
-    },
+  return canonicalRuneSet(api, "projectWorkspaceRunes", [
+    {id: 2, key: "archived", type: "bool", required: true},
+    {id: 3, key: "createdOn", type: "date", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 4, key: "done", type: "bool", required: true},
+    {id: 5, key: "dueDate", type: "date", constraint: {minLength: 1, maxLength: 64}},
+    {id: 6, key: "estimateHours", type: "numb", constraint: {minimum: 0, maximum: 200, multipleOf: 0.5}},
+    {id: 7, key: "listTitle", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 8, key: "name", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 9, key: "priority", type: "enum-int", required: true, constraint: {enum: [1, 2, 3, 4]}},
+    {id: 10, key: "summary", type: "str", required: true, constraint: {minLength: 1, maxLength: 120}},
+    {id: 11, key: "tags", type: "ary-str", constraint: {enum: ["bug", "feature", "docs", "perf", "ui", "security"], maxItems: 64, uniqueItems: true}},
+    {id: 12, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 80}},
+    {id: 13, key: "updatedAt", type: "timestamp-ms", required: true},
+    {id: 14, key: "wipLimit", type: "uint32", constraint: {minimum: 1, maximum: 200}},
+    {id: 15, key: "workspaceId", type: "uuid", required: true, constraint: {minLength: 1, maxLength: 64}}
+  ], [
+    {id: 1, name: "folder", parentIds: [1, 4], fields: [2, 8], childIds: [1, 3]},
+    {id: 2, name: "task", parentIds: [3], fields: [4, 5, 6, 9, 10, 11]},
+    {id: 3, name: "taskList", parentIds: [1], fields: [7, 14], childIds: [2], minCount: 1, childKeys: "indexed"},
+    {id: 4, name: "workspace", fields: [3, 12, 13, 15], childIds: [1], minCount: 1, maxCount: 1}
   ]);
 }
 
 export function createSceneGraphRuneSet(api) {
-  return api.defineRuneSet("sceneGraphRunes", [
-    {
-      spatialNode: {
-        fields: {
-          position: "vec3",
-          visible: "bool",
-        },
-      },
-    },
-    {
-      scene: {
-        rule: "req_single",
-        branches: ["material", "renderLayer"],
-        fields: {
-          title: {type: "str", minLength: 1, maxLength: 80},
-          ambientColor: "vec4",
-          gravity: "vec3",
-          active: "bool",
-        },
-      },
-    },
-    {
-      material: {
-        parents: ["scene"],
-        fields: {
-          label: {type: "str", minLength: 1, maxLength: 64},
-          albedo: "vec4",
-          uvScale: "vec2",
-          roughness: {type: "numb", minimum: 0, maximum: 1},
-          flags: {type: "obj-bool", maxProperties: 16, required: false},
-        },
-      },
-    },
-    {
-      renderLayer: {
-        rule: "list",
-        parents: ["scene"],
-        branches: ["group"],
-        fields: {
-          layerName: {type: "str", minLength: 1, maxLength: 64},
-          zOrder: {type: "int32", minimum: 0, maximum: 100},
-          layerVisible: "bool",
-        },
-      },
-    },
-    {
-      group: {
-        extends: ["spatialNode"],
-        parents: ["renderLayer"],
-        branches: ["mesh", "light"],
-        fields: {
-          groupLabel: {type: "str", minLength: 1, maxLength: 64},
-          rotation: "vec3",
-          scale: "vec3",
-        },
-      },
-    },
-    {
-      mesh: {
-        extends: ["spatialNode"],
-        parents: ["group"],
-        fields: {
-          bounds: "vec3",
-          uvOffset: "vec2",
-          lodCount: {type: "uint32", minimum: 1, maximum: 8},
-          meshTags: {
-            type: "ary-str",
-            uniqueItems: true,
-            enum: ["hero", "static", "shadow", "fx", "collision"],
-            required: false,
-          },
-          meshHash: {type: "hex", required: false},
-        },
-      },
-    },
-    {
-      light: {
-        extends: ["spatialNode"],
-        parents: ["group"],
-        fields: {
-          color: "vec4",
-          intensity: {type: "numb", minimum: 0, maximum: 100},
-          kind: {type: "enum-int", enum: [0, 1, 2]},
-        },
-      },
-    },
+  return canonicalRuneSet(api, "sceneGraphRunes", [
+    {id: 2, key: "active", type: "bool", required: true},
+    {id: 3, key: "albedo", type: "vec4", required: true},
+    {id: 4, key: "ambientColor", type: "vec4", required: true},
+    {id: 5, key: "bounds", type: "vec3", required: true},
+    {id: 6, key: "color", type: "vec4", required: true},
+    {id: 7, key: "flags", type: "obj-bool", constraint: {maxProperties: 16}},
+    {id: 8, key: "gravity", type: "vec3", required: true},
+    {id: 9, key: "groupLabel", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 10, key: "intensity", type: "numb", required: true, constraint: {minimum: 0, maximum: 100}},
+    {id: 11, key: "kind", type: "enum-int", required: true, constraint: {enum: [0, 1, 2]}},
+    {id: 12, key: "label", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 13, key: "layerName", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 14, key: "layerVisible", type: "bool", required: true},
+    {id: 15, key: "lodCount", type: "uint32", required: true, constraint: {minimum: 1, maximum: 8}},
+    {id: 16, key: "meshHash", type: "hex", constraint: {minLength: 1, maxLength: 64}},
+    {id: 17, key: "meshTags", type: "ary-str", constraint: {enum: ["hero", "static", "shadow", "fx", "collision"], maxItems: 64, uniqueItems: true}},
+    {id: 18, key: "position", type: "vec3", required: true},
+    {id: 19, key: "rotation", type: "vec3", required: true},
+    {id: 20, key: "roughness", type: "numb", required: true, constraint: {minimum: 0, maximum: 1}},
+    {id: 21, key: "scale", type: "vec3", required: true},
+    {id: 22, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 80}},
+    {id: 23, key: "uvOffset", type: "vec2", required: true},
+    {id: 24, key: "uvScale", type: "vec2", required: true},
+    {id: 25, key: "visible", type: "bool", required: true},
+    {id: 26, key: "zOrder", type: "int32", required: true, constraint: {minimum: 0, maximum: 100}}
+  ], [
+    {id: 1, name: "group", parentIds: [5], fields: [9, 19, 21], extendIds: [7], childIds: [2, 4]},
+    {id: 2, name: "light", parentIds: [1], fields: [6, 10, 11], extendIds: [7]},
+    {id: 3, name: "material", parentIds: [6], fields: [3, 7, 12, 20, 24]},
+    {id: 4, name: "mesh", parentIds: [1], fields: [5, 15, 16, 17, 23], extendIds: [7]},
+    {id: 5, name: "renderLayer", parentIds: [6], fields: [13, 14, 26], childIds: [1], childKeys: "indexed"},
+    {id: 6, name: "scene", fields: [2, 4, 8, 22], childIds: [3, 5], minCount: 1, maxCount: 1},
+    {id: 7, name: "spatialNode", fields: [18, 25]}
   ]);
 }

@@ -10,9 +10,9 @@ import {normalizeDataInput} from "../io/rtj-data.js";
 import {isArrayWithLen, isRuneStoreValue} from "../core/validators.js";
 import {isRuneSetInstance, assertRuneSetInstance} from "../runeset/rune-set-identity.js";
 import {assertInstance} from "../core/instance-checks.js";
-import type {GenKeyStore, NumKeyStore, RuneDataJD, RuneJD, RuneProps} from "../core/interfaces.js";
+import type {RuneDataJD, RuneJD, RuneProps} from "../core/interfaces.js";
 import {DATAJD_WORDS, ROOT_RUNE_NAME, type ChildKeys} from "../core/statics.js";
-import {registerRuneAccess, registerRuneSetSurface} from "../runeset/rune-set-access.js";
+import {registerRuneAccess, registerRuneInternalHooks, registerRuneSetSurface} from "../runeset/rune-set-access.js";
 import {normKeyProps} from "../util/immutables.js";
 import type {IRune, IRuneField, IRuneSet} from "./class-interfaces.js";
 
@@ -55,8 +55,8 @@ export class Rune implements IRune {
   readonly #props: RuneProps | undefined;
 
   #runeSet: IRuneSet | undefined;
-  #branchRefs?: NumKeyStore<IRune>;
-  #fieldRefs?: GenKeyStore<IRuneField>;
+  #branchRefs?: Record<number | string, IRune>;
+  #fieldRefs?: Record<string, IRuneField>;
   #editableKeys: readonly string[] | undefined;
 
   constructor(input: RuneJD, runeSet?: IRuneSet);
@@ -98,6 +98,7 @@ export class Rune implements IRune {
         this.#editableKeys ??= freeze(objectKeys(this.#fieldRefs ?? {}).filter((key) => !DATAJD_WORDS.includes(key)));
         return this.#editableKeys;
       }});
+    registerRuneInternalHooks(this, () => this.#refreshRefs(), () => this.#incrementalStructure());
     if (isArrayWithLen(workEnt.extendIds)) {
       this.#extendIds = [...new Set([...<number[]>workEnt.extendIds])].sort((a, b) => a - b);
     }
@@ -166,11 +167,11 @@ export class Rune implements IRune {
     return (this.#childIds) ? [...this.#childIds]: undefined;
   }
 
-  get branchRefs(): NumKeyStore<IRune> {
+  get branchRefs(): Record<number | string, IRune> {
     return (this.#branchRefs) ? {...this.#branchRefs} : {};
   }
 
-  get fieldRefs(): GenKeyStore<IRuneField> {
+  get fieldRefs(): Record<string, IRuneField> {
     return (this.#fieldRefs) ? {...this.#fieldRefs} : {};
   }
 
@@ -188,7 +189,7 @@ export class Rune implements IRune {
       }
       this.#runeSet = this.#confirmDescript(inDesc);
       if (this.#runeSet) {
-        this.$refreshRefs();
+        this.#refreshRefs();
       } else {
         throw ruleError(RuneTreeErrorCode.MISSING_REFERENCE, "rune.runeset.unconfirmed", {name: this.name},
           {jdType: "Rune", operation: "set runeSet"});
@@ -227,19 +228,6 @@ export class Rune implements IRune {
     return validateCheck(() => this.#validStruct(toValidationRecord(record), parentRef && toValidationRecord(parentRef)));
   }
 
-  /**
-   * Internal: the built-in structure checker, when neither this rune's structure validation nor the
-   * core checker has been replaced, so callers can use its incremental checks with the same outcome as
-   * `assertStruct`. Otherwise undefined, and callers validate the full proposed structure.
-   */
-  $incrementalStructure(): RuneStructure | undefined {
-    const core = this.#runeSet ? builtinStructure : undefined;
-    return core instanceof RuneStructure
-      && this.assertStruct === runeStructAssertion
-      && this.validateStruct === runeStructValidation
-      && builtinStructureCurrent(core) ? core : undefined;
-  }
-
   isData(data: RuneDataJD): boolean;
   isData(record: RuneDataJD | RuneDataJD): boolean {
     const result = this.validateData(<RuneDataJD>record);
@@ -275,7 +263,7 @@ export class Rune implements IRune {
     return this.toRTJ();
   }
 
-  $refreshRefs() {
+  #refreshRefs() {
     if (this.#runeSet && isFrozen(this.#runeSet)) {
       throw new TypeError(ruleMessage("rune.frozen"));
     }
@@ -310,8 +298,17 @@ export class Rune implements IRune {
     if (this.#parentIds.length > 1 || this.#parentIds[0] !== 0) {
       rtnEntJD.parentIds = [...this.#parentIds];
     }
+    // Standalone Runes attached to a RuneSet also export only their own fields.
+    const inherited = new Set<number>();
+    if (this.#runeSet) {
+      for (const base of this.#extendIds ?? []) {
+        for (const field of this.#runeSet.getFieldsByRune(base)) {
+          inherited.add(field.id);
+        }
+      }
+    }
     for (const itemId of this.#fieldIds) {
-      if (itemId !== 0 && itemId !== 1) {
+      if (itemId !== 0 && itemId !== 1 && !inherited.has(itemId)) {
         if (!rtnEntJD.fields) {
           rtnEntJD.fields = [];
         }
@@ -337,7 +334,7 @@ export class Rune implements IRune {
         if (!isEmptyValue(rtnProps)) {
           rtnEntJD.props = <RuneProps>rtnProps;
         }
-      } else {
+      } else if (!isEmptyValue(this.props)) {
         rtnEntJD.props = normKeyProps(this.props);
       }
     }
@@ -353,6 +350,14 @@ export class Rune implements IRune {
     }
 
     return rtnEntJD;
+  }
+
+  #incrementalStructure(): RuneStructure | undefined {
+    const core = this.#runeSet ? builtinStructure : undefined;
+    return core instanceof RuneStructure
+      && this.assertStruct === runeStructAssertion
+      && this.validateStruct === runeStructValidation
+      && builtinStructureCurrent(core) ? core : undefined;
   }
 
   #validStruct(record: RuneDataJD, parentRef: RuneDataJD | undefined): boolean {

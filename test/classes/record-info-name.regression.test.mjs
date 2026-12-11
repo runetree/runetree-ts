@@ -2,23 +2,26 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {expect, test} from "vitest";
-import {defineRuneSet, RuneTree, tryCreateRuneTree, tryCreateRuneSet, tryCreatePortableRuneTree, tryParsePortableRuneTree,
+import {RuneTree, tryCreateRuneTree, tryCreateRuneSet, tryCreatePortableRuneTree, tryParsePortableRuneTree,
   tryValidatePortableRuneTree, createInfoJD} from "../../src/index.ts";
+import {canonicalRuneSet} from "../fixtures/canonical-rune-set.mjs";
 import {isInfo} from "../../src/core/validators.ts";
 import {RUNE_SET_SCHEMA} from "../../src/core/statics.ts";
 
 // Record rtInfo.name must equal its stave, so it follows the stave rule (2-64 characters).
 // Documents use display labels; RuneSet identifiers keep their 4-character floor.
-const tracked = () => defineRuneSet("tracked_set", [
-  {folder: {dataInfo: true, branches: ["entry"], fields: {title: "str"}}},
-  {entry: {dataInfo: true, parents: ["folder"], fields: {title: "str"}}},
+const tracked = () => canonicalRuneSet("tracked_set", [
+  {id: 2, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}}
+], [
+  {id: 1, name: "entry", parentIds: [2], fields: [2], dataInfo: true},
+  {id: 2, name: "folder", fields: [2], childIds: [1], dataInfo: true}
 ]);
 const unwrap = (result) => { if (!result.ok) throw result.error; return result.value; };
 
 test.each(["ab", "abc", "abcd"])("tracked records with stave %j export and reload through every loader", (stave) => {
   const tree = new RuneTree(tracked());
-  unwrap(tree.addData("/", {rune: "folder", stave, title: "Root"}));
-  unwrap(tree.addData(`/${stave}`, {rune: "entry", stave: "e1", title: "Child"}));
+  unwrap(tree.addBranch("/", {rune: "folder", stave, title: "Root"}));
+  unwrap(tree.addBranch(`/${stave}`, {rune: "entry", stave: "e1", title: "Child"}));
   const saved = tree.toRTJ(), text = JSON.stringify(saved), info = saved.data[0].rtInfo;
   expect(info.name).toBe(stave);
   expect(saved.data[0].branches[0].rtInfo.name).toBe("e1");
@@ -38,7 +41,7 @@ test.each(["ab", "abc", "abcd"])("tracked records with stave %j export and reloa
 
 test("renaming a tracked record to a two-character stave keeps reloadable metadata", () => {
   const tree = new RuneTree(tracked());
-  unwrap(tree.addData("/", {rune: "folder", stave: "folder_one", title: "Root"}));
+  unwrap(tree.addBranch("/", {rune: "folder", stave: "folder_one", title: "Root"}));
   unwrap(tree.renameBranch("/folder_one", "f1"));
   const saved = tree.toRTJ();
   expect(saved.data[0].rtInfo.name).toBe("f1");
@@ -49,10 +52,10 @@ test("record metadata names must still be valid staves that match the record", (
   const tree = new RuneTree(tracked());
   for (const name of ["a", "1ab", "ab-", "constructor"]) {
     const record = {rune: "folder", stave: "ab", title: "Root", rtInfo: {...createInfoJD("ab", true), name}};
-    expect(tree.addData("/", record).ok).toBe(false);
+    expect(tree.addBranch("/", record).ok).toBe(false);
   }
   const mismatched = {rune: "folder", stave: "ab", title: "Root", rtInfo: createInfoJD("cd", true)};
-  expect(tree.addData("/", mismatched).ok).toBe(false);
+  expect(tree.addBranch("/", mismatched).ok).toBe(false);
 
   const saved = new RuneTree(tracked()), value = saved.toRTJ();
   value.data = [{rune: 1, stave: "ab", title: "Root", rtInfo: {...createInfoJD("ab", true), name: "a"}}];

@@ -47,7 +47,7 @@ const rules = [
   [{exclusiveMinimum: 1}, 2, 1], [{exclusiveMaximum: 1}, 0, 1],
   [{multipleOf: 3}, 6, 1.5],
   [{minLength: 1}, "😀", ""], [{maxLength: 1}, "😀", "😀a"],
-  [{enum: [false, 0, ""]}, false, true],
+  [{enum: [false]}, false, true], [{enum: [0]}, 0, 1], [{enum: [""]}, "", "x"],
   [{const: 0}, 0, false], [{minItems: 1}, [1], []], [{maxItems: 1}, [1], [1, 2]],
   [{uniqueItems: true}, [1, 2], [1, 1]],
   [{minProperties: 1}, {a: 1}, {}], [{maxProperties: 1}, {a: 1}, {a: 1, b: 2}]
@@ -74,12 +74,12 @@ const edits = [
   ["setKey", (doc, target) => target.setKey("checked", "bad")],
   ["merge", (doc, target) => target.updateKeys({title: "Changed", checked: "bad"})],
   ["overwrite", (doc, target) => target.updateKeys({title: "Changed", checked: "bad"}, true)],
-  ["node updateBranch", (doc, target) => doc.data[0].updateBranch({rune: 2, stave: target.stave, checked: "bad"})],
+  ["node updateBranch", (doc, target) => doc.data[0].updateBranch(target.stave, {rune: 2, stave: target.stave, checked: "bad"})],
   ["document updateBranch", (doc, target) => doc.updateBranch("/home", {rune: 2, stave: target.stave, checked: "bad"})],
   ["addChild", (doc, target) => target.addBranch({rune: 3, stave: "new_article", title: "New", checked: "bad"})],
-  ["add nested subtree", doc => doc.addData("/home", {rune: 2, stave: "new_page", title: "New",
+  ["add nested subtree", doc => doc.addBranch("/home", {rune: 2, stave: "new_page", title: "New",
     branches: [{rune: 3, stave: "new_article", title: "New", checked: "bad"}]})],
-  ["add root", doc => doc.addData("/", {rune: 1, stave: "new_folder", title: "New", checked: "bad"})]
+  ["add root", doc => doc.addBranch("/", {rune: 1, stave: "new_folder", title: "New", checked: "bad"})]
 ];
 test.each(edits)("%s constraint failure preserves data, timestamps, and prepared plans", (_name, edit) => {
   const {doc, target} = setup({const: "ok"});

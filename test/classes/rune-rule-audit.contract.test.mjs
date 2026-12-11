@@ -8,7 +8,7 @@ import {RuneTree, Rune, RuneField, RuneData, RUNETREE_SCHEMA,
   createInfoJD} from "../../src/internal.ts";
 
 import {structuralPresets, structuralOptions} from '../fixtures/structural-presets.mjs';
-const wrap = (graph, items = [], data = []) => ({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("entity-audit.rtj"),
+const wrap = (graph, items = [], data = []) => ({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("entity-audit.rtj"),
   runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD("entity_audit_description"), fields: items, runes: graph}, data});
 const unwrap = result => { if (!result.ok) throw result.error; return result.value; };
 const load = (graph, items, data) => new RuneTree(wrap(graph, items, data));
@@ -129,7 +129,7 @@ for(const root of [false,true]) for(const preset of structuralPresets) {
   test((root?'root ':'child ')+preset.name+' edits preserve cardinality',()=>{
     const doc=new RuneTree(tree(preset,1,root)),parent=root?'/':'/folder',path=root?'/entry_0':'/folder/entry_0';
     const before=doc[STORAGE_SNAPSHOT]();
-    expect(doc.addData(parent,{rune:root?1:2,stave:'extra'}).ok).toBe((preset.maxCount === 0));
+    expect(doc.addBranch(parent,{rune:root?1:2,stave:'extra'}).ok).toBe((preset.maxCount === 0));
     if(!(preset.maxCount === 0))expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
     expect(doc.renameBranch(path,'renamed').ok).toBe(true);
     const renamed=root?'/renamed':'/folder/renamed';

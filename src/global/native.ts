@@ -11,7 +11,7 @@ import {freeze, getOwnPropertyDescriptor, getPrototypeOf, hasOwn} from "../core/
 // Methods outside a check's scope are not inspected, so observing wrappers there (for example a
 // spy on RuneTree.prototype[STORAGE_SNAPSHOT]) do not make data non-native.
 
-import {INTERNAL_CHILDREN} from "../core/internal.js";
+import {internalChildren} from "../core/internal.js";
 import type {IRuneData, IRuneSet} from "../classes/class-interfaces.js";
 import {RuneData} from "../classes/data.js";
 import {RuneSet} from "../classes/rune-set.js";
@@ -76,7 +76,8 @@ export function isNativeDefinition(description: IRuneSet): boolean {
  * RuneSet. With a RuneSet, requires only that it is a built-in RuneSet; its
  * definition stack is not inspected (see isNativeDefinition). Other node methods are not inspected.
  */
-export function isNativeData(node?: RuneTree | IRuneData | IRuneSet): boolean {
+// Typed and general views share these runtime objects; the check establishes identity itself.
+export function isNativeData(node?: unknown): boolean {
   if (!unchanged(DOCUMENT_FACTORY) || !unchanged(DATA_FACTORY)) {
     return false;
   }
@@ -100,7 +101,7 @@ export function isNativeData(node?: RuneTree | IRuneData | IRuneSet): boolean {
     if (!instance(current, DATA_FACTORY)) {
       return false;
     }
-    for (const child of current[INTERNAL_CHILDREN] ?? []) {
+    for (const child of internalChildren<IRuneData>(current) ?? []) {
       pending.push(child);
     }
   }

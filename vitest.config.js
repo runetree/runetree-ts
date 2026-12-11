@@ -1,16 +1,18 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
+import {fileURLToPath} from "node:url";
 import {configDefaults, defineConfig} from "vitest/config";
 
 export default defineConfig({
+  // The qualification harness imports "runetree-under-test": the source tree here, the exact archive in qualification runs.
+  resolve: {alias: {"runetree-under-test": fileURLToPath(new URL("./src/index.ts", import.meta.url))}},
   test: {
     environment: "node",
     globals: false,
     include: ["test/**/*.test.mjs", "test/**/*.spec.mjs"],
-    // Corpus work always requires a separately authorized, explicit runner/config.
-    exclude: [...configDefaults.exclude, "test/distribution/**", "test/**/corpus*/**",
-      "test/**/*corpus*", "test/**/conformance*/**", "test/**/*conformance*"],
+    // Qualification runs against the RTJ fixtures always require a separately authorized, explicit driver and config.
+    exclude: [...configDefaults.exclude, "test/sequences/extended.test.mjs", "test/distribution/**", "test/qualification/**"],
     setupFiles: ["./test/setup.mjs"],
     isolate: true,
     sequence: {concurrent: false},

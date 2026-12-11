@@ -38,7 +38,7 @@ export const RuneClass = <const>{
 
 export declare type RuneClass = typeof RuneClass[keyof typeof RuneClass];
 
-export const RuneFieldType = <const>{
+export const RuneFieldType = freeze(<const>{
   KEY: "stave", // no conflicts with key/id on DataJD
   ID: "rune", // no conflicts with key/id on DataJD
   NUMBER: "numb",
@@ -65,7 +65,7 @@ export const RuneFieldType = <const>{
   STRING_RECORD: "obj-str",
   BOOLEAN_RECORD: "obj-bool",
   NUMBER_RECORD: "obj-num"
-};
+});
 
 export declare type RuneFieldType = typeof RuneFieldType[keyof typeof RuneFieldType];
 
@@ -73,11 +73,11 @@ export declare type RuneFieldType = typeof RuneFieldType[keyof typeof RuneFieldT
 export type ChildKeys = "named" | "indexed";
 
 // Fixed Static Const Values
-export const VERSION = "0.9.4-alpha.1",
+export const VERSION = "0.9.5-beta.2",
   DEF_DESC = "def_desc",
   DEF_JSON = "runetree.rtj",
   RUNE_SET_SCHEMA = "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
-  RUNETREE_SCHEMA: string[] = ["https://schemas.runetree.dev/rtj/v1/runetree-schema.json"],
+  RUNETREE_SCHEMA = "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
   ROOT_RUNE_NAME = "rtRootBase",
   INDEXED_STAVE_PREFIX = "rtIdx",
   RESTRICT_WORDS = ["$id", INDEXED_STAVE_PREFIX, ROOT_RUNE_NAME],

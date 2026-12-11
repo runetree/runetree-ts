@@ -14,12 +14,12 @@ ajv.addSchema(descriptionSchema);
 const validateDescription = ajv.getSchema(descriptionSchema.$id);
 const validateDocument = ajv.compile(documentSchema);
 
-const valid = [{}, {minimum: -1, maximum: 1, exclusiveMinimum: -2, exclusiveMaximum: 2, multipleOf: 3},
+const valid = [{minimum: -1, maximum: 1, exclusiveMinimum: -2, exclusiveMaximum: 2, multipleOf: 3},
   {minLength: 0, maxLength: Number.MAX_SAFE_INTEGER},
   {minItems: 0, maxItems: 200, uniqueItems: false}, {minProperties: 0, maxProperties: 200},
-  {enum: [false, 0, "", 0.1], const: false}, {const: 0}, {const: ""},
+  {enum: [false], const: false}, {const: 0}, {const: ""},
   {enum: ["one"]}, {enum: Array(64).fill("same")}];
-const invalid = [null, [], {unknown: 1}, {minimum: "1"}, {maximum: null},
+const invalid = [null, {}, [], {unknown: 1}, {minimum: "1"}, {maximum: null},
   {exclusiveMinimum: false}, {exclusiveMaximum: "1"}, {multipleOf: 0}, {multipleOf: -1},
   {uniqueItems: 1}, {enum: []}, {enum: Array(65).fill(0)}, {enum: Array(200).fill(0)},
   {enum: [null]}, {enum: [{}]}, {enum: [[]]}, {const: null}, {const: {}}, {const: []}];
@@ -29,6 +29,11 @@ for (const key of ["minLength", "maxLength", "minItems", "maxItems", "minPropert
 
 test.each(valid)("schema and runtime accept constraint %j", constraint => {
   const input = structuredClone(fixture);
+  const choice = constraint.const ?? constraint.enum?.[0];
+  input.runeSet.fields[0].type = Object.keys(constraint).some(key => ['minItems','maxItems','uniqueItems'].includes(key)) ? 'ary-num'
+    : Object.keys(constraint).some(key => ['minProperties','maxProperties'].includes(key)) ? 'obj-num'
+    : choice !== undefined ? ({boolean:'bool',number:'numb',string:'str'})[typeof choice]
+    : Object.hasOwn(constraint,'minimum') ? 'numb' : 'str';
   input.runeSet.fields[0].constraint = constraint;
   const before = structuredClone(input);
   expect(isConstraintObj(constraint)).toBe(true);

@@ -1,0 +1,18 @@
+[
+  {"id":"inclusive-numeric","type":"numb","constraint":{"minimum":1,"maximum":2},"accept":[1,2],"reject":[0.999,2.001]},
+  {"id":"exclusive-numeric","type":"numb","constraint":{"exclusiveMinimum":1,"exclusiveMaximum":3},"accept":[2],"reject":[1,3]},
+  {"id":"integer-domain","type":"int32","constraint":{"minimum":0,"maximum":2},"accept":[0,2],"reject":[-1,3,1.5]},
+  {"id":"safe-integer-domain","type":"safe-int","constraint":{"minimum":0},"accept":[0,9007199254740991],"reject":[-1,9007199254740992]},
+  {"id":"unicode-length","type":"str","constraint":{"minLength":1,"maxLength":2},"accept":["😀","ab"],"reject":["","abc"]},
+  {"id":"scalar-enum","type":"str","constraint":{"enum":["aa","bb"]},"accept":["aa","bb"],"reject":["cc",1]},
+  {"id":"scalar-const","type":"numb","constraint":{"const":0},"accept":[0],"reject":[1,false]},
+  {"id":"array-cardinality-uniqueness","type":"ary-num","constraint":{"minItems":2,"maxItems":2,"uniqueItems":true},"accept":[[1,2],[2,1]],"reject":[[1],[1,1],[1,2,3],[1,"2"]]},
+  {"id":"array-member-enum","type":"ary-str","constraint":{"enum":["aa","bb"],"minItems":1},"accept":[["aa"],["aa","bb"]],"reject":[[],["cc"],[1]]},
+  {"id":"object-cardinality","type":"obj-num","constraint":{"minProperties":1,"maxProperties":2},"accept":[{"aa":1},{"aa":1,"bb":2}],"reject":[{},{"aa":1,"bb":2,"cc":3},{"aa":"1"}]},
+  {"id":"object-member-enum","type":"obj-str","constraint":{"enum":["aa","bb"]},"accept":[{"aa":"aa"}],"reject":[{"aa":"cc"},{"aa":1}]},
+  {"id":"hex-encoding-length","type":"hex","constraint":{"minLength":2,"maxLength":4},"accept":["ab","abcd"],"reject":["a","abcdef","zz"]},
+  {"id":"base64url-encoding-length","type":"base64url","constraint":{"minLength":2,"maxLength":4},"accept":["YQ","YWJj"],"reject":["Y","YWJjZA","YQ=="]},
+  {"id":"multipleof-adopted-tolerance","type":"numb","constraint":{"multipleOf":1},"accept":[5e-324,1e-7,1],"reject":[0.5,1e21]},
+  {"id":"multipleof-adopted-decimal","type":"numb","constraint":{"multipleOf":0.1},"accept":[0.3],"reject":[0.31]},
+  {"id":"multipleof-adopted-zero-scale-divisor","type":"numb","constraint":{"multipleOf":1e-7},"accept":[],"reject":[1e-7]}
+]

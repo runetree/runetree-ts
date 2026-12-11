@@ -41,7 +41,7 @@ describe("mutation invariants (completeness review)", () => {
     const page = createDataFixture(input).getBranch("home_page1").value;
     const originalKey = page.getBranchStaves()[0];
 
-    expect(page.addBranch({rune: 3, stave: "another", title: "Another"})).toEqual({ok: true, value: true});
+    expect(page.addBranch({rune: 3, stave: "another", title: "Another"}).unwrap()).toBe(page.getBranch("another").unwrap());
     expect(page.isValid()).toBe(true);
     expect(page.deleteBranch("another").ok).toBe(true);
     const before = page[STORAGE_SNAPSHOT](true);
@@ -69,7 +69,7 @@ describe("mutation invariants (completeness review)", () => {
       ]
     };
 
-    expect(root.addBranch(subtree)).toEqual({ok: true, value: true});
+    expect(root.addBranch(subtree).unwrap()).toBe(root.getBranch("new_page").unwrap());
     expect(root.getBranch("new_page").value[STORAGE_SNAPSHOT](true)).toEqual(subtree);
     expect(root.isValid()).toBe(true);
   });
@@ -100,15 +100,15 @@ describe("document editing (completeness review)", () => {
   test("addChild attaches a valid node at the requested parent path", () => {
     const doc = createDocument();
     const input = {rune: 3, stave: "another", title: "Another"};
-    expect.soft(doc.addData("/home.home_page1", input)).toEqual({ok: true, value: true});
+    expect(doc.addBranch("/home.home_page1", input).unwrap()).toBe(doc.getBranch("/home.home_page1.another").unwrap());
     expect(doc.getBranch("/home.home_page1.another").value?.[STORAGE_SNAPSHOT]()).toEqual(input);
   });
 
-  test("updateBranch edits the named child of the selected parent and preserves its sibling", () => {
+  test("updateBranch edits the target record and preserves its sibling", () => {
     const doc = createDocument();
     const sibling = doc.getBranch("/home.home_page2").value[STORAGE_SNAPSHOT](true);
     const input = {rune: 2, stave: "home_page1", title: "Updated"};
-    expect.soft(doc.updateBranch("/home", input)).toEqual({ok: true, value: true});
+    expect.soft(doc.updateBranch("/home.home_page1", input)).toEqual({ok: true, value: true});
     expect.soft(doc.getBranch("/home.home_page1").value.getKey("title").value).toBe("Updated");
     expect(doc.getBranch("/home.home_page2").value[STORAGE_SNAPSHOT](true)).toEqual(sibling);
   });

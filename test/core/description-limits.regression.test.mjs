@@ -15,7 +15,7 @@ const descValid = ajv.compile(descriptionSchema), docValid = ajv.compile(documen
 const items = count => Array.from({length: count}, (_, i) => ({id: i + 2, key: `field_${i}`, type: "str"}));
 const graph = count => Array.from({length: count}, (_, i) => ({id: i + 1, name: `entity_${i}`}));
 const props = (count, prefix = "prop") => Object.fromEntries(Array.from({length: count}, (_, i) => [`${prefix}_${i}`, "value"]));
-const fresh = () => ({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("limits.rtj"),
+const fresh = () => ({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("limits.rtj"),
   runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD("limits_description"), fields: items(1), runes: graph(1)}, data: []});
 const rejected = (value, schema = true) => {
   const before = structuredClone(value);
@@ -117,7 +117,10 @@ test("enums accept 64 primitives including duplicates but reject 65", () => {
 });
 test("empty string/false/zero and finite numeric magnitudes remain valid declaration values", () => {
   const value = fresh(); value.runeSet.runes[0].props = {label: "", flag: false, count: 0};
-  value.runeSet.fields[0].constraint = {enum: ["", false, 0, Number.MAX_VALUE], const: ""}; stable(value);
+  for (const choice of ["", false, 0, Number.MAX_VALUE]) {
+    value.runeSet.fields[0].type = ({string: 'str', boolean: 'bool', number: 'numb'})[typeof choice];
+    value.runeSet.fields[0].constraint = {enum: [choice], const: choice}; stable(value);
+  }
 });
 test("standalone Description accepts the const string boundary and rejects boundary plus one", () => {
   const value = fresh(); value.runeSet.fields[0].constraint = {const: "a".repeat(256)};

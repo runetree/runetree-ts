@@ -22,6 +22,7 @@ export const AllowedFieldConstraints: string[] = <const>["minimum", "maximum", "
   "exclusiveMaximum", "minLength", "maxLength", "enum", "const", "minItems",
   "maxItems", "uniqueItems", "minProperties", "maxProperties", "multipleOf"];
 
+/** A supplied field constraint must contain at least one keyword. Omit it when unconstrained. */
 export interface FieldConstraint extends JDRecord {
   minimum?: number;
   maximum?: number;
@@ -73,9 +74,10 @@ function canonicalValue(value: JDValue): string {
  * rounds to the nearest integer, and checks exact integer divisibility.  Both scaled
  * values must be safe integers; returns false (constraint violated) when they are not.
  *
- * Provably correct for any decimal number with at most 15 significant digits: the
- * binary64 approximation error is always less than 0.5 at the integer scale, so
- * Math.round recovers the exact integer representation.
+ * This is the adopted RTJ policy, not general exact decimal divisibility. In particular,
+ * sub-threshold operands have zero counted digits and can round to zero; scaled unsafe integers reject.
+ * The ECMAScript formatter equivalence and independent binary64 oracle are documented in
+ * docs/reference/multipleof-equivalence.md. Do not generalize this shortcut to another language's formatter.
  */
 function fractionalDigits(n: number): number {
   if (!Number.isFinite(n) || Number.isInteger(n)) {
@@ -214,7 +216,7 @@ function evaluateValue(value: JDValue | undefined, constraint: FieldConstraint, 
  * Storage/type validation is the caller's responsibility. Absence is governed by limiters.
  * Enum checks each collection member (record values, not keys), or the scalar itself.
  * Field definition validation rejects collection const and boolean/vector collection enum.
- * MultipleOf uses scale-to-integer arithmetic for exact divisibility of decimal values.
+ * MultipleOf follows the adopted binary64 Scale-to-Integer evaluator, including its rounding and safe guards.
  */
 export function compileConstraints(definition?: FieldConstraint): ConstraintEvaluator {
   if (definition === undefined) {

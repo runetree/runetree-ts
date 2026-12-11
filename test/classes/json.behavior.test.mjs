@@ -16,7 +16,7 @@ describe("RuneTree document lifecycle", () => {
       restored = new RuneTree(serialized);
     expect(restored[STORAGE_SNAPSHOT]()).toEqual(serialized);
     expect(restored.getBranch("/home/home_page1/article1").value.getKey("title")).toEqual({ok: true, value: "Edited article"});
-    expect(restored.getRootKeys()).toEqual(["home"]);
+    expect(restored.getRootStaves()).toEqual(["home"]);
   });
 
   test("rejects duplicate sibling keys without modifying the supplied document", () => {

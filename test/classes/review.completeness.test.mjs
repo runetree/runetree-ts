@@ -12,14 +12,14 @@ test("root insertion preserves the supplied subtree", () => {
   const doc = createDocument();
   const input = structuredClone(fixture.data[0]);
   input.stave = "another_root";
-  expect(doc.addData("/", input)).toEqual({ok: true, value: true});
+  expect(doc.addBranch("/", input).unwrap()).toBe(doc.getBranch("/" + input.stave).unwrap());
   expect(doc.getBranch("/" + input.stave).value[STORAGE_SNAPSHOT](true)).toEqual(input);
 });
 
 test("root insertion rejects duplicate keys without mutation", () => {
   const doc = createDocument();
   const before = doc[STORAGE_SNAPSHOT]();
-  expect.soft(doc.addData("/", structuredClone(fixture.data[0])).ok).toBe(false);
+  expect.soft(doc.addBranch("/", structuredClone(fixture.data[0])).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });
 
@@ -39,7 +39,7 @@ test("setNameLang failure preserves language and metadata", () => {
 test.each([null, undefined])("updateBranch returns a failure for %s input", input => {
   const doc = createDocument();
   const root = doc.getBranch("/home").value;
-  expect(root.updateBranch(input).ok).toBe(false);
+  expect(root.updateBranch("home_page1", input).ok).toBe(false);
 });
 
 test("removed nodes no longer retain their former parent", () => {
@@ -52,7 +52,7 @@ test("removed nodes no longer retain their former parent", () => {
 
 test.each([null, undefined])("addChild returns a failure for %s input", input => {
   const doc = createDocument();
-  expect(doc.addData("/", input).ok).toBe(false);
+  expect(doc.addBranch("/", input).ok).toBe(false);
   expect(doc.getBranch("/home").value.addBranch(input).ok).toBe(false);
 });
 
@@ -60,7 +60,7 @@ test("root deletion accepts the same leading slash as lookup", () => {
   const doc = createDocument();
   expect(doc.getBranch("/home").ok).toBe(true);
   expect(doc.deleteBranch("/home").ok).toBe(true);
-  expect(doc.getRootKeys()).toEqual([]);
+  expect(doc.getRootStaves()).toEqual([]);
 });
 
 test("construction rejects two roots of a ONE_NONE entity", () => {
@@ -77,7 +77,7 @@ test("root insertion rejects a second ONE_NONE root without mutation", () => {
   const before = doc[STORAGE_SNAPSHOT]();
   const candidate = {...structuredClone(input.data[0]), stave: "another_root"};
 
-  expect(doc.addData("/", candidate).ok).toBe(false);
+  expect(doc.addBranch("/", candidate).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });
 
@@ -88,6 +88,6 @@ test("root insertion rejects an invalid descendant without mutation", () => {
   candidate.stave = "another_root";
   candidate.branches[0].branches[0].title = 42;
 
-  expect(doc.addData("/", candidate).ok).toBe(false);
+  expect(doc.addBranch("/", candidate).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });

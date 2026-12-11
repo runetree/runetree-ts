@@ -37,7 +37,7 @@ function expectReloadable(doc) {
 describe("sdj_index belongs to the marked entity's direct children", () => {
   test("ordinary document roots and siblings retain their application keys", () => {
     const doc = new RuneTree(input());
-    expect(doc.getRootKeys()).toEqual(["ordinary_root"]);
+    expect(doc.getRootStaves()).toEqual(["ordinary_root"]);
     expect(doc.data[0].getBranchStaves()).toEqual(["named_list", "ordinary_record"]);
     expect(list(doc).getBranchStaves()).toEqual(["rtIdx0", "rtIdx1", "rtIdx2"]);
     expectReloadable(doc);
@@ -146,7 +146,7 @@ describe("indexed edits preserve sequence and reloadability", () => {
     const descendant = survivor.getBranch(0).value, savedInfo = survivor.rtInfo;
     // Supplied metadata is only kept on runes that track it.
     if (!dataInfo) expect(savedInfo).toBeUndefined();
-    expect(doc.deleteBranch(`/${target.path}/rtIdx0`).ok).toBe(true);
+    expect(doc.deleteBranch(`${target.path}/rtIdx0`).ok).toBe(true);
     expect(target.getBranch(0).value).toBe(survivor);
     expect(survivor.data.stave).toBe("rtIdx0");
     expect(survivor.getKey("stave").value).toBe("rtIdx0");
@@ -154,8 +154,8 @@ describe("indexed edits preserve sequence and reloadability", () => {
     expect(survivor.rtInfo).toEqual(dataInfo ? {...savedInfo, name: "rtIdx0"} : undefined);
     expect(descendant.parent).toBe(survivor);
     expect(descendant.path).toBe(`${target.path}/rtIdx0/ordinary_leaf`);
-    expect(doc.getBranch("/" + descendant.path).value).toBe(descendant);
-    expect(doc.getBranch(`/${target.path}/rtIdx1`).ok).toBe(false);
+    expect(doc.getBranch(descendant.path).value).toBe(descendant);
+    expect(doc.getBranch(`${target.path}/rtIdx1`).ok).toBe(false);
     expectReloadable(doc);
   });
 

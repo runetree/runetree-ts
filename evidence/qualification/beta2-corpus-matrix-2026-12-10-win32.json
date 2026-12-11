@@ -1,0 +1,165 @@
+{
+  "kind": "corpus-batch-aggregation",
+  "planId": "e0b670e6b12e05c0921637423f868b23635d63ef8173ad319e2afb99afb7ea7c",
+  "identity": {
+    "archiveSha256": "8b384ff547b0cc4a82450b8d419e2f309c67693ae94fc067126c389d657a7a13",
+    "packageVersion": "0.9.5-beta.2",
+    "corpusSha256": "1a4570bca1f66101dc16ea95a56ae774c162b5b48289c08b6bbc988fd0ce53f8",
+    "corpusId": "rtj-public-corpus-2026-12-10.1"
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "maxDurationMs": 60000,
+  "batchSize": 50,
+  "qualified": true,
+  "batchStates": {
+    "passed": 1084
+  },
+  "blockedBatches": [],
+  "bindingErrors": [],
+  "requirementGaps": [],
+  "layers": {
+    "baseline": {
+      "passed": 323,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "example": {
+      "passed": 52200,
+      "failed": 0,
+      "excluded": 205,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "audit": {
+      "passed": 4,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    }
+  },
+  "requirements": {
+    "semantic.multiple-of": {
+      "passed": 15,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "semantic.values": {
+      "passed": 52,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "semantic.portable": {
+      "passed": 24,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.indexing": {
+      "passed": 16,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "values.vocabulary": {
+      "passed": 58,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.presets": {
+      "passed": 10,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.inheritance": {
+      "passed": 3,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "shape.rune-set": {
+      "passed": 39,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "values.collections": {
+      "passed": 44,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.cardinality": {
+      "passed": 8,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "schema.documents": {
+      "passed": 17,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "processing.budgets": {
+      "passed": 9,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "text.encoding": {
+      "passed": 18,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "shape.document": {
+      "passed": 4,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.cycles": {
+      "passed": 3,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "exchange.normalization": {
+      "passed": 3,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    }
+  },
+  "additiveTotal": null,
+  "exclusionsCountAsPassed": false,
+  "scope": "Pinned baseline, example targets and auxiliary audits; not artifact/runtime or full release qualification.",
+  "workspace": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\full-beta2"
+}

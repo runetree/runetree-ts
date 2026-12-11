@@ -51,7 +51,6 @@ describe("definition copies", () => {
     result.constraint.enum.push("changed");
     result.constraint.const = true;
     expect(input.constraint).toEqual({enum: [false, 0, ""], const: false, minLength: 0});
-    expect(normFieldJD({id: 2, key: "title", type: "str", constraint: {}}).constraint).toEqual({});
     expect(normFieldJD({id: 2, key: "title", type: "str"})).not.toHaveProperty("constraint");
   });
   test("normKeyProps preserves falsy primitives and removes non-primitive values", () => {

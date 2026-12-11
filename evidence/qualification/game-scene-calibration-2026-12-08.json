@@ -1,0 +1,166 @@
+{
+  "kind": "single-corpus-batch-calibration",
+  "date": "2026-12-08",
+  "status": "passed",
+  "fullCorpusQualified": false,
+  "workspace": "tmp/corpus-batches/calibration-2026-12-08-01",
+  "planId": "c2cc6a3e92c3bd3c6c55b29576a15647dcee7395979120e91f2605f98aecc3f8",
+  "identity": {
+    "archiveSha256": "9169669d4a7f7a122359e85ba6cd98ffc86e9c9b2ae0dfe19fe139cf079d072b",
+    "packageVersion": "0.9.4-alpha.2",
+    "corpusSha256": "cc205cbc78a579f4a6969eadef1c8492f1805c3e53e0915981ab8b92a8e0b2e5",
+    "corpusId": "rtj-public-corpus-2026-12-08.1"
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "selection": {
+    "batchId": "b-00453-7c535b13f7",
+    "layer": "example",
+    "file": "gameSceneGraph.rtj",
+    "action": "field edit: set",
+    "targetCount": 50,
+    "maxDurationMs": 60000,
+    "targetIds": [
+      "c-068d34565512404b847a8593",
+      "c-06ae6fcb59b963c606e7c6bc",
+      "c-074ba3b25303f9114d26dbc0",
+      "c-079f0508a771ce4615b69d33",
+      "c-07a5e8e1ffc89c9ddc2f5ce8",
+      "c-07b12189567d78461dfdfa2d",
+      "c-07d08b66180b01fe22e72043",
+      "c-083e414d31c422eba5290585",
+      "c-08867e44897cb177d9928be4",
+      "c-08e0a9851c384011951461a7",
+      "c-093bf242b8ba664dd211d5c0",
+      "c-093c7c51e38acd0af6699ea4",
+      "c-09a522d76e954dca6efc9507",
+      "c-09ccf8d532717927cff7bb4c",
+      "c-09d2484398e46a4c72b15f5d",
+      "c-0a6fd9c9ba66f72a723d86e9",
+      "c-0ab1567fa3e72cf0d71fc6d4",
+      "c-0ac7016d8ff044db67b16921",
+      "c-0adaae67a74c7e7005bf180d",
+      "c-0ae487742fe05bb5d856fc5b",
+      "c-0b78786fcfdd6c1737a792d8",
+      "c-0bae63850c9a1638937af8b6",
+      "c-0c0d64e41e937ce4d18745a8",
+      "c-0c688df2f95b9786af5a0fbd",
+      "c-0c6ce2dc4cc731b8e9e04c78",
+      "c-0c6fee9155a2f24544c3b24f",
+      "c-0cb4f906902f726e6ce9fce6",
+      "c-0cb710d7e7bdbfa7231e07f7",
+      "c-0cf2af6a513f865db60c15d8",
+      "c-0d343fc246d382d8f05b8833",
+      "c-0dd0286db309bfca27a939a2",
+      "c-0ddc4522b888227e870ebd1f",
+      "c-0e4efa49215e5343b592559a",
+      "c-0e5725f9822f217722109250",
+      "c-0e77aaceb70d9d198f160024",
+      "c-0f816b8b536b3669baf94ab5",
+      "c-0fcd50e34580e8a3ca969bd0",
+      "c-10d588285ab1ada78baea2cc",
+      "c-10fa51982721590da1418288",
+      "c-1137e1d13fa505719e122f3e",
+      "c-11659396377dc24f695bde29",
+      "c-118042c6d0e14a08ff07aaf2",
+      "c-121c65c7037fa77e5f4dba36",
+      "c-13181b99f7c3abe34fdecf77",
+      "c-1346332e76012809a5dbe265",
+      "c-1356a750339763af7d261204",
+      "c-1359f49c37d41053e5588c50",
+      "c-137282070de5bfbd949b068c",
+      "c-13fdd4530b8edda625f2875d",
+      "c-14aaa5114e82bbc95fbf27f1"
+    ]
+  },
+  "result": {
+    "state": "passed",
+    "counts": {
+      "passed": 50,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "durationMs": 23330,
+    "workerProcessMs": 20793,
+    "rawTests": {
+      "passed": 50,
+      "failed": 0,
+      "pending": 0
+    },
+    "watchdog": {
+      "planId": "c2cc6a3e92c3bd3c6c55b29576a15647dcee7395979120e91f2605f98aecc3f8",
+      "batchId": "b-00453-7c535b13f7",
+      "controllerPid": 38184,
+      "code": 0,
+      "reason": "finished",
+      "timedOut": false,
+      "cancelled": false
+    }
+  },
+  "executionScope": {
+    "workspaceInitialized": true,
+    "qualificationBatchesExecuted": 1,
+    "attempts": 1,
+    "retries": 0,
+    "otherBatchesExecuted": 0,
+    "baselineBatchesExecuted": 0,
+    "auditBatchesExecuted": 0,
+    "remainingPendingBatches": 1082,
+    "published": false,
+    "committed": false,
+    "sourceCodeChanged": false,
+    "docsOrReadmeWritten": false
+  },
+  "verification": {
+    "receiptVerifiedByStatus": true,
+    "bindingErrors": [],
+    "lockReleased": true,
+    "batchStates": {
+      "pending": 1082,
+      "passed": 1
+    },
+    "layerOutcomes": {
+      "baseline": {
+        "passed": 0,
+        "failed": 0,
+        "excluded": 0,
+        "unresolved": 0,
+        "unexecuted": 280
+      },
+      "example": {
+        "passed": 50,
+        "failed": 0,
+        "excluded": 0,
+        "unresolved": 0,
+        "unexecuted": 52355
+      },
+      "audit": {
+        "passed": 0,
+        "failed": 0,
+        "excluded": 0,
+        "unresolved": 0,
+        "unexecuted": 4
+      }
+    }
+  },
+  "evidenceFiles": {
+    "tmp/corpus-batches/calibration-2026-12-08-01/plan.json": "90b9f5632251471ce5a6b58a716e07a58be3d57b1d24f8f36cd442a50a519555",
+    "tmp/corpus-batches/calibration-2026-12-08-01/calibration-selection.json": "f6eb0ee6d93533017c86dfeae6628a99c88f52caaf50b1b8688ab4506b88cb2d",
+    "tmp/corpus-batches/calibration-2026-12-08-01/planning/process.json": "bd7a726811807314a4e4667d6469235b57d70a40146da55db4fabf1c7ca48c7a",
+    "tmp/corpus-batches/calibration-2026-12-08-01/planning/vitest.json": "339f05761a3551a2aa2e05d7a919f40ed1b6762c5ae9d6079343ac9e25f2363f",
+    "tmp/corpus-batches/calibration-2026-12-08-01/planning/watchdog.json": "ab0e7eb4e48769989137494f31c098cb6aaca28db552e9dd1da43005a0eb8ed6",
+    "tmp/corpus-batches/calibration-2026-12-08-01/attempts/b-00453-7c535b13f7/1796784952123-55bcd1cc-621b-4ede-9bde-65d5def384b5/job.json": "2d54457ec73b90edd7fc2c331aa182bd96bc51b2cf366f2836c9938edaad74d2",
+    "tmp/corpus-batches/calibration-2026-12-08-01/attempts/b-00453-7c535b13f7/1796784952123-55bcd1cc-621b-4ede-9bde-65d5def384b5/process.json": "4d5fe664feb91191839e5eb1c227eb33b1a31972e1e59910394036f1af240fe2",
+    "tmp/corpus-batches/calibration-2026-12-08-01/attempts/b-00453-7c535b13f7/1796784952123-55bcd1cc-621b-4ede-9bde-65d5def384b5/vitest.json": "a5e47dbcbad77201a6902f89b81bb2fa3f138dbff4a16a2c64035804420a3ea9",
+    "tmp/corpus-batches/calibration-2026-12-08-01/attempts/b-00453-7c535b13f7/1796784952123-55bcd1cc-621b-4ede-9bde-65d5def384b5/ledger.json": "e344d91b14e9c45168a5f38cef396c4a4b48254481684adb4acff04540943d58",
+    "tmp/corpus-batches/calibration-2026-12-08-01/attempts/b-00453-7c535b13f7/1796784952123-55bcd1cc-621b-4ede-9bde-65d5def384b5/watchdog.json": "5b625b65dfbbcec01c33307fe7484eb4ce840034b54f06a390c818609fdc57c4",
+    "tmp/corpus-batches/calibration-2026-12-08-01/attempts/b-00453-7c535b13f7/1796784952123-55bcd1cc-621b-4ede-9bde-65d5def384b5/result.json": "964bf1fdc1805afe427c57949e8f47f7f9caf3f6dbbcd1aa7ec421f7db401db2",
+    "tmp/batch-calibration-status-after.json": "3d8e4d4694d52b0680e239cf41e97be4326225b9d1a98c0cd765976c15789a58"
+  },
+  "remainingWork": "Stop here. Further batches require explicit user selection/authorization; this calibration does not qualify the complete corpus or release."
+}

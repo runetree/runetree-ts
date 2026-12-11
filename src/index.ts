@@ -7,11 +7,12 @@
 // Types: JSON Data (JD) shapes, runtime interfaces, results, configuration.
 export type {
   JDValue, JDRecord, JDArray, JDPrimitive, Result, ResultOk, ResultError, Info,
-  FuncValueInput, FuncJsonValueValidator, WalkContext, RuneProps, RuneDataInput, RuneDataPatch, RuneSetInput, RuneTreeInput,
+  FuncValueInput, FuncJsonValueValidator, IFieldValidator, WalkContext, RuneProps,
+  RuneDataInput, RuneDataPatch, RuneDataJDValues, RuneSetInput, RuneTreeInput,
   RuneFieldInput, RuneInput, RuneFieldJD, RuneJD, RuneSetJD, RuneDataJD, RuneTreeJD
 } from "./core/interfaces.js";
 export type {IRuneTree, IRuneSet, IRune, IRuneData, IRuneField} from "./classes/class-interfaces.js";
-export type {FieldConstraint} from "./core/constraints.js";
+export type {FieldConstraint, FieldConstraintKeyword} from "./core/constraints.js";
 
 // Documents, trees and records.
 export {RuneTree, tryCreateRuneTree} from "./classes/runetree.js";
@@ -25,33 +26,25 @@ export {tryLoadSchemaDocument, tryParseSchemaDocument, tryExtractSchemaDocument,
   tryInstantiateDataDocument,
   type SchemaDocument, type SchemaDocumentLoadOptions, type SchemaDocumentParseOptions} from "./io/schema-document.js";
 
-// Host-free RuneSet construction.
+// Host-free RuneSet construction. The code-first shorthand builder (defineRuneSet) is in runetree-utils/builder.
 export {RuneSet, tryCreateRuneSet} from "./classes/rune-set.js";
-export {defineRuneSet, normalizeFieldType, compileFieldConstraints} from "./core/builder.js";
-export type {RuneRulesShorthand} from "./core/builder-rules.js";
-export type {
-  FieldType,
-  FieldDefinitionOptions,
-  RuneDeclaration,
-  RuneEntries,
-  DeclarationOfEntries,
-  RuneSetDeclaration,
-  ModelOfDeclaration
-} from "./core/builder-interfaces.js";
+export {tryCreatePortableRuneSet, tryParsePortableRuneSet,
+  type RuneSetParsePortableOptions} from "./io/portable-rune-set.js";
 export type {RuneTreeOptions, RuneTreeCreateOptions} from "./classes/runetree.js";
 
 // Typed RuneSets and expected-RuneSet loading.
 export {typedRuneSet} from "./runeset/typed-model.js";
 export type {
-  RuneFieldTypeMap, RuneModel, RuneModelEntry,
+  RuneFieldTypeMap, RuneModel, RuneModelEntry, RuneModelCarrier,
   RuneModelOf, ModelOfRuneSet,
   RuneSetLiteral, RuneFieldLiteral, RuneLiteral, RuneConstraintLiteral,
   RuneKey, RuneId, RuneFields,
   RuneFieldKey, RuneFieldRead, RuneFieldWrite,
   OptionalRuneFieldKey, BranchRuneKey,
   RootRuneKey, RootRunePath,
-  RuneRecordInput, RuneRecordPatch,
-  TypedRuneTree, TypedRuneData, TypedRuneSet, RuneOf, FieldOf
+  RuneRecordInput, RuneRecordPatch, RuneRecordData, InputRuneKey, ExactRuneInput,
+  TypedRuneTree, TypedRuneData, TypedRuneSet, TypedRuneSetJD, TypedRuneTreeDraft,
+  TypedRuneTreeCommitBatch, TypedCommitEffect
 } from "./runeset/typed-model.js";
 export type {
   RuneTreeExpectMode, RuneTreeExpectOptions,
@@ -70,7 +63,7 @@ import "./global/native.js";
 
 // Errors and results.
 export {RuneTreeError, RuneTreeErrorCode, resultOk, resultError} from "./util/error.js";
-export type {ErrorArgs, ErrorContext} from "./util/error.js";
+export type {ErrorArgs, ErrorContext, RuneTreeErrorOptions} from "./util/error.js";
 
 // Helpers.
 export {createInfoJD} from "./util/immutables.js";
@@ -82,3 +75,4 @@ export {DEFAULT_PROCESSING_LIMITS, PROCESSING_LIMIT_CEILINGS} from "./io/process
 export type {RuneTreeProcessingLimits} from "./io/processing-limits.js";
 
 export type {RuneTreeCommitBatch, RuneTreeCommitEffect} from "./tree/observation.js";
+export type {NodeLocation} from "./tree/mutations.js";

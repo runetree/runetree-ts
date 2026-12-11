@@ -11,7 +11,7 @@ import {RuneSet, RuneTree, RUNETREE_SCHEMA, RuneTreeErrorCode, createInfoJD, try
 import {measureProcessing, preflightJsonText, resolveProcessingLimits} from "../../src/io/processing-limits.ts";
 
 function file(value = "a", roots = 1) {
-  return { $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("hostile.rtj"),
+  return { $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("hostile.rtj"),
     runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD("hostile"), fields: [{id: 2, key: "value", type: "str"}],
       runes: [{id: 1, name: "entry", fields: [2], parentIds: [0, 1], childIds: [1]}]},
     data: Array.from({length: roots}, (_, index) => ({rune: 1, stave: "root" + index, value}))};

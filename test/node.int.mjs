@@ -22,6 +22,6 @@ for (const fileName of ["studioPlanning.rtj", "projectWorkspace.rtj"]) {
 
     const restored = new RuneTree(serialized);
     assert.deepEqual(restored.toRTJ(), serialized);
-    assert.deepEqual(restored.getRootKeys(), fixture.data.map((record) => record.stave));
+    assert.deepEqual(restored.getRootStaves(), fixture.data.map((record) => record.stave));
   });
 }

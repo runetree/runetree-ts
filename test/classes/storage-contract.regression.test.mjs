@@ -19,8 +19,8 @@ const edits = [
   ["setKey", (doc, value) => doc.data[0].branches[0].setKey("custom_value", value)],
   ["updateKeys merge", (doc, value) => doc.data[0].branches[0].updateKeys({custom_value: value})],
   ["updateKeys overwrite", (doc, value) => doc.data[0].branches[0].updateKeys({title: "Changed", custom_value: value}, true)],
-  ["updateChild", (doc, value) => doc.data[0].updateBranch({stave: "home_page1", rune: 2, custom_value: value})],
-  ["document updateBranch", (doc, value) => doc.updateBranch("/home", {stave: "home_page1", rune: 2, custom_value: value})]
+  ["updateChild", (doc, value) => doc.data[0].updateBranch("home_page1", {stave: "home_page1", rune: 2, custom_value: value})],
+  ["document updateBranch", (doc, value) => doc.updateBranch("/home/home_page1", {stave: "home_page1", rune: 2, custom_value: value})]
 ];
 
 function cyclicArray() { const value = []; value.push(value); return value; }
@@ -93,7 +93,7 @@ test.each(["root", "nested"])("%s insertion rejects cyclic children through Resu
   vi.advanceTimersByTime(1000);
   let result;
   expect(() => {
-    result = location === "root" ? doc.addData("/", child) : doc.data[0].addBranch(child);
+    result = location === "root" ? doc.addBranch("/", child) : doc.data[0].addBranch(child);
   }).not.toThrow();
   expect(result.ok).toBe(false);
   expect(result.error).toBeInstanceOf(RuneTreeError);

@@ -49,7 +49,7 @@ test.each(["en", "fr"])("generated %s document, metadata, edits, and reload all 
   const doc = new RuneTree(input);
   expect(doc.setNameLang("schema-check.json", lang).ok).toBe(true);
   expect(doc.getBranch("/home/home_page1/article1").value.setKey("title", "Edited").ok).toBe(true);
-  expect(doc.addData("/home", {rune: 2, stave: "new_page", title: "New"}).ok).toBe(true);
+  expect(doc.addBranch("/home", {rune: 2, stave: "new_page", title: "New"}).ok).toBe(true);
   expect(doc.deleteBranch("/home/home_page2").ok).toBe(true);
   const serialized = JSON.parse(JSON.stringify(doc[STORAGE_SNAPSHOT]()));
   expectValid(serialized);

@@ -92,7 +92,7 @@ function queueContainer(current: Container, frame: Frame, traversal: Traversal):
   }
   const names = Reflect.ownKeys(current), entries = names.length - (array ? 1 : 0);
   if (array && entries !== current.length) {
-    processingRefusal("limit.values", undefined);
+    throw ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "value.collection.sparse", undefined, {path: []});
   }
   assertEntryBudget(entries, frame.kind, usage, limits);
   ancestors.add(current);

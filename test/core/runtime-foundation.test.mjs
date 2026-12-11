@@ -9,7 +9,7 @@ import {commitMutation} from '../../src/tree/mutations.ts';
 import {resultOk} from '../../src/util/error.ts';
 
 const unwrap = r => {if (!r.ok) throw r.error; return r.value;};
-const input = () => ({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD('runtime.json'),
+const input = () => ({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD('runtime.json'),
   runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD('runtime_description'), fields: [
     {id: 2, key: 'position', type: 'ary-num'}, {id: 3, key: 'speed', type: 'numb', constraint: {minimum: 0}}
   ], runes: [{id: 1, name: 'actor', fields: [2, 3], parentIds: [0, 1], childIds: [1], dataInfo: true}]},
@@ -61,8 +61,8 @@ test('wide keyed lookup preserves public-map detachment, constraints and unknown
   expect(node.setKey('speed',2).ok).toBe(true);
   expect(node.setKey('speed',-1).ok).toBe(false);
   expect(unwrap(node.getKey('speed'))).toBe(2);
-  expect(node.updateKeys({speed:3,unknown:99}).ok).toBe(true);
-  expect(node.data.speed).toBe(3);
+  expect(node.updateKeys({speed:3,unknown:99}).ok).toBe(false);
+  expect(node.data.speed).toBe(2);
   expect(node.data).not.toHaveProperty('unknown');
   expect(runeField(node.runeDefinition,'missing')).toBeUndefined();
 });

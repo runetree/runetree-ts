@@ -12,10 +12,10 @@ test("public entry exports exactly the application API", () => {
     "DEFAULT_PROCESSING_LIMITS", "DEFAULT_RAW_MAX_BYTES", "RAW_MAX_BYTES_CEILING", "PROCESSING_LIMIT_CEILINGS", "RUNESET_LIMITS", "RuneTreeErrorCode",
     "RUNETREE_SCHEMA", "RUNE_SET_SCHEMA", "RuneData", "RuneSet", "RuneTree", "RuneTreeDraft", "RuneTreeError",
     "RuneFieldType", "VERSION",
-    "compileFieldConstraints", "createInfoJD", "defineRuneSet", "isInfo", "isLanguage", "isStave", "makeIndexedStave", "normalizeFieldType", "resultError", "resultOk",
-    "exportSchemaDocument", "tryCreatePortableRuneTree", "tryCreateRuneSet", "tryCreateRuneTree",
+    "createInfoJD", "isInfo", "isLanguage", "isStave", "makeIndexedStave", "resultError", "resultOk",
+    "exportSchemaDocument", "tryCreatePortableRuneTree", "tryCreatePortableRuneSet", "tryCreateRuneSet", "tryCreateRuneTree",
     "tryExtractSchemaDocument", "tryInstantiateDataDocument", "tryLoadSchemaDocument",
-    "tryParsePortableRuneTree", "tryParseSchemaDocument", "tryValidatePortableRuneTree", "typedRuneSet"
+    "tryParsePortableRuneTree", "tryParsePortableRuneSet", "tryParseSchemaDocument", "tryValidatePortableRuneTree", "typedRuneSet"
   ].sort());
 });
 

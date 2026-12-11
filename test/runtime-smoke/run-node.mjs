@@ -8,6 +8,11 @@ import {fileURLToPath} from "node:url";
 import {runSmokeSuite} from "./suite.mjs";
 import {writeSmokeReport} from "./report.mjs";
 
+/** A finalized RuneSet from canonical RTJ v1 parts, built through the public API under test. */
+function canonicalRuneSet(api, name, fields, runes) {
+  return api.tryCreateRuneSet({$id: api.RUNE_SET_SCHEMA, rtInfo: api.createInfoJD(name), fields, runes}).unwrap();
+}
+
 export async function runNodeTargets() {
   const results = [];
 
@@ -30,7 +35,11 @@ export async function runNodeTargets() {
     if (!sameClasses) {
       throw new Error("require(ESM) and import() returned different class instances (dual-package hazard)");
     }
-    const rs = distRequiredEsm.defineRuneSet("identityCheck", [{item: {fields: {name: "str"}}}]);
+    const rs = canonicalRuneSet(distRequiredEsm, "identityCheck", [
+      {id: 2, key: "name", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}}
+    ], [
+      {id: 1, name: "item", fields: [2]}
+    ]);
     const doc = new distEsm.RuneTree(rs);
     if (!extendRequired.isNativeDefinition(rs) || !extendRequired.isNativeData(doc)) {
       throw new Error("isNativeDefinition/isNativeData failed across require() and import() boundary");

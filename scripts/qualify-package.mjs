@@ -51,7 +51,7 @@ export async function qualifyPackage({nodes = [process.execPath], lifecycle = fa
       throw new Error("Package qualification requires the root README.md.", {cause: error});
     throw error;
   });
-  for (const name of ["package.json", "LICENSE", "COPYRIGHT", "CHANGELOG.md", "SECURITY.md", "src", "docs"])
+  for (const name of ["package.json", "LICENSE", "COPYRIGHT", "CHANGELOG.md", "SECURITY.md", "src"])
     await cp(path.join(sourceRoot, name), path.join(stage, name), {recursive: true});
   await mkdir(path.join(stage, "examples"));
   for (const name of ["runeStructures.rtj", "projectWorkspace.rtj", "indexedReadingQueue.rtj"])
@@ -102,7 +102,7 @@ export async function qualifyPackage({nodes = [process.execPath], lifecycle = fa
   const manifest = JSON.parse(await readFile(path.join(stage, "package.json"))), packageDir = path.join(consumer, "node_modules/runetree");
   for (const name of [manifest.main, manifest.module, manifest.types, manifest.typings, manifest.unpkg, "README.md",
     "dist/runetree.esm.js", "dist/schema/runetree-schema.json", "dist/schema/rune-set-schema.json", "dist/errors/error-rules.json",
-    "LICENSE", "COPYRIGHT", "CHANGELOG.md", "SECURITY.md", "docs/rune-structures.md", "docs/rune-rule-matrix.md", "docs/rtj-format.md", "docs/runtime-support.md",
+    "LICENSE", "COPYRIGHT", "CHANGELOG.md", "SECURITY.md",
     "examples/runeStructures.rtj",
     "examples/projectWorkspace.rtj", "examples/indexedReadingQueue.rtj"])
     assert.ok(pack.files.some(file => file.path === name), `Missing advertised file ${name}`);
@@ -120,7 +120,7 @@ export async function qualifyPackage({nodes = [process.execPath], lifecycle = fa
     run("tar", ["-xf", archive, "-C", packageDir, "--strip-components=1"], consumer);
   }
   assert.ok(!pack.files.some(file => /(^|\/)(?:spec|test|reports|baselines|journal|tmp|node_modules|\.idea|\.git|\.vscode)(?:\/|$)|(^|\/)(?:\.env(?:\..*)?|\.npmrc|.*\.iml)$/.test(file.path)), "Conformance/development/private assets leaked into library package");
-  assert.ok(!pack.files.some(file => ["dist/obsolete-phase2.js", "dist/runetree.umd.js.map", "docs/documentation-plan.md"].includes(file.path)));
+  assert.ok(!pack.files.some(file => file.path === "dist/obsolete-phase2.js" || file.path === "dist/runetree.umd.js.map" || file.path.startsWith("docs/")), "Stale or docs files leaked into library package");
   const advertised = new Set(manifest.sideEffects ?? []);
   function collect(value) {
     if (typeof value === "string") advertised.add(value);
@@ -158,12 +158,12 @@ export async function qualifyPackage({nodes = [process.execPath], lifecycle = fa
   assert.equal(publicApi.VERSION, manifest.version);
   assert.equal(publicApi.RuneFieldType.UUID_V7, "uuid-v7");
   const v7Value = "017F22E2-79B0-7CC3-98C4-DC0C0C07398F";
-  const v7Document = {$id: publicApi.RUNETREE_SCHEMA[0], rtInfo: publicApi.createInfoJD("uuid-v7.rtj"),
+  const v7Document = {$id: publicApi.RUNETREE_SCHEMA, rtInfo: publicApi.createInfoJD("uuid-v7.rtj"),
     runeSet: {$id: publicApi.RUNE_SET_SCHEMA, rtInfo: publicApi.createInfoJD("uuid_v7_package"),
       fields: [{id: 2, key: "eventId", type: "uuid-v7", required: true}],
       runes: [{id: 1, name: "entry", fields: [2], parentIds: [0]}]},
     data: [{rune: 1, stave: "root", eventId: v7Value}]};
-  assert.equal(ajv.getSchema(publicApi.RUNETREE_SCHEMA[0])(v7Document), true);
+  assert.equal(ajv.getSchema(publicApi.RUNETREE_SCHEMA)(v7Document), true);
   const v7Loaded = publicApi.tryCreatePortableRuneTree(v7Document);
   assert.equal(v7Loaded.ok, true);
   assert.equal(v7Loaded.value.data[0].getKey("eventId").value, v7Value);
@@ -176,10 +176,10 @@ export async function qualifyPackage({nodes = [process.execPath], lifecycle = fa
   assert.deepEqual(await readFile(path.join(packageDir, "dist/errors/error-rules.json")), await readFile(path.join(stage, "src/errors/error-rules.json")));
   for (const [rule, entry] of Object.entries(errorRules))
     assert.ok(entry.class !== undefined || errorCodes.has(entry.code), `Unknown error code for rule ${rule}`);
-  assert.deepEqual(publicApi.RUNETREE_SCHEMA, ["https://schemas.runetree.dev/rtj/v1/runetree-schema.json"]);
+  assert.equal(publicApi.RUNETREE_SCHEMA, "https://schemas.runetree.dev/rtj/v1/runetree-schema.json");
   for (const name of ["runeStructures.rtj", "projectWorkspace.rtj", "indexedReadingQueue.rtj"]) {
     const input = JSON.parse(await readFile(path.join(packageDir, "examples", name), "utf8"));
-    assert.equal(ajv.getSchema(publicApi.RUNETREE_SCHEMA[0])(input), true, `Example schema: ${name}`);
+    assert.equal(ajv.getSchema(publicApi.RUNETREE_SCHEMA)(input), true, `Example schema: ${name}`);
     assert.equal(publicApi.tryCreatePortableRuneTree(input).ok, true, `Example runtime: ${name}`);
   }
   await writeFile(path.join(consumer, "package.json"), '{"type":"module","private":true}');

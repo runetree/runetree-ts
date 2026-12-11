@@ -55,9 +55,9 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
       outer.set(path, "title", "Outer title");
       const inner = tree.manage(draft => {
         retainedDraft = draft;
-        draft.remove(path);
+        draft.deleteBranch(path);
         expect(original.setKey("title", "Detached title").ok).toBe(true);
-        replacement = draft.addData("/workspace", {stave: "task_1", rune: 2, title: "Replacement"});
+        replacement = draft.addBranch("/workspace", {stave: "task_1", rune: 2, title: "Replacement"});
         throw new Error("abort inner");
       });
       expect(inner.ok).toBe(false);
@@ -113,7 +113,7 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
 
   test("Stave scopes distinguish child edits, moves, renames, and detached edits", () => {
     const tree = createTestTree(), root = tree.data[0], child = root.branches[0], calls = [];
-    tree.addData("/workspace", {stave: "folder", rune: 1});
+    tree.addBranch("/workspace", {stave: "folder", rune: 1});
     const folder = root.branches[1];
     root.subscribe(() => calls.push("root"));
     root.subscribe(() => calls.push("root children"), {children: true});
@@ -132,7 +132,7 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
 
   test("same-parent reorder invalidates the immediate child list once", () => {
     const tree = createTestTree(), root = tree.data[0], child = root.branches[0], calls = [];
-    tree.addData("/workspace", {stave: "task_2", rune: 2});
+    tree.addBranch("/workspace", {stave: "task_2", rune: 2});
     root.subscribe(() => calls.push("list"), {children: true});
     child.subscribe(() => calls.push("child"));
     expect(tree.moveBranch("/workspace/task_1", "/workspace", 1).ok).toBe(true);
@@ -156,11 +156,11 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
     const tree = createTestTree(), effects = [];
     tree.subscribe(batch => effects.push(...batch.effects));
     const result = tree.manage(draft => {
-      draft.addData("/workspace", {stave: "archive", rune: 1, branches: [
+      draft.addBranch("/workspace", {stave: "archive", rune: 1, branches: [
         {stave: "archived", rune: 2, title: "At insertion"}
       ]});
       draft.set("/workspace/archive/archived", "title", "At deletion");
-      const removed = draft.remove("/workspace/archive");
+      const removed = draft.deleteBranch("/workspace/archive");
       removed.branches[0].setKey("title", "After deletion");
     });
     expect(result.ok).toBe(true);
@@ -201,9 +201,9 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
       const lookup = tree.getBranch.bind(tree);
       const lookupInserted = vi.spyOn(tree, "getBranch")
         .mockImplementation(path => path === "/extra" || path === "/extra/task" ? {ok: false} : lookup(path));
-      const root = draft.addData("/", {stave: "extra", rune: 1});
+      const root = draft.addBranch("/", {stave: "extra", rune: 1});
       lookupInserted.mockImplementation(path => path === "/extra/task" ? {ok: false} : lookup(path));
-      const child = draft.addData("/extra", {stave: "task", rune: 2});
+      const child = draft.addBranch("/extra", {stave: "task", rune: 2});
       lookupInserted.mockRestore();
       draft.rename("/extra/task", "renamed");
       expect(root.branches[0]).toBe(child);
@@ -238,7 +238,7 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
 
     const result = tree.manage((draft) => {
       // 1. Add new folder
-      const archive = draft.addData("/workspace", {stave: "archive", rune: "folder", title: "Archive"});
+      const archive = draft.addBranch("/workspace", {stave: "archive", rune: "folder", title: "Archive"});
       expect(archive).toBeInstanceOf(RuneData);
       expect(archive.stave).toBe("archive");
 
@@ -249,7 +249,7 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
       draft.update("/workspace/archive/task_1", {status: "completed"});
 
       // 4. Add a new task in workspace
-      draft.addData("/workspace", {stave: "task_2", rune: 2, title: "Next Task", status: "in_progress"});
+      draft.addBranch("/workspace", {stave: "task_2", rune: 2, title: "Next Task", status: "in_progress"});
 
       return "transaction_done";
     });
@@ -276,11 +276,11 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
 
     const result = tree.manage((draft) => {
       // 1. Add a valid node
-      draft.addData("/workspace", {stave: "temp_folder", rune: "folder", title: "Temp"});
+      draft.addBranch("/workspace", {stave: "temp_folder", rune: "folder", title: "Temp"});
       expect(tree.getBranch("/workspace/temp_folder").ok).toBe(true);
 
       // 2. Perform illegal operation: add non-existent Rune archetype
-      draft.addData("/workspace/temp_folder", {stave: "bad_node", rune: "NonExistentRune"});
+      draft.addBranch("/workspace/temp_folder", {stave: "bad_node", rune: "NonExistentRune"});
     });
 
     expect(result.ok).toBe(false);
@@ -295,9 +295,9 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
     const originalJSON = JSON.stringify(tree[STORAGE_SNAPSHOT]());
 
     const result = tree.manage((draft) => {
-      draft.addData("/workspace", {stave: "step1", rune: "folder"});
+      draft.addBranch("/workspace", {stave: "step1", rune: "folder"});
       // Duplicate stave 'task_1' under workspace
-      draft.addData("/workspace", {stave: "task_1", rune: "task"});
+      draft.addBranch("/workspace", {stave: "task_1", rune: "task"});
     });
 
     expect(result.ok).toBe(false);
@@ -310,7 +310,7 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
     const originalJSON = JSON.stringify(tree[STORAGE_SNAPSHOT]());
 
     const result = tree.manage((draft) => {
-      draft.addData("/workspace", {stave: "temporary", rune: "folder"});
+      draft.addBranch("/workspace", {stave: "temporary", rune: "folder"});
       return {ok: false, error: new Error("Custom rollback requested")};
     });
 
@@ -322,25 +322,42 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
   test("updateBranch accepts patch with stave only or symbolic rune and rejects mismatched rune", () => {
     const tree = createTestTree();
 
-    // Update root child via tree.updateBranch(".", ...) without rune
-    const rootPatch = tree.updateBranch(".", {stave: "workspace", title: "Updated Workspace"});
+    // Update root child via tree.updateBranch("/workspace", ...) without stave or rune
+    const rootPatch = tree.updateBranch("/workspace", {title: "Updated Workspace"});
     expect(rootPatch.ok).toBe(true);
     expect(tree.getBranch("/workspace").value.getKey("title").value).toBe("Updated Workspace");
+    // Root collection path "/" is rejected
+    expect(tree.updateBranch(".", {stave: "workspace", title: "Nope"}).ok).toBe(false);
 
-    // Update nested child via parent.updateBranch without rune
+    // Update nested child via parent.updateBranch without rune or stave
     const workspace = tree.getBranch("/workspace").value;
-    const childPatch = workspace.updateBranch({stave: "task_1", title: "Updated Task"});
+    const childPatch = workspace.updateBranch("task_1", {title: "Updated Task"});
     expect(childPatch.ok).toBe(true);
     expect(tree.getBranch("/workspace/task_1").value.getKey("title").value).toBe("Updated Task");
 
     // Update with symbolic rune name succeeds
-    const symPatch = workspace.updateBranch({stave: "task_1", rune: "task", status: "done"});
+    const symPatch = workspace.updateBranch("task_1", {rune: "task", status: "done"});
     expect(symPatch.ok).toBe(true);
     expect(tree.getBranch("/workspace/task_1").value.getKey("status").value).toBe("done");
 
     // Update with mismatched rune fails
-    const badRune = workspace.updateBranch({stave: "task_1", rune: "folder", title: "Bad"});
+    const badRune = workspace.updateBranch("task_1", {rune: "folder", title: "Bad"});
     expect(badRune.ok).toBe(false);
+
+    // draft.reorder commits and rolls back atomically
+    const reorderRes = tree.manage((draft) => {
+      draft.addBranch("/workspace", {stave: "task_2", rune: "task", title: "Second Task"});
+      draft.reorder("/workspace/task_2", 0);
+    });
+    expect(reorderRes.ok).toBe(true);
+    expect(workspace.getBranchStaves()).toEqual(["task_2", "task_1"]);
+
+    const badReorder = tree.manage((draft) => {
+      draft.reorder("/workspace/task_2", 1);
+      draft.reorder("/workspace/task_2", 99);
+    });
+    expect(badReorder.ok).toBe(false);
+    expect(workspace.getBranchStaves()).toEqual(["task_2", "task_1"]);
   });
 
   test("draft.move rejects nonexistent destination and supports dot notation and root", () => {
@@ -348,14 +365,14 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
 
     // Moving to nonexistent path fails instead of silently moving to parent
     const badMove = tree.manage((draft) => {
-      draft.addData("/workspace", {stave: "archive", rune: "folder", title: "Archive"});
+      draft.addBranch("/workspace", {stave: "archive", rune: "folder", title: "Archive"});
       draft.move("/workspace/task_1", "/workspace/archive/nonexistent");
     });
     expect(badMove.ok).toBe(false);
 
     // Dot-notation move succeeds
     const dotMove = tree.manage((draft) => {
-      draft.addData(".workspace", {stave: "archive", rune: "folder", title: "Archive"});
+      draft.addBranch(".workspace", {stave: "archive", rune: "folder", title: "Archive"});
       draft.move(".workspace.task_1", ".workspace.archive");
     });
     expect(dotMove.ok).toBe(true);
@@ -383,9 +400,12 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
       });
       expect(tree.rtInfo.modified).toBe(start);
 
-      // Empty transaction preserves modified
+      // Empty transaction preserves modified and returns ResultOk(undefined)
       vi.setSystemTime(start + 1000);
-      expect(tree.manage(() => {}).ok).toBe(true);
+      const emptyResult = tree.manage(() => {});
+      expect(emptyResult.ok).toBe(true);
+      expect(emptyResult.value).toBeUndefined();
+      expect(tree.manage(() => undefined).unwrap()).toBeUndefined();
       expect(tree.rtInfo.modified).toBe(start);
       expect(batches).toHaveLength(0);
 
@@ -427,7 +447,7 @@ describe("Phase 3 4.C: Transactional Manage Blocks (tree.manage)", () => {
       expect(batches).toHaveLength(1);
       expect(batches[0].kind).toBe("transaction");
       expect(batches[0].effects).toHaveLength(2);
-      const docMeta = batches[0].effects.at(-1).metadata.filter(entry => entry.path === "");
+      const docMeta = batches[0].effects.at(-1).metadata.filter(entry => entry.path === "/");
       expect(docMeta).toHaveLength(1);
       expect(docMeta[0].before.modified).toBe(start);
       expect(docMeta[0].after.modified).toBe(start + 6000);

@@ -7,7 +7,7 @@ import {type JDRecord, type Result, type RuneDataJD, type RuneFieldJD, type Rune
 import {DATAJD_WORDS, RESTRICT_WORDS, RUNESET_LIMITS} from "./statics.js";
 import {countsConflict, isChildKeys, isCountValue} from "./definition-rules.js";
 import {hasRuneSetStringLength, isStructuralId} from "../runeset/rune-set-limits.js";
-import {isFieldKey, isStave} from "./field-types.js";
+import {isFieldKey, isRecordStave, isStave} from "./field-types.js";
 import {createValidError, excerpt, resultError, resultOk, type ErrorArgs} from "../util/error.js";
 import {isDataDescriptor, isFiniteNumber, isOrdinaryPrimitive} from "./value-checks.js";
 import {hasOwnKey, isNil} from "../util/std-funcs.js";
@@ -61,7 +61,7 @@ export const assertCoreSD = (dataJD: KeyedId, rtcType: string, keyValidator: typ
     key = dataJD[keyName], id = dataJD[idName],
     hasKey = hasOwnKey(dataJD, keyName) && (typeof key === "string"),
     hasId = hasOwnKey(dataJD, idName) && typeof id === "number",
-    keyValid = (hasKey) ? keyValidator(key) : false,
+    keyValid = hasKey && (isRuneData ? isRecordStave(key) : keyValidator(key)),
     idValid: boolean = hasId && isStructuralId(id, slots);
   if (!hasKey) {
     throw createValidError("definition.key.missing", {name: keyName}, rtcType + ".identity");
@@ -184,8 +184,10 @@ const isConstraintEntry = (key: string, value: unknown) => {
     }
   },
 
-  NUMERIC_FIELD_TYPES = new Set<string>(["numb", "int32", "uint32", "safe-int", "enum-int", "timestamp-ms", "rune"]),
-  STRING_FIELD_TYPES = new Set<string>(["str", "uuid", "uuid-v7", "date", "hex", "base64url", "stave"]),
+  NUMERIC_FIELD_TYPES = new Set<string>(["numb", "int32", "uint32", "safe-int", "enum-int", "timestamp-ms"]),
+  STRING_FIELD_TYPES = new Set<string>(["str", "uuid", "uuid-v7", "date", "hex", "base64url"]),
+  // Vectors and the system types rune/stave accept no constraint keywords.
+  UNCONSTRAINED_FIELD_TYPES = new Set<string>(["vec2", "vec3", "vec4", "rune", "stave"]),
   ARRAY_FIELD_TYPES = new Set<string>(["vec2", "vec3", "vec4", "ary-safe-int", "ary-bool", "ary-num", "ary-str"]),
   OBJECT_FIELD_TYPES = new Set<string>(["obj-safe-int", "obj-str", "obj-bool", "obj-num"]),
 
@@ -193,7 +195,7 @@ const isConstraintEntry = (key: string, value: unknown) => {
     if (fieldType === undefined) {
       return true;
     }
-    if (["vec2", "vec3", "vec4"].includes(fieldType)) {
+    if (UNCONSTRAINED_FIELD_TYPES.has(fieldType)) {
       return false;
     }
     switch (key) {
@@ -248,7 +250,11 @@ export const isConstraintObj = (inConstObj: unknown, fieldType?: string): boolea
       return false;
     }
 
-    for (const key of Reflect.ownKeys(inConstObj)) {
+    const keys = Reflect.ownKeys(inConstObj);
+    if (keys.length === 0) {
+      return false;
+    }
+    for (const key of keys) {
       if (typeof key !== "string") {
         return false;
       }

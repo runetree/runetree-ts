@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 import {expect, test} from 'vitest';
-import {RuneTree, RuneFieldType, RUNETREE_SCHEMA, createInfoJD, defineRuneSet,
+import {RuneTree, RuneFieldType, RUNETREE_SCHEMA, createInfoJD,
   tryCreatePortableRuneTree, tryParsePortableRuneTree, tryExtractSchemaDocument,
   tryInstantiateDataDocument, exportSchemaDocument} from '../../src/index.ts';
+import {canonicalRuneSet} from '../fixtures/canonical-rune-set.mjs';
 import {typedStoredRuneSet} from '../../src/runeset/typed-model.ts';
 import {STORAGE_SNAPSHOT} from '../../src/core/internal.ts';
 const value = '017F22E2-79B0-7CC3-98C4-DC0C0C07398F';
 function file(required = true, constraint) {
-  return {$id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD('v7.rtj'),
+  return {$id: RUNETREE_SCHEMA, rtInfo: createInfoJD('v7.rtj'),
     runeSet: {$id: 'https://schemas.runetree.dev/rtj/v1/rune-set-schema.json',
       rtInfo: createInfoJD('uuid_v7_test'), version: 1,
       fields: [{id: 2, key: 'eventId', type: RuneFieldType.UUID_V7, required, ...(constraint ? {constraint} : {})}],
@@ -50,7 +51,11 @@ test('v7 presence and case-sensitive choices retain atomic mutation semantics', 
   expect(() => new RuneTree(required)).toThrow();
 });
 test('builder applies string length bounds to uuid-v7', () => {
-  const schema = defineRuneSet('uuid_v7_test', [{entry: {fields: {eventId: {type: 'uuid-v7', min: 36, max: 36}}}}]);
+  const schema = canonicalRuneSet("uuid_v7_test", [
+    {id: 2, key: "eventId", type: "uuid-v7", required: true, constraint: {minLength: 36, maxLength: 36}}
+  ], [
+    {id: 1, name: "entry", fields: [2]}
+  ]);
   expect(schema.getField('eventId').type).toBe('uuid-v7');
   expect(schema.getField('eventId').constraint).toMatchObject({minLength: 36, maxLength: 36});
 });

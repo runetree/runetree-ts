@@ -32,7 +32,7 @@ export function excerpt(value: unknown, max: number = DIAGNOSTIC_BOUNDS.maxExcer
   return `${text.slice(0, end)}...(+${text.length - end})`;
 }
 
-export const RuneTreeErrorCode = <const>{
+export const RuneTreeErrorCode = freeze(<const>{
   INVALID_JD: "invalid_jd",
   REQUIRED_VALUE: "required_value",
   DUPLICATE_KEY: "duplicate_key",
@@ -47,7 +47,7 @@ export const RuneTreeErrorCode = <const>{
   PROCESSING_LIMIT: "processing_limit",
   CONFIG_ERROR: "config_error",
   RUNESET_MISMATCH: "runeset_mismatch",
-};
+});
 
 export type RuneTreeErrorCode = typeof RuneTreeErrorCode[keyof typeof RuneTreeErrorCode];
 
@@ -151,7 +151,10 @@ export function resultError<Failure>(error: Failure): ResultError<Failure> {
   defineProperty(result, "unwrap", {
     enumerable: false,
     writable: true,
-    value: (): never => {
+    value: (...defaults: [] | [unknown]): unknown => {
+      if (defaults.length > 0) {
+        return defaults[0];
+      }
       throw error;
     },
   });

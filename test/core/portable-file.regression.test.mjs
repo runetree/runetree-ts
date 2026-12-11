@@ -7,7 +7,7 @@ import {readFileSync} from "node:fs";
 import Ajv from "ajv";
 import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
 import {tryCreateRuneTree as createConvenientTree} from "../../src/index.ts";
-import {RuneTree, RuneTreeError, RUNETREE_SCHEMA, UUID, tryCreateRuneTree, tryCreatePortableRuneTree,
+import {RuneTree, RuneTreeError, RUNETREE_SCHEMA, UUID, createInfoJD, tryCreateRuneTree, tryCreatePortableRuneTree,
   tryParsePortableRuneTree} from "../../src/internal.ts";
 import descriptionSchema from "../../src/schema/rune-set-schema.json";
 import documentSchema from "../../src/schema/runetree-schema.json";
@@ -38,13 +38,16 @@ test("loads the exact specification example and normalized exports without chang
   expect(tryCreatePortableRuneTree(JSON.parse(JSON.stringify(output))).value[STORAGE_SNAPSHOT]()).toEqual(output);
 });
 
-test("accepts valid non-normalized defaults, empty collections and generates only omitted record metadata", () => {
+test("accepts valid non-normalized defaults and empty collections; requires tracked record metadata", () => {
   const input = fresh(); input.lang = "EN"; input.runeSet.lang = "";
   Object.assign(input.runeSet.runes[0], { dataInfo: true, props: {}, childIds: []});
   input.data[0].branches = [];
+  // Readers never generate record metadata: a tracked record without rtInfo is not a valid stored file.
+  expect(rejected(structuredClone(input)).context.path).toEqual(["data", 0, "rtInfo"]);
+  const info = createInfoJD(input.data[0].stave, true); input.data[0].rtInfo = info;
   const before = structuredClone(input), result = tryCreatePortableRuneTree(input);
   expect(result.ok).toBe(true); expect(input).toEqual(before);
-  expect(result.value[STORAGE_SNAPSHOT]().data[0].rtInfo.uniqId).not.toBe(UUID.GetEmpty(true));
+  expect(result.value[STORAGE_SNAPSHOT]().data[0].rtInfo).toEqual(info);
   expect(result.value[STORAGE_SNAPSHOT]().data[0]).not.toHaveProperty("branches");
   expect(result.value[STORAGE_SNAPSHOT]().lang).toBe("en"); // The document always exports its language.
   input.data = []; expect(tryCreatePortableRuneTree(input).ok).toBe(true);
@@ -83,6 +86,7 @@ test.each(conveniences)("rejects constructor convenience: %s", (_name, change) =
 test.each([false, true])("rejects nested nil metadata even with dataInfo=%s", dataInfo => {
   const input = fresh(); input.runeSet.runes[0].childIds = [1];
   input.runeSet.runes[0].parentIds = [0, 1]; input.runeSet.runes[0].dataInfo = dataInfo;
+  input.data[0].rtInfo = createInfoJD(input.data[0].stave, true);
   input.data[0].branches = [{rune: 1, stave: "nested", title: "Nested",
     rtInfo: {...input.rtInfo, name: "nested", uniqId: UUID.GetEmpty(true)}}];
   expect(rejected(input).context.path).toEqual(["data", 0, "branches", 0, "rtInfo", "uniqId"]);
@@ -113,7 +117,7 @@ test.each([
   ["nonarray data", value => {value.data = {};}],
   ["nonarray children", value => {value.data[0].branches = {};}],
   ["nonarray references", value => {value.runeSet.runes[0].fields = 2;}],
-  ["incorrect embedded RuneSet id", value => {value.runeSet.$id = RUNETREE_SCHEMA[0];}],
+  ["incorrect embedded RuneSet id", value => {value.runeSet.$id = RUNETREE_SCHEMA;}],
   ["unknown envelope field", value => {value.extra = 1;}],
   ["invalid limiter", value => {value.runeSet.fields[0].rule = "one_none";}],
   ["undeclared data field", value => {value.data[0].extra = 1;}],
@@ -192,8 +196,8 @@ describe("tryParsePortableRuneTree", () => {
 
   test("rejects invalid options or out-of-range maxBytes", () => {
     const jsonStr = JSON.stringify(fresh());
-    expect(tryParsePortableRuneTree(jsonStr, {maxBytes: -1}).error.code).toBe("processing_limit");
-    expect(tryParsePortableRuneTree(jsonStr, {unknownOpt: true}).error.code).toBe("processing_limit");
+    expect(tryParsePortableRuneTree(jsonStr, {maxBytes: -1}).error.code).toBe("config_error");
+    expect(tryParsePortableRuneTree(jsonStr, {unknownOpt: true}).error.code).toBe("config_error");
   });
 });
 

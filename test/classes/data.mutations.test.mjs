@@ -39,9 +39,14 @@ describe("RuneData updateKeys contract", () => {
     expect(record[STORAGE_SNAPSHOT]()).toEqual({stave: "home", rune: 1, title: "Replacement"});
   });
 
-  test("overwrite ignores undeclared fields", () => {
-    expect(record.updateKeys({title: "Replacement", htmlText: "text", extra: 123}, true).ok).toBe(true);
-    expect(record.data).not.toHaveProperty("extra");
+  test("overwrite rejects undeclared fields without mutation", () => {
+    const before = record[STORAGE_SNAPSHOT](true);
+    const result = record.updateKeys({title: "Replacement", htmlText: "text", extra: 123}, true);
+    expect(result.ok).toBe(false);
+    expect(result.error.code).toBe(RuneTreeErrorCode.MISSING_REFERENCE);
+    expect(result.error.context.rule).toBe("field.undeclared");
+    expect(result.error.context.args).toEqual({key: "extra"});
+    expect(record[STORAGE_SNAPSHOT](true)).toEqual(before);
   });
 
   test.each([{stave: "other"}, {rune: 2}, {stave: "home", rune: 0}])(
@@ -114,7 +119,7 @@ describe("RuneData child mutations", () => {
   });
 
   test("adds and attaches a new child with parent, depth and index", () => {
-    expect(record.addBranch({rune: 2, stave: "new_page", title: "New page"})).toEqual({ok: true, value: true});
+    expect(record.addBranch({rune: 2, stave: "new_page", title: "New page"}).unwrap()).toBe(record.getBranch("new_page").unwrap());
     const child = record.branches.find(child => child.stave === "new_page");
     expect(child).toBeInstanceOf(RuneData);
     expect(child.parent).toBe(record);
@@ -138,14 +143,26 @@ describe("RuneData child mutations", () => {
 
   test("updateBranch changes the matched child's keys", () => {
     const child = record.branches[0];
-    expect(record.updateBranch({rune: child.rune, stave: child.stave, title: "Updated"}).ok).toBe(true);
+    expect(record.updateBranch(child.stave, {rune: child.rune, stave: child.stave, title: "Updated"}).ok).toBe(true);
     expect(child.getKey("title").value).toBe("Updated");
+    expect(record.updateBranch(child.stave, {title: "Patched"}).ok).toBe(true);
+    expect(child.getKey("title").value).toBe("Patched");
   });
 
-  test("updateBranch rejects missing or mismatched children", () => {
+  test("updateBranch rejects missing, numeric on named parent, or mismatched children", () => {
     const before = record[STORAGE_SNAPSHOT](true);
-    expect(record.updateBranch({rune: 2, stave: "missing", title: "New"}).error.code).toBe(RuneTreeErrorCode.MISSING_REFERENCE);
-    expect(record.updateBranch({rune: 3, stave: "home_page1", title: "New"}).ok).toBe(false);
+    expect(record.updateBranch("missing", {rune: 2, title: "New"}).error.code).toBe(RuneTreeErrorCode.MISSING_REFERENCE);
+    expect(record.updateBranch(0, {title: "Numeric on named"}).error.code).toBe(RuneTreeErrorCode.MISSING_REFERENCE);
+    expect(record.updateBranch("home_page1", {rune: 3, stave: "home_page1", title: "New"}).ok).toBe(false);
+    expect(record.updateBranch("home_page1", {stave: "home_page2", title: "New"}).ok).toBe(false);
+    expect(record[STORAGE_SNAPSHOT](true)).toEqual(before);
+  });
+
+  test("deleteBranch rejects numeric index on named parent", () => {
+    const before = record[STORAGE_SNAPSHOT](true);
+    const res = record.deleteBranch(0);
+    expect(res.ok).toBe(false);
+    expect(res.error.code).toBe(RuneTreeErrorCode.MISSING_REFERENCE);
     expect(record[STORAGE_SNAPSHOT](true)).toEqual(before);
   });
 

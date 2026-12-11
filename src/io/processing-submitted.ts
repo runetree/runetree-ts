@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {ruleMessage} from "../util/error.js";
+import {RuneTreeErrorCode, ruleError, ruleMessage} from "../util/error.js";
 import {defineProperty, getOwnPropertyDescriptor, getPrototypeOf, isArray, objectKeys} from "../core/aliases.js";
 import {PROTOTYPE_NAMES} from "../core/statics.js";
 import {isArrayIndex, isContainerPrototype, isOrdinaryPrimitive} from "../core/value-checks.js";
@@ -25,18 +25,29 @@ function chargeString(value: string, submission: Submission): void {
   }
 }
 
-function submittedNames(value: Container, depth: number, kind: ProcessingKind, submission: Submission): Array<string | symbol> {
-  const {limits, ancestors} = submission, array = isArray(value);
-  if (!isContainerPrototype(getPrototypeOf(value), array) || ancestors.has(value)) {
-    throw new TypeError(ruleMessage("value.submitted.prototype"));
-  }
-  const names = depth === 0 ? objectKeys(value) : Reflect.ownKeys(value), count = names.length - (array ? 1 : 0);
-  if (count > limits.maxValueNodes - submission.nodes || (array && count !== value.length)) {
+function assertSubmittedEntries(count: number, kind: ProcessingKind, submission: Submission): void {
+  const {limits} = submission;
+  if (count > limits.maxValueNodes - submission.nodes) {
     processingRefusal("limit.submitted.collection", undefined);
   }
   if ((kind === "value" && count > limits.maxCollectionEntries) || (kind === "records" && count > limits.maxRecords)) {
     processingRefusal("limit.collection", undefined);
   }
+}
+
+function submittedNames(value: Container, depth: number, kind: ProcessingKind, submission: Submission): Array<string | symbol> {
+  const {limits, ancestors} = submission, array = isArray(value);
+  if (!isContainerPrototype(getPrototypeOf(value), array) || ancestors.has(value)) {
+    throw new TypeError(ruleMessage("value.submitted.prototype"));
+  }
+  if (array) {
+    assertSubmittedEntries(value.length, kind, submission);
+  }
+  const names = depth === 0 ? objectKeys(value) : Reflect.ownKeys(value), count = names.length - (array ? 1 : 0);
+  if (array && count !== value.length) {
+    throw ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "value.collection.sparse", undefined, {path: []});
+  }
+  assertSubmittedEntries(count, kind, submission);
   if (kind === "record" && depth > 0) {
     submission.records += 1;
   }
@@ -107,6 +118,9 @@ function visitSubmitted(value: unknown, depth: number, kind: ProcessingKind, sub
 
 /** Bound a batch's once-only getter evaluation and copy together, before ordinary normalization. */
 export function snapshotSubmitted(input: unknown, limits: RuneTreeProcessingLimits): unknown {
+  if (isArray(input)) {
+    throw ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "value.submitted.record");
+  }
   const submission: Submission = {limits, nodes: 0, strings: 0, records: 0, ancestors: new WeakSet()},
     snapshot = visitSubmitted(input, 0, "record", submission);
   measureProcessing(snapshot, limits, "record", 0, true);

@@ -3,17 +3,18 @@
 
 import {hasOwn, objectEntries, objectKeys} from "../core/aliases.js";
 import {getRegEx} from "../util/regex.js";
-import {INTERNAL_CHILDREN} from "../core/internal.js";
+import {internalChildren} from "../core/internal.js";
 import {documentPath} from "./document-path.js";
 import type {IRuneStructure} from "../global/global-interfaces.js";
-import type {JDValue, NumKeyStore, Result, RuneDataJD} from "../core/interfaces.js";
+import type {JDValue, Result, RuneDataJD} from "../core/interfaces.js";
 import type {IRune, IRuneData, IRuneField, IRuneTree} from "../classes/class-interfaces.js";
 import {DATAJD_WORDS, INDEXED_STAVE_PREFIX, ROOT_RUNE_NAME} from "../core/statics.js";
-import {fieldValidator} from "../runeset/rune-set-access.js";
+import {fieldValidator, runeIncrementalStructure} from "../runeset/rune-set-access.js";
 import {createValidError, resultError, resultOk, RuneTreeError, RuneTreeErrorCode, validateCheck, ruleError,
   type ErrorArgs} from "../util/error.js";
 import {childCardinalityError} from "../core/restrict.js";
 import {isNil} from "../util/std-funcs.js";
+import {registerStructuralSurface} from "./structural-trust.js";
 
 interface StructuralIdentity {
   readonly rune: number;
@@ -30,8 +31,7 @@ interface StructuralNode extends StructuralIdentity {
  */
 export function incrementalStructure(rune: IRune | undefined): RuneStructure | undefined {
   // eslint-disable-next-line no-use-before-define
-  return incrementalEnabled ? (<{$incrementalStructure?: () => RuneStructure | undefined} | undefined>rune)
-    ?.$incrementalStructure?.() : undefined;
+  return incrementalEnabled ? runeIncrementalStructure<RuneStructure>(rune) : undefined;
 }
 
 let incrementalEnabled = true;
@@ -63,10 +63,10 @@ export class RuneStructure implements IRuneStructure {
       }
       throw cause;
     }
-    if (path === "") {
+    if (path === "/") {
       return resultOk(document.data);
     }
-    const segments = path.split("/");
+    const segments = path.slice(1).split("/");
     let at = 0;
     const rootKey = segments[at];
     if (rootKey === undefined) {
@@ -81,7 +81,7 @@ export class RuneStructure implements IRuneStructure {
       const key = <string>segments[at],
         stave: string = rtnData.runeDefinition.childKeys === "indexed" && getRegEx("canonicalIndex").test(key)
           ? INDEXED_STAVE_PREFIX + key : key;
-      rtnData = rtnData[INTERNAL_CHILDREN]?.find((entry) => entry.stave === stave);
+      rtnData = internalChildren<IRuneData>(rtnData)?.find((entry) => entry.stave === stave);
       if (!rtnData) {
         return fail("path.key.missing", {parent: parentPath, key});
       }
@@ -248,7 +248,7 @@ export class RuneStructure implements IRuneStructure {
     if (!rune.runeSet) {
       return [["structure.runeset.unavailable", {rune: rune.name}]];
     }
-    const rtnErrs: StructureIssue[] = [], childPresent: NumKeyStore<number> = {},
+    const rtnErrs: StructureIssue[] = [], childPresent: Record<number | string, number> = {},
       parentEnt = parentData ? rune.runeSet.getRune(parentData.rune) : undefined,
       checkIndexing = rune.childKeys === "indexed";
     for (const childRef of Object.values(rune.branchRefs)) {
@@ -281,7 +281,7 @@ export class RuneStructure implements IRuneStructure {
   }
 
   #checkChildStructure(rune: IRune, dataJD: StructuralNode, checkIndexing: boolean,
-    childPresent: NumKeyStore<number>, rtnErrs: StructureIssue[], countsVerified = false): void {
+    childPresent: Record<number | string, number>, rtnErrs: StructureIssue[], countsVerified = false): void {
     for (const [idx, childItem] of (dataJD.branches ?? []).entries()) {
       const entRef = rune.branchRefs[childItem.rune];
       if (rune.childIds?.indexOf(childItem.rune) === -1) {
@@ -306,7 +306,7 @@ export class RuneStructure implements IRuneStructure {
 
   }
 
-  #checkChildCardinality(rune: IRune, childPresent: NumKeyStore<number>, rtnErrs: StructureIssue[]): void {
+  #checkChildCardinality(rune: IRune, childPresent: Record<number | string, number>, rtnErrs: StructureIssue[]): void {
     for (const [runeId, totals] of objectEntries(childPresent)) {
       const childEnt = rune.branchRefs[runeId];
       if (childEnt && childEnt.parentIds.includes(rune.id)) {
@@ -323,6 +323,8 @@ export class RuneStructure implements IRuneStructure {
 
 /** Private stateless checker; no application configuration or retained documents. */
 export const builtinStructure = new RuneStructure();
+
+registerStructuralSurface(RuneStructure.prototype);
 
 const originalAssertStruct = RuneStructure.prototype.assertStruct,
   originalValidateStruct = RuneStructure.prototype.validateStruct;

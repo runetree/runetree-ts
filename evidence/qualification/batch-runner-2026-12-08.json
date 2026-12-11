@@ -1,0 +1,395 @@
+{
+  "kind": "user-controlled-corpus-batch-runner-implementation",
+  "date": "2026-12-08",
+  "status": "verified_with_synthetic_inputs_only",
+  "qualifiedArchive": false,
+  "packageVersion": "0.9.4-alpha.2",
+  "executionPolicy": {
+    "maxTargetItemsPerExampleOrBaselineBatch": 50,
+    "maxProcessingMs": 60000,
+    "oneExplicitBatchPerCommand": true,
+    "automaticNextBatch": false,
+    "automaticRetry": false,
+    "independentSupervisor": true,
+    "resumeRequiresVerifiedRawReports": true,
+    "wholeRunEntryRetired": true,
+    "auditScope": "One explicitly selected audit file per batch, subject to the same deadline; framework-test counts are separate."
+  },
+  "commands": [
+    "init",
+    "status",
+    "run",
+    "resume",
+    "aggregate",
+    "recover"
+  ],
+  "verification": {
+    "files": 2,
+    "passed": 71,
+    "failed": 0,
+    "pending": 0,
+    "rawReport": "tmp/batch-runner-implementation/final-tests.json",
+    "rawReportSha256": "ab6778bd1337d2b9745426fce2ef20e6115cf2c4a5b7c6279ee8bde5fa887359",
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "syntaxChecked": [
+      "scripts/corpus-batches.mjs",
+      "scripts/corpus-batch-core.mjs",
+      "scripts/corpus-batch-worker.mjs",
+      "scripts/corpus-batch-config.mjs",
+      "scripts/corpus-batch-watchdog.mjs",
+      "scripts/qualify-corpus.mjs",
+      "test/harness/batch-controller.test.mjs"
+    ],
+    "cases": [
+      {
+        "title": "plans use stable IDs and disjoint batches of at most 50 targets",
+        "status": "passed"
+      },
+      {
+        "title": "plans reject synthetic plan hash",
+        "status": "passed"
+      },
+      {
+        "title": "plans reject synthetic deadline",
+        "status": "passed"
+      },
+      {
+        "title": "plans reject synthetic missing target",
+        "status": "passed"
+      },
+      {
+        "title": "plans reject synthetic duplicate target",
+        "status": "passed"
+      },
+      {
+        "title": "plans reject synthetic mixed layer",
+        "status": "passed"
+      },
+      {
+        "title": "selection is always one batch; no all, wildcard, timeout override or implicit execution",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses missing row",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses duplicate row",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses unknown row",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses missing test",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses failed test",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses pending",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses unresolved",
+        "status": "passed"
+      },
+      {
+        "title": "receipt accounting refuses bad exclusion",
+        "status": "passed"
+      },
+      {
+        "title": "exclusions retain proof and baseline verdicts and requirements must agree",
+        "status": "passed"
+      },
+      {
+        "title": "aggregation never qualifies missing, unverified, stale or failing evidence",
+        "status": "passed"
+      },
+      {
+        "title": "synthetic synchronous hangs are killed by the independent process deadline",
+        "status": "passed"
+      },
+      {
+        "title": "pre-cancelled requests spawn nothing and return interrupted",
+        "status": "passed"
+      },
+      {
+        "title": "deadline stops a synthetic grandchild as well as its parent",
+        "status": "passed"
+      },
+      {
+        "title": "resume verifies saved raw reports and skips without launching a worker",
+        "status": "passed"
+      },
+      {
+        "title": "resume refuses changed archive evidence",
+        "status": "passed"
+      },
+      {
+        "title": "resume refuses changed job evidence",
+        "status": "passed"
+      },
+      {
+        "title": "resume refuses changed raw evidence",
+        "status": "passed"
+      },
+      {
+        "title": "resume refuses changed missing hash evidence",
+        "status": "passed"
+      },
+      {
+        "title": "resume refuses changed identity evidence",
+        "status": "passed"
+      },
+      {
+        "title": "status is read-only; an abandoned attempt is interrupted and needs explicit retry",
+        "status": "passed"
+      },
+      {
+        "title": "stale locks require the exact token and recovery executes nothing",
+        "status": "passed"
+      },
+      {
+        "title": "real worker plumbing runs only one synthetic target, persists raw proof and resumes without rerunning",
+        "status": "passed"
+      },
+      {
+        "title": "an interrupted synthetic batch preserves its attempt and requires explicit retry",
+        "status": "passed"
+      },
+      {
+        "title": "planning enumerates only toy targets and performs no toy mutations",
+        "status": "passed"
+      },
+      {
+        "title": "baseline plumbing uses a toy verdict and records its requirement",
+        "status": "passed"
+      },
+      {
+        "title": "one explicitly selected toy audit file is qualified without running example targets",
+        "status": "passed"
+      },
+      {
+        "title": "auxiliary audits cannot disappear from a new plan",
+        "status": "passed"
+      },
+      {
+        "title": "archive metadata refuses traversal and links without loading an implementation",
+        "status": "passed"
+      },
+      {
+        "title": "the independent supervisor stops a toy worker when its controller is gone",
+        "status": "passed"
+      },
+      {
+        "title": "separate corpus layers preserve exclusions and requirement accounting",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic archive evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic version evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic corpus evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing case evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic duplicate case evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unknown case evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic verdict evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic requirement evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic uncovered requirement evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing family evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic targeted exclusion evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing ledger target evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing registered target evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic duplicate target evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing load evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unresolved evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unexecuted evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unjustified exclusion evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic pending evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic empty tests evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic child failure evidence",
+        "status": "passed"
+      },
+      {
+        "title": "explicit command requires pinned inputs and rejects ambiguous options",
+        "status": "passed"
+      },
+      {
+        "title": "artifact action recipe retains current public operations without private source imports",
+        "status": "passed"
+      },
+      {
+        "title": "frozen baseline method names are adapted without changing fixture arguments",
+        "status": "passed"
+      },
+      {
+        "title": "all-target runner has an explicit bounded budget and rejects source drift",
+        "status": "passed"
+      },
+      {
+        "title": "example grouping partitions both Windows and POSIX paths without changing target registration",
+        "status": "passed"
+      },
+      {
+        "title": "worker configuration is bounded, explicit and fails on source drift",
+        "status": "passed"
+      },
+      {
+        "title": "chunk partition 1 preserves every entry and exactly one load",
+        "status": "passed"
+      },
+      {
+        "title": "chunk partition 2 preserves every entry and exactly one load",
+        "status": "passed"
+      },
+      {
+        "title": "chunk partition 8 preserves every entry and exactly one load",
+        "status": "passed"
+      },
+      {
+        "title": "progress tracing records the actual next target without claiming an outcome",
+        "status": "passed"
+      },
+      {
+        "title": "chunk merge counts an example once while retaining every chunk",
+        "status": "passed"
+      },
+      {
+        "title": "group merge requires every declared part and preserves all ledger cases",
+        "status": "passed"
+      },
+      {
+        "title": "justified targeted const exclusions are preserved without pretending a test executed",
+        "status": "passed"
+      }
+    ],
+    "coverageInspection": {
+      "kind": "coverage-manifest-inspection",
+      "executionClaim": false,
+      "errors": [],
+      "requirements": 60,
+      "mapped": 59,
+      "mappedScenarios": 176,
+      "scenarioGaps": [
+        {
+          "requirement": "compatibility.artifact",
+          "scenario": "exact archive imports and declarations",
+          "mandatory": true
+        },
+        {
+          "requirement": "compatibility.artifact",
+          "scenario": "supported runtime/platform matrix",
+          "mandatory": true
+        }
+      ],
+      "pendingExecutions": [],
+      "mandatoryGaps": [
+        "compatibility.artifact"
+      ]
+    }
+  },
+  "scope": {
+    "realArchivesPrepared": 0,
+    "publicCorpusEnumerations": 0,
+    "realCorpusBatchesExecuted": 0,
+    "realBaselineOrAuditSuitesExecuted": 0,
+    "syntheticWorkerPlumbingExecuted": true,
+    "syntheticProcessDeadlineChecksExecuted": true,
+    "productionSourceEdited": false,
+    "docsOrReadmeWritten": false,
+    "published": false,
+    "committed": false
+  },
+  "resumeContract": [
+    "Archive, fixture release, extracted/staged files, source helpers, dependency manifests and runtime/platform must match the sealed plan.",
+    "A passing receipt must match selected target IDs, raw test verdicts, supervisor completion and file hashes.",
+    "Failed, timed-out and interrupted attempts remain preserved; retry requires an explicit flag.",
+    "Status/aggregation never execute tests. Missing batches, unexecuted targets, corrupt evidence or mixed identities prevent qualification.",
+    "Legacy partial chunks are retained for diagnosis, not imported as passing receipts."
+  ],
+  "historicalCheckpoint": {
+    "path": "evidence/qualification/corpus-checkpoint-2026-12-08.json",
+    "sha256": "2fda53f72125765ae09befe26d4a52d0e972e6511b77f2a082d32717afd4db8f"
+  },
+  "remainingWork": [
+    "User-authorized real workspace initialization.",
+    "User-selected single calibration batch; inspect duration/results before choosing further batches.",
+    "Complete real corpus qualification and archive/runtime release gates remain open."
+  ],
+  "implementationSha256": {
+    "scripts/corpus-batches.mjs": "25f878f89ae53ae6a5ec6730e1a6921a4bccb8a1837b280c8bd23d0d5d3355a4",
+    "scripts/corpus-batch-core.mjs": "e3e550cea3833e844a0e0db45b1288b36eb5be3add3bce7b5c33ed56730a88c4",
+    "scripts/corpus-batch-worker.mjs": "cd463e2aa5daff966b1ce0a0467dc64b2b5e516f1b29e26536558e1b47883572",
+    "scripts/corpus-batch-config.mjs": "517fda8b402ced08c3fa40505c35702578e84a4e92d10a194ca5466046b12ffc",
+    "scripts/corpus-batch-watchdog.mjs": "4d2f088d36af7e730a7cc034f80d4ec192682cca6a41f6a6349af1d5f4737be9",
+    "scripts/qualify-corpus.mjs": "d3035dffd7ff6c2b8ea6604f4896e033f949103a05158343ff9ace82786785d3",
+    "package.json": "494c8dc4493908b7f019768d1b15ddca3c945acb5ac7cc08bc908f5c95d3235d",
+    "test/harness/batch-controller.test.mjs": "e73248abb179a51095801c24388ec145656cc5c6493847388e7f0539f168e9d5",
+    "test/harness/PLAN.md": "ddf0cf6f413812df23b1bb4dec30f750c3a59a31951e69d620e0db6be4bac008"
+  }
+}

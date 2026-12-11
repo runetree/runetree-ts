@@ -28,7 +28,7 @@ describe("undeclared fields are rejected at loading and insertion", () => {
   });
   test.each(["root", "nested"])("%s insertion rejects extras without changing data or metadata", kind => {
     const doc = create(), before = doc[STORAGE_SNAPSHOT]();
-    const result = doc.addData("/" + (kind === "root" ? "" : "home"),
+    const result = doc.addBranch("/" + (kind === "root" ? "" : "home"),
       {rune: 1, stave: "extra_node", title: "Valid", unlisted: true});
     expect.soft(result.ok).toBe(false);
     expect.soft(doc[STORAGE_SNAPSHOT]()).toEqual(before);
@@ -94,14 +94,16 @@ describe("document name editing preserves primitive metadata and Result failures
   });
 });
 
-describe("existing policies needing clearer documentation", () => {
+describe("undeclared field writes", () => {
 
-  test("single-field edits reject extras; batch edits filter extras", () => {
+  test("single-field and batch edits reject extras without mutation", () => {
     const doc = create(), node = doc.data[0], before = doc[STORAGE_SNAPSHOT]();
     expect(node.setKey("unlisted", true).ok).toBe(false);
     expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
-    expect(node.updateKeys({title: "Updated", unlisted: true}).ok).toBe(true);
-    expect(node[STORAGE_SNAPSHOT]().title).toBe("Updated");
-    expect(node[STORAGE_SNAPSHOT]()).not.toHaveProperty("unlisted");
+    const batch = node.updateKeys({title: "Updated", unlisted: true});
+    expect(batch.ok).toBe(false);
+    expect(batch.error.context.rule).toBe("field.undeclared");
+    expect(batch.error.context.args).toEqual({key: "unlisted"});
+    expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   });
 });

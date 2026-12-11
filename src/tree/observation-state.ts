@@ -70,8 +70,8 @@ export function advanceRevision(tree: RuneTree, effectiveChange = false): void {
 }
 
 export function lookup(tree: RuneTree | undefined, path: string): RuneData | undefined {
-  if (tree && path) {
-    const found = tree.getBranch("/" + path);
+  if (tree && path && path !== "/") {
+    const found = tree.getBranch(path);
     if (found.ok && !isArray(found.value)) {
       return <RuneData>found.value;
     }
@@ -80,5 +80,5 @@ export function lookup(tree: RuneTree | undefined, path: string): RuneData | und
 }
 
 export function locationOf(node: RuneData, parent: RuneData | undefined, index: number): NodeLocation {
-  return freeze({path: node.path, parentPath: parent?.path ?? "", key: node.stave, index});
+  return freeze({path: node.path, parentPath: parent?.path ?? "/", key: node.stave, index});
 }

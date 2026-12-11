@@ -37,7 +37,7 @@ const cases=[
  ['hex',['','00','aAbB','DEADBEEF'],['0','0x00','00 ','00\n','gg','ＡＡ',0]]
 ];
 const ajv=new Ajv({logger:false}),validDescription=ajv.compile(descriptionSchema),validDocument=ajv.compile(documentSchema);
-function file(type,value){return { $id:RUNETREE_SCHEMA[0],rtInfo:createInfoJD('items.rtj'),runeSet:{ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo:createInfoJD('items'),fields:[{id:2,key:'value',type}],runes:[{id:1,name:'entry',fields:[2],parentIds:[0,1],childIds:[1]}]},data:[{rune:1,stave:'root',value}]};}
+function file(type,value){return { $id:RUNETREE_SCHEMA,rtInfo:createInfoJD('items.rtj'),runeSet:{ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo:createInfoJD('items'),fields:[{id:2,key:'value',type}],runes:[{id:1,name:'entry',fields:[2],parentIds:[0,1],childIds:[1]}]},data:[{rune:1,stave:'root',value}]};}
 test.each(cases)('%s agrees across intrinsic, compiled, resolved, load, mutation and portable paths',(type,valid,invalid)=>{
  const validator=getBuiltinValidator(type),compiled=compileFixedType(validator);
  expect(typeof compiled).toBe('function');
@@ -46,7 +46,7 @@ test.each(cases)('%s agrees across intrinsic, compiled, resolved, load, mutation
   const doc=new RuneTree(file(type,value)),rules=resolveRuneSetRules(doc.runeSet);
   expect(rules.validator(2).isValue(value)).toBe(true);
   expect(doc.data[0].setKey('value',value).ok).toBe(true);expect(doc.data[0].updateKeys({value}).ok).toBe(true);
-  expect(doc.addData('/',{rune:1,stave:'added',value}).ok).toBe(true);
+  expect(doc.addBranch('/',{rune:1,stave:'added',value}).ok).toBe(true);
   const saved=doc[STORAGE_SNAPSHOT]();expect(validDescription(saved.runeSet)).toBe(true);expect(validDocument(saved)).toBe(true);
   expect(tryCreatePortableRuneTree(saved).ok).toBe(true);expect(new RuneTree(saved)[STORAGE_SNAPSHOT]()).toEqual(JSON.parse(JSON.stringify(saved)));
  }

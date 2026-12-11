@@ -3,7 +3,6 @@
 
 import {describe, expect, test} from "vitest";
 import {compileConstraints} from "../../src/core/constraints.ts";
-import {defineRuneSet} from "../../src/index.ts";
 
 test.each([
   ["minimum", 1, [1, 2], [0]],
@@ -26,8 +25,8 @@ test.each([
   for (const value of failing) expect(evaluate(value)).toBe(keyword);
 });
 
-test.each([undefined, {}])("empty definitions accept every supported value", definition => {
-  const evaluate = compileConstraints(definition);
+test("omitted definitions accept every supported value", () => {
+  const evaluate = compileConstraints();
   for (const value of [undefined, false, 0, "", [], {}, {a: [1]}]) expect(evaluate(value)).toBeUndefined();
 });
 
@@ -91,7 +90,7 @@ test.each([
   expect(compileConstraints({multipleOf: divisor})(value)).toBe(passing ? undefined : "multipleOf");
 });
 
-test.each([null, {multipleOf: 0}, {enum: [null]}, {unknown: true}])(
+test.each([null, {}, {multipleOf: 0}, {enum: [null]}, {unknown: true}])(
   "compiler rejects malformed definitions %j", definition => {
     expect(() => compileConstraints(definition)).toThrow(/constraint\.malformed/);
   }
@@ -102,18 +101,6 @@ test("evaluation leaves frozen values and definitions unchanged", () => {
     definition = Object.freeze({minItems: 1, maxItems: 1, uniqueItems: true});
   expect(compileConstraints(definition)(value)).toBeUndefined();
   expect(value).toEqual([{b: 2, a: 1}]);
-});
-
-describe("constraint compatibility with field type", () => {
-  test("rejects numeric constraints on string fields and string constraints on numeric fields in defineRuneSet", () => {
-    expect(() => defineRuneSet("StrMinBad", [
-      {Item: {fields: {label: {type: "str", constraint: {minimum: 5}}}}}
-    ])).toThrow(/builder\.constraint\.type/);
-
-    expect(() => defineRuneSet("NumLenBad", [
-      {Item: {fields: {count: {type: "numb", constraint: {minLength: 3}}}}}
-    ])).toThrow(/builder\.constraint\.type/);
-  });
 });
 
 // Scientific notation with a decimal mantissa takes the scale policy's exponent path.

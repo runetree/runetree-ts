@@ -4,7 +4,8 @@
 import {describe, expect, test} from 'vitest';
 import {tryCreateRuneTree, tryParsePortableRuneTree, tryCreatePortableRuneTree,
   createInfoJD, RuneTreeError, RuneTreeErrorCode, RUNE_SET_SCHEMA} from '../../src/internal.ts';
-import {tryCreateRuneTree as createBuilderTree, defineRuneSet} from '../../src/index.ts';
+import {tryCreateRuneTree as createBuilderTree} from '../../src/index.ts';
+import {canonicalRuneSet} from '../fixtures/canonical-rune-set.mjs';
 import {compareRuneSets} from '../../src/extend.ts';
 import {typedStoredRuneSet as typedRuneSet} from "../../src/runeset/typed-model.ts";
 import {compareStoredRuneSets} from "../../src/runeset/rune-set-expect.ts";
@@ -24,12 +25,15 @@ const catalogJD = () => ({ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-sc
 });
 const catalog = typedRuneSet(catalogJD());
 
+// Both runes track record metadata (dataInfo: true), so stored files carry rtInfo on every record.
+const withInfo = record => ({...record, rtInfo: createInfoJD(record.stave, true),
+  ...(record.branches ? {branches: record.branches.map(withInfo)} : {})});
 const documentWith = (description, data = [{rune: 1, stave: 'office', title: 'Office',
   branches: [{rune: 2, stave: 'desk', title: 'Desk'}]}]) => ({
   $id: 'https://schemas.runetree.dev/rtj/v1/runetree-schema.json',
   rtInfo: createInfoJD('catalog.json'),
   runeSet: description,
-  data
+  data: data.map(withInfo)
 });
 const looseJD = () => {
   const loose = catalogJD();
@@ -59,8 +63,8 @@ describe('typedRuneSet', () => {
   });
   test('creates an empty document usable through the ordinary API', () => {
     const doc = unwrap(createBuilderTree(catalog));
-    unwrap(doc.addData('.', {rune: 1, stave: 'office', title: 'Office'}));
-    unwrap(doc.addData('/office', {rune: 2, stave: 'desk', title: 'Desk'}));
+    unwrap(doc.addBranch('.', {rune: 1, stave: 'office', title: 'Office'}));
+    unwrap(doc.addBranch('/office', {rune: 2, stave: 'desk', title: 'Desk'}));
     expect(unwrap(unwrap(doc.getBranch('/office/desk')).getKey('title'))).toBe('Desk');
   });
 });
@@ -82,7 +86,7 @@ describe('expect: exact', () => {
   test('loads a document whose Description matches, ignoring metadata and language', () => {
     const embedded = {...catalogJD(), rtInfo: createInfoJD('renamed_description'), lang: 'fr'};
     const doc = unwrap(tryCreateRuneTree(documentWith(embedded), {expect: catalog}));
-    expect(doc.getRootKeys()).toEqual(['office']);
+    expect(doc.getRootStaves()).toEqual(['office']);
   });
   test('ignores definition order and key order', () => {
     const reordered = catalogJD();
@@ -231,14 +235,23 @@ describe('compareRuneSets and compareStoredRuneSets', () => {
   });
 
   test('consistent rune/field paths and named references across comparators and exact loaders', () => {
-    // 1. Field reference shift via defineRuneSet (adding a field shifts later field IDs)
-    const taskRunes = defineRuneSet('taskRunes', [
-      {taskList: {childKeys: 'indexed', branches: ['task'], fields: {name: 'str'}}},
-      {task: {parents: ['taskList'], fields: {title: 'str', done: 'bool'}}}
+    // 1. Field reference shift (adding a field shifts later field IDs)
+    const taskRunes = canonicalRuneSet("taskRunes", [
+      {id: 2, key: "done", type: "bool", required: true},
+      {id: 3, key: "name", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 4, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}}
+    ], [
+      {id: 1, name: "task", parentIds: [2], fields: [2, 4]},
+      {id: 2, name: "taskList", fields: [3], childIds: [1], childKeys: "indexed"}
     ]);
-    const taskRunesWithDue = defineRuneSet('taskRunes', [
-      {taskList: {childKeys: 'indexed', branches: ['task'], fields: {name: 'str'}}},
-      {task: {parents: ['taskList'], fields: {title: 'str', done: 'bool', due: 'date'}}}
+    const taskRunesWithDue = canonicalRuneSet("taskRunes", [
+      {id: 2, key: "done", type: "bool", required: true},
+      {id: 3, key: "due", type: "date", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 4, key: "name", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 5, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}}
+    ], [
+      {id: 1, name: "task", parentIds: [2], fields: [2, 3, 5]},
+      {id: 2, name: "taskList", fields: [4], childIds: [1], childKeys: "indexed"}
     ]);
     const expectedDiff = {
       equal: false,
@@ -414,17 +427,13 @@ describe('expect with versionPolicy in tryCreateRuneTree', () => {
   });
 });
 
-describe('expect with defineRuneSet RuneSet instance', () => {
+describe('expect with a RuneSet instance', () => {
   test('tryCreateRuneTree and tryParsePortableRuneTree accept defined RuneSet as expect', () => {
-    const schema = defineRuneSet('DefinedExpect', [
-      {Folder: {
-        fields: {title: {type: 'string', required: true}},
-        canContain: ['Task']
-      }},
-      {Task: {
-        fields: {title: {type: 'string', required: true}},
-        mustBeInside: ['Folder']
-      }}
+    const schema = canonicalRuneSet("DefinedExpect", [
+      {id: 2, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}}
+    ], [
+      {id: 1, name: "Folder", fields: [2], childIds: [2]},
+      {id: 2, name: "Task", parentIds: [1], fields: [2]}
     ]);
 
     const matchingDoc = documentWith(schema.toRTJ(), [{

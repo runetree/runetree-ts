@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Representation checks shared by portable validation and live loading.
 import {hasOwn, isArray, objectEntries, objectKeys} from "../core/aliases.js";
-import type {JDValue, RuneTreeJD, UnknownStringRecord} from "../core/interfaces.js";
+import type {JDValue, RuneFieldJD, RuneJD, RuneSetJD, RuneTreeJD} from "../core/interfaces.js";
 import {RUNESET_LIMITS, TIMESTAMP_MS_MAX} from "../core/statics.js";
 import {
   countsConflict, FIELD_KEYS, isChildKeys, MAX_COUNT_VALUE, MAX_FIELD_ID, MAX_RUNE_ID, RUNE_KEYS, RUNE_REFERENCE_LIMITS, RUNE_SET_KEYS
@@ -12,20 +12,22 @@ import {resolveBuiltinType} from "../core/builtin-types.js";
 import {isInfoName, isRuneStoreValue} from "../core/validators.js";
 import {isConstraintObj} from "../core/restrict.js";
 import {hasCodePointLength} from "../core/value-checks.js";
+import {isRecordStave} from "../core/field-types.js";
+import {assertFieldDefinition, assertRuneDefinition} from "../runeset/definition-validation.js";
 import {UUID, isLanguage} from "../util/std-funcs.js";
 import {getRegEx} from "../util/regex.js";
 import {RuneTreeErrorCode, ruleError} from "../util/error.js";
-import {preflightDocument, type RuneTreeProcessingLimits} from "./processing-limits.js";
+import {preflightDocument, preflightRuneSet, type RuneTreeProcessingLimits} from "./processing-limits.js";
 
 type Path = Array<string | number>;
 function reject(path: Path): never {
   throw ruleError(RuneTreeErrorCode.INVALID_JD, "portable.shape", undefined, {operation: "portable representation", path});
 }
-function object(value: unknown, path: Path, keys?: readonly string[]): UnknownStringRecord {
+function object(value: unknown, path: Path, keys?: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== "object" || isArray(value)) {
     reject(path); 
   }
-  const record = <UnknownStringRecord>value;
+  const record = <Record<string, unknown>>value;
   if (keys && objectKeys(record).some((key) => !keys.includes(key))) {
     reject(path); 
   }
@@ -49,11 +51,14 @@ function key(value: unknown, path: Path, min = 2): void {
     reject(path); 
   }
 }
-function metadata(value: unknown, path: Path, compact = false): UnknownStringRecord {
+function metadata(value: unknown, path: Path, compact = false): Record<string, unknown> {
   const info = object(value, path, ["name", "uniqId", "created", "modified"]);
   // Record names are staves; document names are display labels. RuneSets add their own identifier rules.
   if (compact) {
     key(info["name"], [...path, "name"]);
+    if (!isRecordStave(info["name"])) {
+      reject([...path, "name"]);
+    }
   } else if (!isInfoName(<JDValue>info["name"])) {
     reject([...path, "name"]);
   }
@@ -67,12 +72,12 @@ function metadata(value: unknown, path: Path, compact = false): UnknownStringRec
   }
   return info;
 }
-function language(record: UnknownStringRecord, path: Path): void {
+function language(record: Record<string, unknown>, path: Path): void {
   if (hasOwn(record, "lang") && !isLanguage(record["lang"])) {
     reject([...path, "lang"]); 
   }
 }
-function optionalBoolean(record: UnknownStringRecord, name: string, path: Path): void {
+function optionalBoolean(record: Record<string, unknown>, name: string, path: Path): void {
   if (hasOwn(record, name) && typeof record[name] !== "boolean") {
     reject([...path, name]); 
   }
@@ -80,7 +85,7 @@ function optionalBoolean(record: UnknownStringRecord, name: string, path: Path):
 function value(input: unknown, path: Path, depth = 0): void {
   if (input && typeof input === "object") {
     const children = Object.values(input);
-    if (depth >= 2) {
+    if (depth >= 1) {
       reject(path); 
     }
     for (const child of children) {
@@ -90,24 +95,39 @@ function value(input: unknown, path: Path, depth = 0): void {
 }
 function dataField(name: string, path: Path): void {
   key(name, path, 2);
-  if (["$id", "rtIdx", "rtRootBase", "fields", "entity", "branches", "rune", "stave", "rtInfo"].includes(name)) {
+  if (["$id", "rtIdx", "rtRootBase", "branches", "rune", "stave", "rtInfo", "toJSON"].includes(name)) {
     reject(path); 
   }
 }
-function records(input: unknown, path: Path, depth: number, maxDepth: number): void {
+/** Records of these rune IDs (`dataInfo: true`) must carry stored metadata; readers never generate it. */
+type TrackedRunes = ReadonlySet<number>;
+function trackedRunes(runeSet: unknown): TrackedRunes {
+  const runes = (<{runes: Array<{id: number; dataInfo?: boolean}>}>runeSet).runes;
+  return new Set(runes.filter((rune) => rune.dataInfo === true).map((rune) => rune.id));
+}
+function records(input: unknown, path: Path, depth: number, maxDepth: number, tracked: TrackedRunes): void {
   const nodes = array(input, path);
   if (nodes.length && depth > maxDepth) {
     reject(path); 
   }
   for (const [index, inputNode] of nodes.entries()) {
     const at = [...path, index], node = object(inputNode, at);
-    integer(node["rune"], [...at, "rune"]);
+    integer(node["rune"], [...at, "rune"], MAX_RUNE_ID, 1);
     key(node["stave"], [...at, "stave"]);
+    if (!isRecordStave(node["stave"])) {
+      reject([...at, "stave"]);
+    }
     if (hasOwn(node, "rtInfo")) {
-      metadata(node["rtInfo"], [...at, "rtInfo"], true); 
+      const info = metadata(node["rtInfo"], [...at, "rtInfo"], true);
+      if (info["name"] !== node["stave"]) {
+        reject([...at, "rtInfo", "name"]);
+      }
+    } else if (tracked.has(<number>node["rune"])) {
+      throw ruleError(RuneTreeErrorCode.INVALID_JD, "record.info.required", {stave: <string>node["stave"]},
+        {operation: "portable representation", path: [...at, "rtInfo"]});
     }
     if (hasOwn(node, "branches")) {
-      records(node["branches"], [...at, "branches"], depth + 1, maxDepth); 
+      records(node["branches"], [...at, "branches"], depth + 1, maxDepth, tracked);
     }
     for (const name of objectKeys(node)) {
       if (!["rune", "stave", "rtInfo", "branches"].includes(name)) {
@@ -118,87 +138,109 @@ function records(input: unknown, path: Path, depth: number, maxDepth: number): v
   }
 }
 
-/** Own and validate a complete representation without resolving graphs or executing field rules. */
+function assertPortableField(inputField: unknown, at: Path): void {
+  const field = object(inputField, at, FIELD_KEYS);
+  integer(field["id"], [...at, "id"], MAX_FIELD_ID, 2);
+  key(field["key"], [...at, "key"], 2);
+  const type = field["type"];
+  // Retain the existing portable core's canonical built-in-only policy.
+  if (typeof type !== "string" || resolveBuiltinType(type) === undefined) {
+    reject([...at, "type"]);
+  }
+  optionalBoolean(field, "required", at);
+  if (hasOwn(field, "constraint") && !isConstraintObj(field["constraint"])) {
+    reject([...at, "constraint"]);
+  }
+  assertFieldDefinition(<RuneFieldJD><unknown>field);
+}
+
+function assertPortableRune(inputRune: unknown, at: Path): void {
+  const rune = object(inputRune, at, RUNE_KEYS);
+  integer(rune["id"], [...at, "id"], MAX_RUNE_ID, 1);
+  key(rune["name"], [...at, "name"]);
+  optionalBoolean(rune, "dataInfo", at);
+  for (const key of <const>["minCount", "maxCount"]) {
+    if (hasOwn(rune, key)) {
+      integer(rune[key], [...at, key], MAX_COUNT_VALUE, 0);
+    }
+  }
+  // Both counts are absent or valid integers here.
+  if (countsConflict(<number | undefined>rune["minCount"], <number | undefined>rune["maxCount"])) {
+    reject(at);
+  }
+  if (hasOwn(rune, "childKeys") && !isChildKeys(rune["childKeys"])) {
+    reject([...at, "childKeys"]);
+  }
+  for (const [name, max, min, count] of RUNE_REFERENCE_LIMITS) {
+    if (hasOwn(rune, name)) {
+      const refs = array(rune[name], [...at, name]);
+      if (refs.length > count || new Set(refs).size !== refs.length) {
+        reject([...at, name]);
+      }
+      for (const id of refs) {
+        integer(id, [...at, name], max, min);
+      }
+    }
+  }
+  if (hasOwn(rune, "props")) {
+    const props = object(rune["props"], [...at, "props"]);
+    if (objectKeys(props).length > RUNESET_LIMITS.maxProps) {
+      reject([...at, "props"]);
+    }
+    for (const [name, item] of objectEntries(props)) {
+      key(name, [...at, "props", name]);
+      dataField(name, [...at, "props", name]);
+      if (typeof item === "object" || (typeof item === "string" && !hasCodePointLength(item, RUNESET_LIMITS.maxPropStringLength))) {
+        reject([...at, "props", name]);
+      }
+    }
+  }
+  assertRuneDefinition(<RuneJD><unknown>rune);
+}
+
+function assertPortableRuneSet(input: unknown, rsPath: Path): void {
+  const rs = object(input, rsPath, RUNE_SET_KEYS);
+  assertSchemaIdentity(rs, "RuneSet");
+  key(metadata(rs["rtInfo"], [...rsPath, "rtInfo"])["name"], [...rsPath, "rtInfo", "name"], 4);
+  language(rs, rsPath);
+  if (hasOwn(rs, "version")) {
+    integer(rs["version"], [...rsPath, "version"], Number.MAX_SAFE_INTEGER, 1);
+  }
+  const fields = array(rs["fields"], [...rsPath, "fields"]), runes = array(rs["runes"], [...rsPath, "runes"]);
+  if (fields.length > RUNESET_LIMITS.maxFields || runes.length > RUNESET_LIMITS.maxRunes) {
+    reject(rsPath);
+  }
+  for (const [index, inputField] of fields.entries()) {
+    assertPortableField(inputField, [...rsPath, "fields", index]);
+  }
+  for (const [index, inputRune] of runes.entries()) {
+    assertPortableRune(inputRune, [...rsPath, "runes", index]);
+  }
+}
+
+/** Own strict standalone representation; graph execution belongs to the RuneSet loader. */
+export function portableRuneSetRepresentation(input: unknown): RuneSetJD {
+  preflightRuneSet(input);
+  if (!isRuneStoreValue(<JDValue>input)) {
+    reject([]);
+  }
+  const snapshot: unknown = structuredClone(input);
+  assertPortableRuneSet(snapshot, []);
+  return <RuneSetJD>snapshot;
+}
+
+/** Own and validate representation/declarations without resolving graphs or executing stored field rules. */
 export function portableRepresentation(input: unknown, limits: RuneTreeProcessingLimits): RuneTreeJD {
   preflightDocument(input, limits);
   if (!isRuneStoreValue(<JDValue>input)) {
-    reject([]); 
+    reject([]);
   }
   const snapshot: unknown = structuredClone(input),
     doc = object(snapshot, [], ["$id", "rtInfo", "runeSet", "data", "lang"]);
   assertSchemaIdentity(doc, "RuneTree");
-  assertSchemaIdentity(doc["runeSet"], "RuneSet");
   metadata(doc["rtInfo"], ["rtInfo"]);
   language(doc, []);
-  const rsPath = ["runeSet"], rs = object(doc["runeSet"], rsPath, RUNE_SET_KEYS);
-  if (hasOwn(rs, "$id") && typeof rs["$id"] !== "string") {
-    reject([...rsPath, "$id"]); 
-  }
-  key(metadata(rs["rtInfo"], [...rsPath, "rtInfo"])["name"], [...rsPath, "rtInfo", "name"], 4);
-  language(rs, rsPath);
-  if (hasOwn(rs, "version")) {
-    integer(rs["version"], [...rsPath, "version"], Number.MAX_SAFE_INTEGER, 1); 
-  }
-  const fields = array(rs["fields"], [...rsPath, "fields"]), runes = array(rs["runes"], [...rsPath, "runes"]);
-  if (fields.length > RUNESET_LIMITS.maxFields || runes.length > RUNESET_LIMITS.maxRunes) {
-    reject(rsPath); 
-  }
-  for (const [index, inputField] of fields.entries()) {
-    const at = [...rsPath, "fields", index], field = object(inputField, at, FIELD_KEYS);
-    integer(field["id"], [...at, "id"], MAX_FIELD_ID);
-    key(field["key"], [...at, "key"], 2);
-    const type = field["type"];
-    // Retain the existing portable core's canonical built-in-only policy.
-    if (typeof type !== "string" || resolveBuiltinType(type) === undefined) {
-      reject([...at, "type"]); 
-    }
-    optionalBoolean(field, "required", at);
-    if (hasOwn(field, "constraint") && !isConstraintObj(field["constraint"])) {
-      reject([...at, "constraint"]); 
-    }
-  }
-  for (const [index, inputRune] of runes.entries()) {
-    const at = [...rsPath, "runes", index], rune = object(inputRune, at, RUNE_KEYS);
-    integer(rune["id"], [...at, "id"], MAX_RUNE_ID);
-    key(rune["name"], [...at, "name"]);
-    optionalBoolean(rune, "dataInfo", at);
-    for (const key of <const>["minCount", "maxCount"]) {
-      if (hasOwn(rune, key)) {
-        integer(rune[key], [...at, key], MAX_COUNT_VALUE, 0); 
-      }
-    }
-    // Both counts are absent or valid integers here.
-    if (countsConflict(<number | undefined>rune["minCount"], <number | undefined>rune["maxCount"])) {
-      reject(at);
-    }
-    if (hasOwn(rune, "childKeys") && !isChildKeys(rune["childKeys"])) {
-      reject([...at, "childKeys"]); 
-    }
-    for (const [name, max, min, count] of RUNE_REFERENCE_LIMITS) {
-      if (hasOwn(rune, name)) {
-        const refs = array(rune[name], [...at, name]);
-        if (refs.length > count || new Set(refs).size !== refs.length) {
-          reject([...at, name]); 
-        }
-        for (const id of refs) {
-          integer(id, [...at, name], max, min); 
-        }
-      }
-    }
-    if (hasOwn(rune, "props")) {
-      const props = object(rune["props"], [...at, "props"]);
-      if (objectKeys(props).length > RUNESET_LIMITS.maxProps) {
-        reject([...at, "props"]); 
-      }
-      for (const [name, item] of objectEntries(props)) {
-        key(name, [...at, "props", name]);
-        dataField(name, [...at, "props", name]);
-        if (typeof item === "object" || (typeof item === "string" && !hasCodePointLength(item, RUNESET_LIMITS.maxPropStringLength))) {
-          reject([...at, "props", name]); 
-        }
-      }
-    }
-  }
-  records(doc["data"], ["data"], 1, limits.maxDepth);
+  assertPortableRuneSet(doc["runeSet"], ["runeSet"]);
+  records(doc["data"], ["data"], 1, limits.maxDepth, trackedRunes(doc["runeSet"]));
   return <RuneTreeJD><unknown>snapshot;
 }

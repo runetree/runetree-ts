@@ -5,7 +5,7 @@
 export function checkSchemaDocumentContract(api, check) {
   const stamp = 1800000000000,
     info = name => ({name, uniqId: "123e4567-e89b-42d3-a456-426614174000", created: stamp, modified: stamp}),
-    schema = {$id: api.RUNETREE_SCHEMA[0], rtInfo: info("schema.rtj"), runeSet: {
+    schema = {$id: api.RUNETREE_SCHEMA, rtInfo: info("schema.rtj"), runeSet: {
       $id: api.RUNE_SET_SCHEMA, rtInfo: info("definition"),
       fields: [{id: 2, key: "tags", type: "ary-str", required: true, constraint: {enum: ["red", "blue"]}}],
       runes: [{id: 1, name: "item", fields: [2], parentIds: [0], minCount: 1}]

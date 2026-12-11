@@ -79,29 +79,15 @@ describe("normalizeRuneSetInput", () => {
   });
 });
 
-describe("editable RuneSet setters", () => {
-  const rune = (id, name) => ({id, name, parentIds: [], childIds: [], extendIds: [], fields: []});
-
-  test("runes setter rejects non-arrays, empty graphs, malformed entries, duplicates and a missing root", () => {
+describe("RuneSet immutability", () => {
+  test("properties have no setters and reject runtime mutation", () => {
     const runeSet = new RuneSet(definition());
-    expect(() => { runeSet.runes = "entry"; }).toThrow(/runeset\.runes\.not-array/);
-    expect(() => { runeSet.runes = []; }).toThrow(/runeset\.runes\.empty/);
-    expect(() => { runeSet.runes = [null]; }).toThrow(/runeset\.runes\.element/);
-    expect(() => { runeSet.runes = [rune(0, "rtRootBase"), {id: "1", name: "bad"}]; }).toThrow(/runeset\.runes\.element/);
-    expect(() => { runeSet.runes = [rune(0, "rtRootBase"), rune(0, "again")]; }).toThrow(/runeset\.runes\.duplicate-id/);
-    expect(() => { runeSet.runes = [rune(0, "rtRootBase"), rune(1, "rtRootBase")]; }).toThrow(/runeset\.runes\.duplicate-name/);
-    expect(() => { runeSet.runes = [rune(1, "entry")]; }).toThrow(/runeset\.runes\.root-missing/);
+    expect(() => { runeSet.runes = []; }).toThrow(TypeError);
+    expect(() => { runeSet.fields = []; }).toThrow(TypeError);
+    expect(() => { runeSet.name = "other_set"; }).toThrow(TypeError);
+    expect(() => { runeSet.lang = "fr"; }).toThrow(TypeError);
+    expect(() => { runeSet.version = 2; }).toThrow(TypeError);
     expect(runeSet.runes.map((entry) => entry.name)).toEqual(["rtRootBase", "entry", "note"]);
-  });
-
-  test("fields setter rejects non-arrays, empty lists, malformed entries and duplicate ids or keys", () => {
-    const runeSet = new RuneSet(definition());
-    expect(() => { runeSet.fields = {}; }).toThrow(/runeset\.fields\.not-array/);
-    expect(() => { runeSet.fields = []; }).toThrow(/runeset\.fields\.empty/);
-    expect(() => { runeSet.fields = [undefined]; }).toThrow(/runeset\.fields\.element/);
-    expect(() => { runeSet.fields = [{id: 2, key: 5}]; }).toThrow(/runeset\.fields\.element/);
-    expect(() => { runeSet.fields = [{id: 2, key: "a"}, {id: 2, key: "b"}]; }).toThrow(/runeset\.fields\.duplicate-id/);
-    expect(() => { runeSet.fields = [{id: 2, key: "a"}, {id: 3, key: "a"}]; }).toThrow(/runeset\.fields\.duplicate-key/);
     expect(runeSet.fields.map((field) => field.key).slice(-2)).toEqual(["title", "body"]);
   });
 });
@@ -143,11 +129,11 @@ describe("owned definitions", () => {
 
 describe("late construction guards", () => {
   // Earlier validation does not catch these; #buildRunesAndFields is the only check.
-  const causeOf = (input) => {
+  const causeOf = (input, phase = "runeset.build") => {
     try {
       new RuneSet(input);
     } catch (error) {
-      expect(error.message).toBe("[runetree] runeset.build");
+      expect(error.message).toBe(`[runetree] ${phase}`);
       return error.cause;
     }
     throw new Error("accepted");
@@ -171,10 +157,14 @@ describe("late construction guards", () => {
     } else {
       input.runes[0].name = name;
     }
-    const cause = causeOf(input);
+    const cause = causeOf(input, "runeset.normalize");
     expect(cause.code).toBe("invalid_jd");
+    if (kind === "field") {
+      expect(cause.context.rule).toBe("field.key.reserved");
+      expect(cause.context.args).toEqual({key: name});
+      return;
+    }
     expect(cause.context.rule).toBe("runeset.name.reserved");
-    expect(cause.context.args).toEqual({kind: kind === "field" ? "Field" : "Rune", key: name});
-    expect(cause.context.path).toEqual([kind === "field" ? "fields" : "runes", name]);
+    expect(cause.context.args).toEqual({kind: "Rune", key: name});
   });
 });

@@ -2,19 +2,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {expect, test} from "vitest";
-import {defineRuneSet, RuneTree} from "../../src/index.ts";
+import {RuneTree} from "../../src/index.ts";
+import {canonicalRuneSet} from "../fixtures/canonical-rune-set.mjs";
 
 // /aa (A) -> a1 (hit), ab (hit) -> b1 (hit); /zz (hit). Pre-order: aa, a1, ab, b1, zz.
 function createTree() {
-  const runes = defineRuneSet("queryRunes", [
-    {folder: {branches: ["folder", "file"], parents: ["root", "folder"], fields: {name: "str"}}},
-    {file: {parents: ["folder"], fields: {name: "str"}}},
+  const runes = canonicalRuneSet("queryRunes", [
+    {id: 2, key: "name", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}}
+  ], [
+    {id: 1, name: "file", parentIds: [2], fields: [2]},
+    {id: 2, name: "folder", parentIds: [0, 2], fields: [2], childIds: [1, 2]}
   ]), tree = new RuneTree(runes);
-  tree.addData("/", {rune: "folder", stave: "aa", name: "A"}).unwrap();
-  tree.addData("/aa", {rune: "file", stave: "a1", name: "hit"}).unwrap();
-  tree.addData("/aa", {rune: "folder", stave: "ab", name: "hit"}).unwrap();
-  tree.addData("/aa/ab", {rune: "file", stave: "b1", name: "hit"}).unwrap();
-  tree.addData("/", {rune: "folder", stave: "zz", name: "hit"}).unwrap();
+  tree.addBranch("/", {rune: "folder", stave: "aa", name: "A"}).unwrap();
+  tree.addBranch("/aa", {rune: "file", stave: "a1", name: "hit"}).unwrap();
+  tree.addBranch("/aa", {rune: "folder", stave: "ab", name: "hit"}).unwrap();
+  tree.addBranch("/aa/ab", {rune: "file", stave: "b1", name: "hit"}).unwrap();
+  tree.addBranch("/", {rune: "folder", stave: "zz", name: "hit"}).unwrap();
   return tree;
 }
 const isHit = (node) => node.getKey("name").value === "hit";

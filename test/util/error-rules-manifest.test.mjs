@@ -12,8 +12,8 @@ describe("error-rules.json manifest", () => {
     expect(committed).toEqual(manifest());
   });
 
-  it("matches the generated docs/errors.md", () => {
-    const doc = readFileSync(new URL("../../docs/errors.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  it("matches the generated docs/reference/errors.md", () => {
+    const doc = readFileSync(new URL("../../docs/reference/errors.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     expect(doc).toBe(errorsDoc(committed.rules));
   });
 

@@ -28,10 +28,10 @@ describe('mixed indexed children and live append', () => {
     const doc = new RuneTree(input()), supplied = child(2, 'rtIdxN');
     expect(list(doc).addBranch(supplied).ok).toBe(true);
     expect(supplied.stave).toBe('rtIdxN');
-    expect(doc.addData('/list', child(3, 'rtIdxN')).ok).toBe(true);
+    expect(doc.addBranch('/list', child(3, 'rtIdxN')).ok).toBe(true);
     const result = doc.manage(draft => {
-      expect(draft.addData('/list', child(2, 'rtIdxN')).stave).toBe('rtIdx2');
-      expect(draft.addData('/list', child(3, 'rtIdxN')).stave).toBe('rtIdx3');
+      expect(draft.addBranch('/list', child(2, 'rtIdxN')).stave).toBe('rtIdx2');
+      expect(draft.addBranch('/list', child(3, 'rtIdxN')).stave).toBe('rtIdx3');
     });
     expect(result.ok).toBe(true);
     expect(list(doc).branches.map(x => x.runeId)).toEqual([2, 3, 2, 3]);
@@ -60,7 +60,7 @@ describe('mixed indexed children and live append', () => {
     expect(retained.stave).toBe('rtIdx0');
     const before = snapshot(doc);
     expect(doc.manage(draft => {
-      draft.addData('/list', child(3, 'rtIdxN'));
+      draft.addBranch('/list', child(3, 'rtIdxN'));
       throw Error('rollback');
     }).ok).toBe(false);
     expect(snapshot(doc)).toEqual(before);
@@ -69,10 +69,21 @@ describe('mixed indexed children and live append', () => {
   test('portable construction and nested additions do not expand the token', () => {
     expect(() => new RuneTree(input([child(2, 'rtIdxN')]))).toThrow();
     const doc = new RuneTree(input());
-    expect(doc.addData('/', {...input([child(2, 'rtIdxN')]).data[0], stave: 'other'}).ok).toBe(false);
+    expect(doc.addBranch('/', {...input([child(2, 'rtIdxN')]).data[0], stave: 'other'}).ok).toBe(false);
     expect(list(doc).getBranch('rtIdxN').ok).toBe(false);
     expect(list(doc).addBranch(child(2, 'rtIdx0')).ok).toBe(true);
-    expect(list(doc).updateBranch(child(2, 'rtIdxN')).ok).toBe(false);
+    expect(list(doc).updateBranch('rtIdxN', child(2, 'rtIdxN')).ok).toBe(false);
+    expect(list(doc).addBranch(child(3, 'rtIdxN')).ok).toBe(true);
+    expect(list(doc).updateBranch(0, {title: 'updated by index'}).ok).toBe(true);
+    expect(list(doc).getBranch(0).value.getKey('title').value).toBe('updated by index');
+    const removed = list(doc).deleteBranch(0);
+    expect(removed.ok).toBe(true);
+    expect(removed.value.stave).toBe('rtIdx0');
+    expect(list(doc).getBranchStaves()).toEqual(['rtIdx0']);
+    expect(list(doc).getBranch(0).value.isRune('image')).toBe(true);
+    expect(list(doc).deleteBranch(-1).ok).toBe(false);
+    expect(list(doc).deleteBranch(1.5).ok).toBe(false);
+    expect(list(doc).deleteBranch(5).ok).toBe(false);
   });
   test('named parents retain the literal token', () => {
     const jd = input();

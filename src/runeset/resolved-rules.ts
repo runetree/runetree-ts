@@ -9,6 +9,7 @@ import {fieldValidator} from "./rune-set-access.js";
 import {type IFieldValidator, type RuneProps, type RuneSetJD} from "../core/interfaces.js";
 import type {FieldConstraint} from "../core/constraints.js";
 import {RuneSet, StoredRuneSet, tryCreateRuneSet} from "../classes/rune-set.js";
+import {tryCreatePortableRuneSet} from "../io/portable-rune-set.js";
 import {type ChildKeys, VERSION} from "../core/statics.js";
 import {freezeRuneSet} from "../util/std-funcs.js";
 import {resultOk, RuneTreeErrorCode, ruleError} from "../util/error.js";
@@ -220,8 +221,9 @@ export interface ResolvedRuneSetRules<FreezeViews extends boolean = true> {
   validator(fieldId: number): IFieldValidator | undefined;
 }
 
+/** Assert a strict portable standalone RuneSet, including metadata and graph validity. */
 export function assertRuneSetJD(input: RuneSetJD): void {
-  new RuneSet(input);
+  tryCreatePortableRuneSet(input).unwrap();
 }
 
 export function resolveRuneSetRules(input: RuneSetJD | IRuneSet,

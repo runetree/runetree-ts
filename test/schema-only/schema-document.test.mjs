@@ -93,6 +93,28 @@ describe("schema-only documents", () => {
     expect(tryCreatePortableRuneTree(structuredClone(input)).ok).toBe(true);
   });
 
+  test.each(["text", "bytes"])("raw %s schema results stay canonical, deeply frozen and detached", mode => {
+    const input = requiredSchema();
+    input.lang = "fr-ca";
+    input.runeSet.fields[0].constraint = {enum: ["One", "One", "Two"]};
+    const text = JSON.stringify(input), bytes = new TextEncoder().encode(text);
+    const expected = exportSchemaDocument(tryLoadSchemaDocument(input).unwrap());
+    const schema = tryParseSchemaDocument(mode === "bytes" ? bytes : text).unwrap();
+    bytes.fill(0);
+    input.rtInfo.name = "caller changed";
+    input.runeSet.fields[0].constraint.enum.push("Caller");
+    expect(schema.document).toEqual(expected);
+    expect(schema.document.lang).toBe("fr-CA");
+    expect(schema.document.runeSet.fields[0].constraint.enum).toEqual(["One", "Two"]);
+    expect(Object.isFrozen(schema.document)).toBe(true);
+    expect(Object.isFrozen(schema.document.runeSet.fields[0].constraint.enum)).toBe(true);
+    const exported = exportSchemaDocument(schema);
+    exported.runeSet.fields[0].constraint.enum.push("Export changed");
+    expect(schema.document).toEqual(expected);
+    expect(tryParseSchemaDocument(JSON.stringify(expected)).unwrap().document).toEqual(expected);
+    expect(tryCreatePortableRuneTree(expected).ok).toBe(false); // Required roots still apply in data mode.
+  });
+
   test("accepts a required-root schema and still rejects it as instantiated data", () => {
     const input = requiredSchema(), before = structuredClone(input);
     const loaded = tryLoadSchemaDocument(input);
@@ -145,7 +167,7 @@ describe("schema-only documents", () => {
     }
     expect(tryLoadSchemaDocument(document([requiredFolder], [], [
       {id: 2, key: "title", type: "str", required: true},
-      {id: 3, key: "vec", type: "vec3", constraint: {}},
+      {id: 3, key: "vec", type: "vec3"},
       {id: 4, key: "tags", type: "ary-str", constraint: {enum: ["red", "blue"]}}
     ])).ok).toBe(true);
     const badInfo = optionalSchema();
@@ -156,15 +178,15 @@ describe("schema-only documents", () => {
     expect(populatedDangling.data).toHaveLength(1);
   });
 
-  test("preserves declaration presence, indexed children and document metadata", () => {
+  test("canonicalizes declaration defaults and preserves indexed children and document metadata", () => {
     const input = document([{...folder, minCount: 0, props: {label: "own"}}], []);
     input.runeSet.runes[0].parentIds = [0];
     const loaded = tryLoadSchemaDocument(input);
     expect(loaded.ok).toBe(true);
     const rune = loaded.value.document.runeSet.runes[0];
-    expect(rune.minCount).toBe(0);
+    expect(rune).not.toHaveProperty("minCount");
     expect(rune.props).toEqual({label: "own"});
-    expect(rune.parentIds).toEqual([0]);
+    expect(rune).not.toHaveProperty("parentIds");
     expect(loaded.value.document.runeSet).not.toHaveProperty("lang");
     expect(loaded.value.document.rtInfo).toEqual(input.rtInfo);
     expect(loaded.value.document.runeSet.rtInfo).toEqual(input.runeSet.rtInfo);

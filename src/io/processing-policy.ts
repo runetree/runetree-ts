@@ -39,17 +39,17 @@ export function resolveProcessingLimits(input?: Partial<RuneTreeProcessingLimits
     return DEFAULT_PROCESSING_LIMITS;
   }
   if (!input || typeof input !== "object" || getPrototypeOf(input) !== Object.prototype) {
-    processingRefusal("options.limits.shape", undefined);
+    throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.limits.shape");
   }
   const result = {...DEFAULT_PROCESSING_LIMITS};
   for (const key of Reflect.ownKeys(input)) {
     const descriptor = getOwnPropertyDescriptor(input, key);
     if (typeof key !== "string" || !keys.includes(<keyof RuneTreeProcessingLimits>key) || !isDataDescriptor(descriptor)) {
-      processingRefusal("options.limits.unknown", undefined);
+      throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.limits.unknown");
     }
     const name = <keyof RuneTreeProcessingLimits>key, value: unknown = descriptor.value;
     if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > PROCESSING_LIMIT_CEILINGS[name]) {
-      processingRefusal("options.limits.range", {name});
+      throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.limits.range", {name});
     }
     result[name] = value;
   }

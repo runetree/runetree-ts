@@ -10,7 +10,7 @@ export function assertSchemaIdentity(input: unknown, kind: "RuneTree" | "RuneSet
   if (!record || typeof record !== "object") {
     throw createValidError("schema.envelope", undefined, kind);
   }
-  const schema = kind === "RuneTree" ? RUNETREE_SCHEMA[0] : RUNE_SET_SCHEMA;
+  const schema = kind === "RuneTree" ? RUNETREE_SCHEMA : RUNE_SET_SCHEMA;
   if ((portable || hasOwn(record, "$id")) && record["$id"] !== schema) {
     throw createValidError("schema.id", undefined, kind + ".$id");
   }

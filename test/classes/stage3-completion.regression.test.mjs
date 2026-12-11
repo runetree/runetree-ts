@@ -15,7 +15,7 @@ const descriptionValid = ajv.compile(descriptionSchema), documentValid = ajv.com
 const now = Date.UTC(2030, 0, 1);
 beforeEach(() => {  vi.setSystemTime(now); });
 const unwrap = result => { if (!result.ok) throw result.error; return result.value; };
-const fresh = () => ({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("stage-three.rtj"), runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+const fresh = () => ({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("stage-three.rtj"), runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
   rtInfo: createInfoJD("stage_three_description"), fields: [{id: 2, key: "title", type: "str"}],
   runes: [{id: 1, name: "folder", fields: [2]}, {id: 2, name: "entry", parentIds: [1]}]
 }, data: [{rune: 1, stave: "record", title: "Value"}]});
@@ -118,11 +118,11 @@ for (const root of [false, true]) {
     const value = deletionInput(rule, root), doc = new Document(value);
     const siblings = root ? doc.data : doc.data[0][INTERNAL_CHILDREN], first = siblings[0], survivor = siblings[1], metadata = survivor.rtInfo;
     vi.setSystemTime(now + 1000);
-    expect(unwrap(doc.deleteBranch("/" + first.path))).toBe(first);
+    expect(unwrap(doc.deleteBranch(first.path))).toBe(first);
     expect(first.parent).toBeNull(); expect(first.index).toBe(0);
-    expect(unwrap(doc.getBranch("/" + survivor.path))).toBe(survivor); expect(survivor.index).toBe(0); expect(survivor.rtInfo).toEqual(metadata);
+    expect(unwrap(doc.getBranch(survivor.path))).toBe(survivor); expect(survivor.index).toBe(0); expect(survivor.rtInfo).toEqual(metadata);
     const before = doc[STORAGE_SNAPSHOT](), target = root ? doc : doc.data[0], pending = unwrap(root ? doc.prepareName() : target.prepareTitle());
-    expect(doc.deleteBranch("/" + survivor.path).ok).toBe(false); expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
+    expect(doc.deleteBranch(survivor.path).ok).toBe(false); expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
     unwrap(target.commit(pending)); reload(doc);
   });
   test(`root=${root}: final-structure rejection is atomic and preserves a pending plan`, () => {

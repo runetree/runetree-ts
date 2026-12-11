@@ -77,7 +77,7 @@ describe("Phase 1 Core Terminology & Types Cutover", () => {
     expect(tree).not.toHaveProperty("sdInfo");
     expect(root.getKey("title").value).toBe("Root Folder");
 
-    const addResult = tree.addData("/root", {rune: 1, stave: "subfolder", title: "Nested"});
+    const addResult = tree.addBranch("/root", {rune: 1, stave: "subfolder", title: "Nested"});
     expect(addResult.ok).toBe(true);
     expect(root.hasBranches).toBe(true);
     expect(root.branches).toHaveLength(1);
@@ -145,7 +145,7 @@ describe("Phase 1 Core Terminology & Types Cutover", () => {
         return new CustomNode(data, rune, parent);
       }
       restore(snapshot) {
-        return this.prepareRestoreDocumentWithInsertions(snapshot, [{path: "record", node: this.data[0]}]);
+        return this.prepareRestoreDocumentWithInsertions(snapshot, [{path: "/record", node: this.data[0]}]);
       }
     }
     const tree = new CustomTree({

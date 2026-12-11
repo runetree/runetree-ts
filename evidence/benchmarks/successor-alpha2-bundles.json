@@ -1,0 +1,2538 @@
+{
+  "generatedAt": "2026-12-08T14:05:43.984Z",
+  "package": "runetree",
+  "version": "0.9.4-alpha.2",
+  "integrity": "sha512-SeqVzc6bi66RM1EUtAfAXgqmHEwkDZXO1ZYi6G/fxurNquNqVMd05c0gkVRU2jgAFNBRwzRksl0B1u2TWLQCmw==",
+  "resolved": "file:///C:/_work/code/_github_runetree/_tarballs/run-NmiBCH/runetree-0.9.4-alpha.2.tgz",
+  "packageDistSha256": "5b84bd44871afb82c102ad2639210b1f63c336bc1f8840cd3942900853bb3d48",
+  "lockfileSha256": "697ff3a63fe18208ffcd6fb8da101c8a604e03b60a06829ef740900a40902049",
+  "tools": {
+    "vite": "8.3.8",
+    "rolldown": "1.2.19",
+    "typescript": "6.0.3",
+    "playwright": "1.60.0"
+  },
+  "node": "v24.16.0",
+  "platform": "win32-x64",
+  "cpu": "AMD Ryzen 7 5825U with Radeon Graphics         ",
+  "settings": {
+    "target": "es2022",
+    "minify": "oxc",
+    "sourcemap": false,
+    "modulePreloadPolyfill": false,
+    "base": "./",
+    "packageSideEffects": [
+      "./dist/global/native.js"
+    ],
+    "compression": "Each emitted JS asset compressed separately: gzip level 9, Brotli quality 11. HTML/CSS excluded."
+  },
+  "sourceHashes": [
+    {
+      "path": "package.json",
+      "sha256": "836fa0a129d83e62dfc960005a3125e532298b3130b7a7ff7bf39a9df277e8ed"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "697ff3a63fe18208ffcd6fb8da101c8a604e03b60a06829ef740900a40902049"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "05d8a356a423d1f63074b009964828c2f97d9fc24ab0126e7a2a0c612eaa8af4"
+    },
+    {
+      "path": "vite.config.mjs",
+      "sha256": "c2fb86e6041d624bdb26aadc2c795e67e7f21aaef4b82cb67603ada0fb726363"
+    },
+    {
+      "path": "index.html",
+      "sha256": "593406149c27af9f3274024dfa993f0da27cdd0a8a245753ce139b6ac4416a54"
+    },
+    {
+      "path": "main.ts",
+      "sha256": "8a6242469806c2cb49ac11c4f770329b9d809cf3876d256721ef65147c971057"
+    },
+    {
+      "path": "small.ts",
+      "sha256": "c4d606397a6553de4fec8d1ce6a30865f37097dfc0619b996e93113aec872399"
+    },
+    {
+      "path": "full.ts",
+      "sha256": "5ee204f905b8701f43649c1413f2531762dec8dea80398536ba4b2161f0a25d9"
+    },
+    {
+      "path": "measure.mjs",
+      "sha256": "616c1463e72aa8e6e1c275aa1bb88713e0a11aeb478ab31f9be096b835e26127"
+    },
+    {
+      "path": "verify-browser.mjs",
+      "sha256": "743a530b06b9caa3af628d2a468628c825063c68762edeb638c5fb84c7ef7c81"
+    }
+  ],
+  "variants": [
+    {
+      "mode": "small",
+      "assets": [
+        {
+          "path": "assets/small-D3ZehDCB.js",
+          "sha256": "121b29111cbe6ccf558fb802869a9e2fcfbfe9152cb58f296fd9833c55ba48ab",
+          "rawBytes": 130524,
+          "gzipBytes": 39683,
+          "brotliBytes": 35214
+        }
+      ],
+      "totals": {
+        "rawBytes": 130524,
+        "gzipBytes": 39683,
+        "brotliBytes": 35214
+      },
+      "retainedModules": [
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/aliases.js",
+          "renderedLength": 226,
+          "renderedExports": [
+            "getPrototypeOf",
+            "objectKeys",
+            "defineProperty",
+            "getOwnPropertyDescriptor",
+            "hasOwn",
+            "objectEntries",
+            "freeze",
+            "isFrozen",
+            "isArray"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/internal.js",
+          "renderedLength": 1650,
+          "renderedExports": [
+            "STORAGE_SNAPSHOT",
+            "STORAGE_EQUAL",
+            "INTERNAL_ADD_CHILD",
+            "INTERNAL_CHILDREN",
+            "INTERNAL_ASSERT_CHILD_INDEX",
+            "STORED_INPUT",
+            "INTERNAL_PARENT_REF",
+            "INTERNAL_CHILD_INDEX",
+            "isStorageInstance",
+            "INTERNAL_DEPTH",
+            "hasOwnInputKeys",
+            "STORAGE_ASSERT",
+            "storageConstructor"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/statics.js",
+          "renderedLength": 1913,
+          "renderedExports": [
+            "RuneClass",
+            "DATA_PATH_MAX",
+            "RuneFieldType",
+            "RUNETREE_SCHEMA",
+            "ROOT_RUNE_NAME",
+            "INDEXED_STAVE_PREFIX",
+            "DATAJD_WORDS",
+            "TIMESTAMP_MS_MAX",
+            "PROTOTYPE_NAMES",
+            "RUNE_SET_SCHEMA",
+            "RESTRICT_WORDS",
+            "GRAPH_ZERO",
+            "BASE_FIELDS",
+            "RUNESET_LIMITS",
+            "SYS_RESERVED"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/error.js",
+          "renderedLength": 3860,
+          "renderedExports": [
+            "ruleError",
+            "excerpt",
+            "ruleMessage",
+            "RuneTreeError",
+            "RuneTreeErrorCode",
+            "resultError",
+            "resultErrorOrThrow",
+            "validateCheck",
+            "resultOk",
+            "createValidError"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/schema-identity.js",
+          "renderedLength": 458,
+          "renderedExports": [
+            "assertSchemaIdentity"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/rtj-data.js",
+          "renderedLength": 704,
+          "renderedExports": [
+            "normalizeDataInput",
+            "assertRTData",
+            "dataToRTJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/regex.js",
+          "renderedLength": 1807,
+          "renderedExports": [
+            "getRegEx"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/document-path.js",
+          "renderedLength": 618,
+          "renderedExports": [
+            "documentPath"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/restoration-state.js",
+          "renderedLength": 174,
+          "renderedExports": [
+            "restorationOwners",
+            "nodeRestorers"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/value-checks.js",
+          "renderedLength": 952,
+          "renderedExports": [
+            "isOrdinaryPrimitive",
+            "isDataDescriptor",
+            "isFiniteNumber",
+            "hasCodePointLength",
+            "isArrayIndex",
+            "isContainerPrototype"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-policy.js",
+          "renderedLength": 1700,
+          "renderedExports": [
+            "PROCESSING_LIMIT_CEILINGS",
+            "processingRefusal",
+            "DEFAULT_PROCESSING_LIMITS",
+            "resolveProcessingLimits",
+            "checkTotals"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-traversal.js",
+          "renderedLength": 5061,
+          "renderedExports": [
+            "DESCRIPTION_PROCESSING",
+            "preflightJsonText",
+            "measureProcessing"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-submitted.js",
+          "renderedLength": 3245,
+          "renderedExports": [
+            "snapshotSubmitted"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-limits.js",
+          "renderedLength": 7132,
+          "renderedExports": [
+            "trackSavepointMembers",
+            "bindProcessing",
+            "detachPreflighted",
+            "preflightDocument",
+            "limitsFor",
+            "attachedTree",
+            "bindInitialLimits",
+            "preflightRuneSet",
+            "prepareBudget",
+            "prepareReplacementBudget",
+            "BATCH_INPUT_KEYS",
+            "preflightBatch",
+            "captureProcessingSavepoint"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/std-funcs.js",
+          "renderedLength": 5933,
+          "renderedExports": [
+            "cloneJson",
+            "freezeRuneSet",
+            "isLanguage",
+            "normalizeLanguage",
+            "isPlainRecord",
+            "isEmptyValue",
+            "isNil",
+            "jsonEqual",
+            "findIndexByKey",
+            "makeIndexedStave",
+            "getFromCoreArray",
+            "UUID",
+            "hasOwnKey",
+            "isObjectOrFunction"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structural-trust.js",
+          "renderedLength": 1280,
+          "renderedExports": [
+            "registerStructuralSurface",
+            "nativeStructuralViews"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-access.js",
+          "renderedLength": 3407,
+          "renderedExports": [
+            "editableRuneKeys",
+            "unchangedRuneSet",
+            "registerRuneSetSurface",
+            "assertRuneSetReuse",
+            "assertPropertyMap",
+            "isSharedRuneSet",
+            "registerRuneAccess",
+            "markSharedRuneSet",
+            "runeField",
+            "fieldValidator",
+            "ownedRuneSetInput",
+            "registerFieldAccess",
+            "recordRuneSetSnapshot"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-state.js",
+          "renderedLength": 1282,
+          "renderedExports": [
+            "trees",
+            "handlers",
+            "captureSubtree",
+            "revisions",
+            "recorders",
+            "hasTreeListeners",
+            "locationOf",
+            "lookup",
+            "changed",
+            "staves",
+            "advanceRevision",
+            "route",
+            "scopes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-delivery.js",
+          "renderedLength": 2783,
+          "renderedExports": [
+            "commitObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/mutation-snapshot.js",
+          "renderedLength": 580,
+          "renderedExports": [
+            "freezeSnapshot",
+            "attachLazySnapshot"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-restoration.js",
+          "renderedLength": 3076,
+          "renderedExports": [
+            "captureRestorationObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-mutation.js",
+          "renderedLength": 5395,
+          "renderedExports": [
+            "captureMutationObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation.js",
+          "renderedLength": 2622,
+          "renderedExports": [
+            "setCommitRecorder",
+            "subscribeTree",
+            "subscribeStave",
+            "setObservationErrorHandler",
+            "pendingTransactionEffects",
+            "hasPendingEffectiveChange",
+            "beginTreeObservation",
+            "inTreeObservationScope"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/storage-commit.js",
+          "renderedLength": 1626,
+          "renderedExports": [
+            "commitStorageMutation",
+            "registerDocumentMetadataHooks",
+            "registerMutationCommit"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/mutations.js",
+          "renderedLength": 1799,
+          "renderedExports": [
+            "RuneMutation",
+            "advanceMutationVersion",
+            "prepareOwnedMutation",
+            "commitMutation",
+            "mutationGuard",
+            "publishMutation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/validators.js",
+          "renderedLength": 4489,
+          "renderedExports": [
+            "isInfoName",
+            "isRecordInfoName",
+            "isInfoDate",
+            "preInputValidator",
+            "builtinInput",
+            "isArrayWithLen",
+            "autoFailValidator",
+            "isInfo",
+            "childTreeDepth",
+            "isRuneStoreValue"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/definition-rules.js",
+          "renderedLength": 1328,
+          "renderedExports": [
+            "isChildKeys",
+            "FIELD_INPUT_KEYS",
+            "countsConflict",
+            "MAX_FIELD_ID",
+            "MAX_RUNE_ID",
+            "isCountValue",
+            "RUNE_KEYS",
+            "RUNE_REFERENCE_LIMITS",
+            "MAX_COUNT_VALUE",
+            "FIELD_KEYS",
+            "RUNE_SET_KEYS",
+            "RUNE_INPUT_KEYS"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-limits.js",
+          "renderedLength": 2165,
+          "renderedExports": [
+            "assertRuneSetCounts",
+            "assertPropertyBounds",
+            "hasRuneSetStringLength",
+            "isStructuralId",
+            "assertRuneBounds"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/primitive-collections.js",
+          "renderedLength": 1288,
+          "renderedExports": [
+            "createObjCheck"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/field-types.js",
+          "renderedLength": 6874,
+          "renderedExports": [
+            "isFieldKey",
+            "isBool",
+            "isStave",
+            "createNumCheck",
+            "uint32Max",
+            "isIntArray",
+            "fieldTypeChecks",
+            "fixedEnumChoices",
+            "RuneDefaultTypes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/restrict.js",
+          "renderedLength": 7419,
+          "renderedExports": [
+            "validateRecordIdentity",
+            "assertRuneStructureOptions",
+            "assertDataKeys",
+            "assertConstraintCompatible",
+            "childCardinalityError",
+            "isConstraintObj",
+            "assertFieldRequiredRule",
+            "assertCoreSD",
+            "assertAllowedKeys"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/verify.js",
+          "renderedLength": 1877,
+          "renderedExports": [
+            "initInfo",
+            "hasSeqIds",
+            "hasUniqKeys",
+            "cloneJsonExact"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/data-definition.js",
+          "renderedLength": 1202,
+          "renderedExports": [
+            "assertDataJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data-fields.js",
+          "renderedLength": 2600,
+          "renderedExports": [
+            "cloneFieldValue",
+            "snapshotBatch",
+            "validateFields"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/structural-authority.js",
+          "renderedLength": 2019,
+          "renderedExports": [
+            "currentAuthorityLimits",
+            "assertStructuralGrant",
+            "StructuralAuthorityScope",
+            "runWithStructuralAuthority",
+            "grantCurrentScope",
+            "revokeStructuralAuthority"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/restoration.js",
+          "renderedLength": 1062,
+          "renderedExports": [
+            "prepareRestoration",
+            "commitRestoration"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/node-relocation.js",
+          "renderedLength": 6594,
+          "renderedExports": [
+            "structuralCandidate"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structure.js",
+          "renderedLength": 9353,
+          "renderedExports": [
+            "builtinStructure",
+            "RuneStructure",
+            "builtinStructureCurrent",
+            "incrementalStructure"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structural-validation.js",
+          "renderedLength": 1135,
+          "renderedExports": [
+            "validateNativeStructuralTarget"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/immutables.js",
+          "renderedLength": 2609,
+          "renderedExports": [
+            "isBlankInfo",
+            "normKeyProps",
+            "normFieldJD",
+            "copyFieldsJD",
+            "copyInfoJD",
+            "createStubInfoJD",
+            "createInfoJD",
+            "normEntityJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/node-factory.js",
+          "renderedLength": 1626,
+          "renderedExports": [
+            "candidateGuard",
+            "constructFreshNode",
+            "localNodeInput"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/draft.js",
+          "renderedLength": 2007,
+          "renderedExports": [
+            "RuneTreeDraft",
+            "closeDraft"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/instance-checks.js",
+          "renderedLength": 249,
+          "renderedExports": [
+            "assertInstance"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/class-interfaces.js",
+          "renderedLength": 125,
+          "renderedExports": [
+            "asStoredRuneValidator"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/constraints.js",
+          "renderedLength": 5627,
+          "renderedExports": [
+            "compileConstraints",
+            "compileFixedType"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builtin-types.js",
+          "renderedLength": 760,
+          "renderedExports": [
+            "createBuiltinTypeRegistry",
+            "getBuiltinValidator",
+            "resolveBuiltinType",
+            "newBaseFields"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/constraint-consistency.js",
+          "renderedLength": 4823,
+          "renderedExports": [
+            "assertConstraintSatisfiable"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/definition-validation.js",
+          "renderedLength": 5940,
+          "renderedExports": [
+            "assertRuneSetDefinition",
+            "assertRuneDefinition",
+            "assertFieldDefinition",
+            "assertDefinitionJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/rtj-rune-set.js",
+          "renderedLength": 1196,
+          "renderedExports": [
+            "assertRTJField",
+            "assertRTJRune",
+            "assertRTJRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-identity.js",
+          "renderedLength": 642,
+          "renderedExports": [
+            "initializeRuneSetIdentity",
+            "assertRuneSetInstance",
+            "isRuneSetInstance"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-graph.js",
+          "renderedLength": 6846,
+          "renderedExports": [
+            "normalizeRuneFieldReferences",
+            "assertNoRequiredCycles",
+            "assignSdProps",
+            "sortUniqueRuneReferences",
+            "getParentProps",
+            "assertNoCycles",
+            "finishRuneSetGraph",
+            "extendRuneKeys",
+            "assertRuneSetGraph",
+            "normalizeRuneReferences",
+            "resolveRuneProps",
+            "assertRunesIdentity"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-normalization.js",
+          "renderedLength": 647,
+          "renderedExports": [
+            "finalizeRuneSetDefinitions"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune.js",
+          "renderedLength": 8859,
+          "renderedExports": [
+            "normalizeRuneInput",
+            "StoredRune",
+            "buildStoredRune",
+            "Rune"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune-field.js",
+          "renderedLength": 4103,
+          "renderedExports": [
+            "RuneField",
+            "StoredRuneField",
+            "normalizeFieldInput",
+            "buildStoredField"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune-set.js",
+          "renderedLength": 14692,
+          "renderedExports": [
+            "RuneSet",
+            "tryCreateStoredRuneSet",
+            "finalizeRuneSet",
+            "normalizeRuneSetInput",
+            "StoredRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/field-candidate.js",
+          "renderedLength": 557,
+          "renderedExports": [
+            "prepareFieldMutation",
+            "preparePrivateFieldMutation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/query.js",
+          "renderedLength": 396,
+          "renderedExports": [
+            "findNode",
+            "filterNodes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data-branches.js",
+          "renderedLength": 1979,
+          "renderedExports": [
+            "buildChildIndex",
+            "reIndexRuneData",
+            "childIndexChecksEnabled",
+            "verifyChildIndex",
+            "validateDelete"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data.js",
+          "renderedLength": 32816,
+          "renderedExports": [
+            "StoredRuneData",
+            "RuneData"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-expect.js",
+          "renderedLength": 10583,
+          "renderedExports": [
+            "createExpectedDocument",
+            "hasExpectOptions"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/runetree.js",
+          "renderedLength": 38430,
+          "renderedExports": [
+            "StoredRuneTree",
+            "tryCreateStoredRuneTree",
+            "tryCreateRuneTree",
+            "RuneTree"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/portable-representation.js",
+          "renderedLength": 5889,
+          "renderedExports": [
+            "portableRepresentation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/strict-json.js",
+          "renderedLength": 980,
+          "renderedExports": [
+            "parseStrictJson"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/portable-file.js",
+          "renderedLength": 4642,
+          "renderedExports": [
+            "tryValidatePortableRuneTree"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "./small.ts",
+          "renderedLength": 85,
+          "renderedExports": [],
+          "moduleSideEffects": null
+        }
+      ],
+      "nativeInitialization": []
+    },
+    {
+      "mode": "editor",
+      "assets": [
+        {
+          "path": "assets/index-CnLIjx6W.js",
+          "sha256": "a5958a23f384b4ab15a865975b8810b23df2b3e2e51fc4769541c1e4a20887bf",
+          "rawBytes": 139895,
+          "gzipBytes": 42770,
+          "brotliBytes": 37817
+        }
+      ],
+      "totals": {
+        "rawBytes": 139895,
+        "gzipBytes": 42770,
+        "brotliBytes": 37817
+      },
+      "retainedModules": [
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/aliases.js",
+          "renderedLength": 226,
+          "renderedExports": [
+            "getPrototypeOf",
+            "objectKeys",
+            "defineProperty",
+            "getOwnPropertyDescriptor",
+            "hasOwn",
+            "objectEntries",
+            "freeze",
+            "isFrozen",
+            "isArray"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/internal.js",
+          "renderedLength": 1650,
+          "renderedExports": [
+            "STORAGE_SNAPSHOT",
+            "STORAGE_EQUAL",
+            "INTERNAL_ADD_CHILD",
+            "INTERNAL_CHILDREN",
+            "INTERNAL_ASSERT_CHILD_INDEX",
+            "STORED_INPUT",
+            "INTERNAL_PARENT_REF",
+            "INTERNAL_CHILD_INDEX",
+            "isStorageInstance",
+            "INTERNAL_DEPTH",
+            "hasOwnInputKeys",
+            "STORAGE_ASSERT",
+            "storageConstructor"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/statics.js",
+          "renderedLength": 1913,
+          "renderedExports": [
+            "RuneClass",
+            "DATA_PATH_MAX",
+            "RuneFieldType",
+            "RUNETREE_SCHEMA",
+            "ROOT_RUNE_NAME",
+            "INDEXED_STAVE_PREFIX",
+            "DATAJD_WORDS",
+            "TIMESTAMP_MS_MAX",
+            "PROTOTYPE_NAMES",
+            "RUNE_SET_SCHEMA",
+            "RESTRICT_WORDS",
+            "GRAPH_ZERO",
+            "BASE_FIELDS",
+            "RUNESET_LIMITS",
+            "SYS_RESERVED"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/error.js",
+          "renderedLength": 3860,
+          "renderedExports": [
+            "ruleError",
+            "excerpt",
+            "ruleMessage",
+            "RuneTreeError",
+            "RuneTreeErrorCode",
+            "resultError",
+            "resultErrorOrThrow",
+            "validateCheck",
+            "resultOk",
+            "createValidError"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/schema-identity.js",
+          "renderedLength": 458,
+          "renderedExports": [
+            "assertSchemaIdentity"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/rtj-data.js",
+          "renderedLength": 704,
+          "renderedExports": [
+            "normalizeDataInput",
+            "assertRTData",
+            "dataToRTJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/regex.js",
+          "renderedLength": 1807,
+          "renderedExports": [
+            "getRegEx"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/document-path.js",
+          "renderedLength": 618,
+          "renderedExports": [
+            "documentPath"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/restoration-state.js",
+          "renderedLength": 174,
+          "renderedExports": [
+            "restorationOwners",
+            "nodeRestorers"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/value-checks.js",
+          "renderedLength": 952,
+          "renderedExports": [
+            "isOrdinaryPrimitive",
+            "isDataDescriptor",
+            "isFiniteNumber",
+            "hasCodePointLength",
+            "isArrayIndex",
+            "isContainerPrototype"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-policy.js",
+          "renderedLength": 1700,
+          "renderedExports": [
+            "PROCESSING_LIMIT_CEILINGS",
+            "processingRefusal",
+            "DEFAULT_PROCESSING_LIMITS",
+            "resolveProcessingLimits",
+            "checkTotals"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-traversal.js",
+          "renderedLength": 5061,
+          "renderedExports": [
+            "DESCRIPTION_PROCESSING",
+            "preflightJsonText",
+            "measureProcessing"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-submitted.js",
+          "renderedLength": 3245,
+          "renderedExports": [
+            "snapshotSubmitted"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-limits.js",
+          "renderedLength": 7132,
+          "renderedExports": [
+            "trackSavepointMembers",
+            "bindProcessing",
+            "detachPreflighted",
+            "preflightDocument",
+            "limitsFor",
+            "attachedTree",
+            "bindInitialLimits",
+            "preflightRuneSet",
+            "prepareBudget",
+            "prepareReplacementBudget",
+            "BATCH_INPUT_KEYS",
+            "preflightBatch",
+            "captureProcessingSavepoint"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/std-funcs.js",
+          "renderedLength": 5933,
+          "renderedExports": [
+            "cloneJson",
+            "freezeRuneSet",
+            "isLanguage",
+            "normalizeLanguage",
+            "isPlainRecord",
+            "isEmptyValue",
+            "isNil",
+            "jsonEqual",
+            "findIndexByKey",
+            "makeIndexedStave",
+            "getFromCoreArray",
+            "UUID",
+            "hasOwnKey",
+            "isObjectOrFunction"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structural-trust.js",
+          "renderedLength": 1280,
+          "renderedExports": [
+            "registerStructuralSurface",
+            "nativeStructuralViews"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-access.js",
+          "renderedLength": 3407,
+          "renderedExports": [
+            "editableRuneKeys",
+            "unchangedRuneSet",
+            "registerRuneSetSurface",
+            "assertRuneSetReuse",
+            "assertPropertyMap",
+            "isSharedRuneSet",
+            "registerRuneAccess",
+            "markSharedRuneSet",
+            "runeField",
+            "fieldValidator",
+            "ownedRuneSetInput",
+            "registerFieldAccess",
+            "recordRuneSetSnapshot"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-state.js",
+          "renderedLength": 1282,
+          "renderedExports": [
+            "trees",
+            "handlers",
+            "captureSubtree",
+            "revisions",
+            "recorders",
+            "hasTreeListeners",
+            "locationOf",
+            "lookup",
+            "changed",
+            "staves",
+            "advanceRevision",
+            "route",
+            "scopes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-delivery.js",
+          "renderedLength": 2783,
+          "renderedExports": [
+            "commitObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/mutation-snapshot.js",
+          "renderedLength": 580,
+          "renderedExports": [
+            "freezeSnapshot",
+            "attachLazySnapshot"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-restoration.js",
+          "renderedLength": 3076,
+          "renderedExports": [
+            "captureRestorationObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-mutation.js",
+          "renderedLength": 5395,
+          "renderedExports": [
+            "captureMutationObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation.js",
+          "renderedLength": 2622,
+          "renderedExports": [
+            "setCommitRecorder",
+            "subscribeTree",
+            "subscribeStave",
+            "setObservationErrorHandler",
+            "pendingTransactionEffects",
+            "hasPendingEffectiveChange",
+            "beginTreeObservation",
+            "inTreeObservationScope"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/storage-commit.js",
+          "renderedLength": 1626,
+          "renderedExports": [
+            "commitStorageMutation",
+            "registerDocumentMetadataHooks",
+            "registerMutationCommit"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/mutations.js",
+          "renderedLength": 1799,
+          "renderedExports": [
+            "RuneMutation",
+            "advanceMutationVersion",
+            "prepareOwnedMutation",
+            "commitMutation",
+            "mutationGuard",
+            "publishMutation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/validators.js",
+          "renderedLength": 4489,
+          "renderedExports": [
+            "isInfoName",
+            "isRecordInfoName",
+            "isInfoDate",
+            "preInputValidator",
+            "builtinInput",
+            "isArrayWithLen",
+            "autoFailValidator",
+            "isInfo",
+            "childTreeDepth",
+            "isRuneStoreValue"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/definition-rules.js",
+          "renderedLength": 1328,
+          "renderedExports": [
+            "isChildKeys",
+            "FIELD_INPUT_KEYS",
+            "countsConflict",
+            "MAX_FIELD_ID",
+            "MAX_RUNE_ID",
+            "isCountValue",
+            "RUNE_KEYS",
+            "RUNE_REFERENCE_LIMITS",
+            "MAX_COUNT_VALUE",
+            "FIELD_KEYS",
+            "RUNE_SET_KEYS",
+            "RUNE_INPUT_KEYS"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-limits.js",
+          "renderedLength": 2165,
+          "renderedExports": [
+            "assertRuneSetCounts",
+            "assertPropertyBounds",
+            "hasRuneSetStringLength",
+            "isStructuralId",
+            "assertRuneBounds"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/primitive-collections.js",
+          "renderedLength": 1288,
+          "renderedExports": [
+            "createObjCheck"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/field-types.js",
+          "renderedLength": 6874,
+          "renderedExports": [
+            "isFieldKey",
+            "isBool",
+            "isStave",
+            "createNumCheck",
+            "uint32Max",
+            "isIntArray",
+            "fieldTypeChecks",
+            "fixedEnumChoices",
+            "RuneDefaultTypes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/restrict.js",
+          "renderedLength": 7419,
+          "renderedExports": [
+            "validateRecordIdentity",
+            "assertRuneStructureOptions",
+            "assertDataKeys",
+            "assertConstraintCompatible",
+            "childCardinalityError",
+            "isConstraintObj",
+            "assertFieldRequiredRule",
+            "assertCoreSD",
+            "assertAllowedKeys"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/verify.js",
+          "renderedLength": 1877,
+          "renderedExports": [
+            "initInfo",
+            "hasSeqIds",
+            "hasUniqKeys",
+            "cloneJsonExact"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/data-definition.js",
+          "renderedLength": 1202,
+          "renderedExports": [
+            "assertDataJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data-fields.js",
+          "renderedLength": 2600,
+          "renderedExports": [
+            "cloneFieldValue",
+            "snapshotBatch",
+            "validateFields"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/structural-authority.js",
+          "renderedLength": 2019,
+          "renderedExports": [
+            "currentAuthorityLimits",
+            "assertStructuralGrant",
+            "StructuralAuthorityScope",
+            "runWithStructuralAuthority",
+            "grantCurrentScope",
+            "revokeStructuralAuthority"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/restoration.js",
+          "renderedLength": 1062,
+          "renderedExports": [
+            "prepareRestoration",
+            "commitRestoration"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/node-relocation.js",
+          "renderedLength": 6594,
+          "renderedExports": [
+            "structuralCandidate"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structure.js",
+          "renderedLength": 9353,
+          "renderedExports": [
+            "builtinStructure",
+            "RuneStructure",
+            "builtinStructureCurrent",
+            "incrementalStructure"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structural-validation.js",
+          "renderedLength": 1135,
+          "renderedExports": [
+            "validateNativeStructuralTarget"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/immutables.js",
+          "renderedLength": 2609,
+          "renderedExports": [
+            "isBlankInfo",
+            "normKeyProps",
+            "normFieldJD",
+            "copyFieldsJD",
+            "copyInfoJD",
+            "createStubInfoJD",
+            "createInfoJD",
+            "normEntityJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/node-factory.js",
+          "renderedLength": 1626,
+          "renderedExports": [
+            "candidateGuard",
+            "constructFreshNode",
+            "localNodeInput"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/draft.js",
+          "renderedLength": 2007,
+          "renderedExports": [
+            "RuneTreeDraft",
+            "closeDraft"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/instance-checks.js",
+          "renderedLength": 249,
+          "renderedExports": [
+            "assertInstance"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/class-interfaces.js",
+          "renderedLength": 125,
+          "renderedExports": [
+            "asStoredRuneValidator"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/constraints.js",
+          "renderedLength": 5631,
+          "renderedExports": [
+            "compileConstraints",
+            "compileFixedType"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builtin-types.js",
+          "renderedLength": 760,
+          "renderedExports": [
+            "createBuiltinTypeRegistry",
+            "getBuiltinValidator",
+            "resolveBuiltinType",
+            "newBaseFields"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/constraint-consistency.js",
+          "renderedLength": 4827,
+          "renderedExports": [
+            "assertConstraintSatisfiable"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/definition-validation.js",
+          "renderedLength": 5940,
+          "renderedExports": [
+            "assertRuneSetDefinition",
+            "assertRuneDefinition",
+            "assertFieldDefinition",
+            "assertDefinitionJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/rtj-rune-set.js",
+          "renderedLength": 1196,
+          "renderedExports": [
+            "assertRTJField",
+            "assertRTJRune",
+            "assertRTJRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-identity.js",
+          "renderedLength": 642,
+          "renderedExports": [
+            "initializeRuneSetIdentity",
+            "assertRuneSetInstance",
+            "isRuneSetInstance"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-graph.js",
+          "renderedLength": 6846,
+          "renderedExports": [
+            "normalizeRuneFieldReferences",
+            "assertNoRequiredCycles",
+            "assignSdProps",
+            "sortUniqueRuneReferences",
+            "getParentProps",
+            "assertNoCycles",
+            "finishRuneSetGraph",
+            "extendRuneKeys",
+            "assertRuneSetGraph",
+            "normalizeRuneReferences",
+            "resolveRuneProps",
+            "assertRunesIdentity"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-normalization.js",
+          "renderedLength": 647,
+          "renderedExports": [
+            "finalizeRuneSetDefinitions"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune.js",
+          "renderedLength": 8859,
+          "renderedExports": [
+            "normalizeRuneInput",
+            "StoredRune",
+            "buildStoredRune",
+            "Rune"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune-field.js",
+          "renderedLength": 4105,
+          "renderedExports": [
+            "RuneField",
+            "StoredRuneField",
+            "normalizeFieldInput",
+            "buildStoredField"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune-set.js",
+          "renderedLength": 14692,
+          "renderedExports": [
+            "RuneSet",
+            "tryCreateStoredRuneSet",
+            "finalizeRuneSet",
+            "normalizeRuneSetInput",
+            "StoredRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/field-candidate.js",
+          "renderedLength": 557,
+          "renderedExports": [
+            "prepareFieldMutation",
+            "preparePrivateFieldMutation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/query.js",
+          "renderedLength": 396,
+          "renderedExports": [
+            "findNode",
+            "filterNodes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data-branches.js",
+          "renderedLength": 1979,
+          "renderedExports": [
+            "buildChildIndex",
+            "reIndexRuneData",
+            "childIndexChecksEnabled",
+            "verifyChildIndex",
+            "validateDelete"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data.js",
+          "renderedLength": 32816,
+          "renderedExports": [
+            "StoredRuneData",
+            "RuneData"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-expect.js",
+          "renderedLength": 10597,
+          "renderedExports": [
+            "createExpectedDocument",
+            "hasExpectOptions"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/runetree.js",
+          "renderedLength": 38430,
+          "renderedExports": [
+            "StoredRuneTree",
+            "tryCreateStoredRuneTree",
+            "tryCreateRuneTree",
+            "RuneTree"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/portable-representation.js",
+          "renderedLength": 5889,
+          "renderedExports": [
+            "portableRepresentation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/strict-json.js",
+          "renderedLength": 980,
+          "renderedExports": [
+            "parseStrictJson"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/portable-file.js",
+          "renderedLength": 4628,
+          "renderedExports": [
+            "tryParsePortableRuneTree"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder-rules.js",
+          "renderedLength": 356,
+          "renderedExports": [
+            "BUILDER_RULES"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder-constraints.js",
+          "renderedLength": 3961,
+          "renderedExports": [
+            "normalizeFieldType",
+            "compileConstraints"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder-declarations.js",
+          "renderedLength": 8491,
+          "renderedExports": [
+            "compileRuneEntries"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder.js",
+          "renderedLength": 324,
+          "renderedExports": [
+            "defineRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "./main.ts",
+          "renderedLength": 4356,
+          "renderedExports": [],
+          "moduleSideEffects": true
+        }
+      ],
+      "nativeInitialization": []
+    },
+    {
+      "mode": "full",
+      "assets": [
+        {
+          "path": "assets/full-BZBLU9Tm.js",
+          "sha256": "0d3f98681dec61649937c680244484ba852219a362a26973668364408e744392",
+          "rawBytes": 141162,
+          "gzipBytes": 42702,
+          "brotliBytes": 37684
+        }
+      ],
+      "totals": {
+        "rawBytes": 141162,
+        "gzipBytes": 42702,
+        "brotliBytes": 37684
+      },
+      "retainedModules": [
+        {
+          "id": "\u0000rolldown/runtime.js",
+          "renderedLength": 328,
+          "renderedExports": [
+            "__defProp",
+            "__exportAll"
+          ]
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/aliases.js",
+          "renderedLength": 226,
+          "renderedExports": [
+            "getPrototypeOf",
+            "objectKeys",
+            "defineProperty",
+            "getOwnPropertyDescriptor",
+            "hasOwn",
+            "objectEntries",
+            "freeze",
+            "isFrozen",
+            "isArray"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/internal.js",
+          "renderedLength": 1650,
+          "renderedExports": [
+            "STORAGE_SNAPSHOT",
+            "STORAGE_EQUAL",
+            "INTERNAL_ADD_CHILD",
+            "INTERNAL_CHILDREN",
+            "INTERNAL_ASSERT_CHILD_INDEX",
+            "STORED_INPUT",
+            "INTERNAL_PARENT_REF",
+            "INTERNAL_CHILD_INDEX",
+            "isStorageInstance",
+            "INTERNAL_DEPTH",
+            "hasOwnInputKeys",
+            "STORAGE_ASSERT",
+            "storageConstructor"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/statics.js",
+          "renderedLength": 1944,
+          "renderedExports": [
+            "RuneClass",
+            "DATA_PATH_MAX",
+            "RuneFieldType",
+            "RUNETREE_SCHEMA",
+            "ROOT_RUNE_NAME",
+            "INDEXED_STAVE_PREFIX",
+            "DATAJD_WORDS",
+            "TIMESTAMP_MS_MAX",
+            "PROTOTYPE_NAMES",
+            "RUNE_SET_SCHEMA",
+            "RESTRICT_WORDS",
+            "GRAPH_ZERO",
+            "BASE_FIELDS",
+            "VERSION",
+            "RUNESET_LIMITS",
+            "SYS_RESERVED"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/error.js",
+          "renderedLength": 3860,
+          "renderedExports": [
+            "ruleError",
+            "excerpt",
+            "ruleMessage",
+            "RuneTreeError",
+            "RuneTreeErrorCode",
+            "resultError",
+            "resultErrorOrThrow",
+            "validateCheck",
+            "resultOk",
+            "createValidError"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/schema-identity.js",
+          "renderedLength": 458,
+          "renderedExports": [
+            "assertSchemaIdentity"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/rtj-data.js",
+          "renderedLength": 704,
+          "renderedExports": [
+            "normalizeDataInput",
+            "assertRTData",
+            "dataToRTJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/regex.js",
+          "renderedLength": 1807,
+          "renderedExports": [
+            "getRegEx"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/document-path.js",
+          "renderedLength": 618,
+          "renderedExports": [
+            "documentPath"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/restoration-state.js",
+          "renderedLength": 174,
+          "renderedExports": [
+            "restorationOwners",
+            "nodeRestorers"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/value-checks.js",
+          "renderedLength": 952,
+          "renderedExports": [
+            "isOrdinaryPrimitive",
+            "isDataDescriptor",
+            "isFiniteNumber",
+            "hasCodePointLength",
+            "isArrayIndex",
+            "isContainerPrototype"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-policy.js",
+          "renderedLength": 1700,
+          "renderedExports": [
+            "PROCESSING_LIMIT_CEILINGS",
+            "processingRefusal",
+            "DEFAULT_PROCESSING_LIMITS",
+            "resolveProcessingLimits",
+            "checkTotals"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-traversal.js",
+          "renderedLength": 5061,
+          "renderedExports": [
+            "DESCRIPTION_PROCESSING",
+            "preflightJsonText",
+            "measureProcessing"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-submitted.js",
+          "renderedLength": 3245,
+          "renderedExports": [
+            "snapshotSubmitted"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/processing-limits.js",
+          "renderedLength": 7132,
+          "renderedExports": [
+            "trackSavepointMembers",
+            "bindProcessing",
+            "detachPreflighted",
+            "preflightDocument",
+            "limitsFor",
+            "attachedTree",
+            "bindInitialLimits",
+            "preflightRuneSet",
+            "prepareBudget",
+            "prepareReplacementBudget",
+            "BATCH_INPUT_KEYS",
+            "preflightBatch",
+            "captureProcessingSavepoint"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/std-funcs.js",
+          "renderedLength": 5933,
+          "renderedExports": [
+            "cloneJson",
+            "freezeRuneSet",
+            "isLanguage",
+            "normalizeLanguage",
+            "isPlainRecord",
+            "isEmptyValue",
+            "isNil",
+            "jsonEqual",
+            "findIndexByKey",
+            "makeIndexedStave",
+            "getFromCoreArray",
+            "UUID",
+            "hasOwnKey",
+            "isObjectOrFunction"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structural-trust.js",
+          "renderedLength": 1280,
+          "renderedExports": [
+            "registerStructuralSurface",
+            "nativeStructuralViews"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-access.js",
+          "renderedLength": 3407,
+          "renderedExports": [
+            "editableRuneKeys",
+            "unchangedRuneSet",
+            "registerRuneSetSurface",
+            "assertRuneSetReuse",
+            "assertPropertyMap",
+            "isSharedRuneSet",
+            "registerRuneAccess",
+            "markSharedRuneSet",
+            "runeField",
+            "fieldValidator",
+            "ownedRuneSetInput",
+            "registerFieldAccess",
+            "recordRuneSetSnapshot"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-state.js",
+          "renderedLength": 1282,
+          "renderedExports": [
+            "trees",
+            "handlers",
+            "captureSubtree",
+            "revisions",
+            "recorders",
+            "hasTreeListeners",
+            "locationOf",
+            "lookup",
+            "changed",
+            "staves",
+            "advanceRevision",
+            "route",
+            "scopes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-delivery.js",
+          "renderedLength": 2783,
+          "renderedExports": [
+            "commitObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/mutation-snapshot.js",
+          "renderedLength": 580,
+          "renderedExports": [
+            "freezeSnapshot",
+            "attachLazySnapshot"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-restoration.js",
+          "renderedLength": 3076,
+          "renderedExports": [
+            "captureRestorationObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation-mutation.js",
+          "renderedLength": 5395,
+          "renderedExports": [
+            "captureMutationObservation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/observation.js",
+          "renderedLength": 2622,
+          "renderedExports": [
+            "setCommitRecorder",
+            "subscribeTree",
+            "subscribeStave",
+            "setObservationErrorHandler",
+            "pendingTransactionEffects",
+            "hasPendingEffectiveChange",
+            "beginTreeObservation",
+            "inTreeObservationScope"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/storage-commit.js",
+          "renderedLength": 1626,
+          "renderedExports": [
+            "commitStorageMutation",
+            "registerDocumentMetadataHooks",
+            "registerMutationCommit"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/mutations.js",
+          "renderedLength": 1799,
+          "renderedExports": [
+            "RuneMutation",
+            "advanceMutationVersion",
+            "prepareOwnedMutation",
+            "commitMutation",
+            "mutationGuard",
+            "publishMutation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/validators.js",
+          "renderedLength": 4489,
+          "renderedExports": [
+            "isInfoName",
+            "isRecordInfoName",
+            "isInfoDate",
+            "preInputValidator",
+            "builtinInput",
+            "isArrayWithLen",
+            "autoFailValidator",
+            "isInfo",
+            "childTreeDepth",
+            "isRuneStoreValue"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/definition-rules.js",
+          "renderedLength": 1328,
+          "renderedExports": [
+            "isChildKeys",
+            "FIELD_INPUT_KEYS",
+            "countsConflict",
+            "MAX_FIELD_ID",
+            "MAX_RUNE_ID",
+            "isCountValue",
+            "RUNE_KEYS",
+            "RUNE_REFERENCE_LIMITS",
+            "MAX_COUNT_VALUE",
+            "FIELD_KEYS",
+            "RUNE_SET_KEYS",
+            "RUNE_INPUT_KEYS"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-limits.js",
+          "renderedLength": 2165,
+          "renderedExports": [
+            "assertRuneSetCounts",
+            "assertPropertyBounds",
+            "hasRuneSetStringLength",
+            "isStructuralId",
+            "assertRuneBounds"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/primitive-collections.js",
+          "renderedLength": 1288,
+          "renderedExports": [
+            "createObjCheck"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/field-types.js",
+          "renderedLength": 6874,
+          "renderedExports": [
+            "isFieldKey",
+            "isBool",
+            "isStave",
+            "createNumCheck",
+            "uint32Max",
+            "isIntArray",
+            "fieldTypeChecks",
+            "fixedEnumChoices",
+            "RuneDefaultTypes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/restrict.js",
+          "renderedLength": 7419,
+          "renderedExports": [
+            "validateRecordIdentity",
+            "assertRuneStructureOptions",
+            "assertDataKeys",
+            "assertConstraintCompatible",
+            "childCardinalityError",
+            "isConstraintObj",
+            "assertFieldRequiredRule",
+            "assertCoreSD",
+            "assertAllowedKeys"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/verify.js",
+          "renderedLength": 1877,
+          "renderedExports": [
+            "initInfo",
+            "hasSeqIds",
+            "hasUniqKeys",
+            "cloneJsonExact"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/data-definition.js",
+          "renderedLength": 1202,
+          "renderedExports": [
+            "assertDataJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data-fields.js",
+          "renderedLength": 2600,
+          "renderedExports": [
+            "cloneFieldValue",
+            "snapshotBatch",
+            "validateFields"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/structural-authority.js",
+          "renderedLength": 2019,
+          "renderedExports": [
+            "currentAuthorityLimits",
+            "assertStructuralGrant",
+            "StructuralAuthorityScope",
+            "runWithStructuralAuthority",
+            "grantCurrentScope",
+            "revokeStructuralAuthority"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/restoration.js",
+          "renderedLength": 1062,
+          "renderedExports": [
+            "prepareRestoration",
+            "commitRestoration"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/node-relocation.js",
+          "renderedLength": 6594,
+          "renderedExports": [
+            "structuralCandidate"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structure.js",
+          "renderedLength": 9353,
+          "renderedExports": [
+            "builtinStructure",
+            "RuneStructure",
+            "builtinStructureCurrent",
+            "incrementalStructure"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/structural-validation.js",
+          "renderedLength": 1135,
+          "renderedExports": [
+            "validateNativeStructuralTarget"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/util/immutables.js",
+          "renderedLength": 2609,
+          "renderedExports": [
+            "isBlankInfo",
+            "normKeyProps",
+            "normFieldJD",
+            "copyFieldsJD",
+            "copyInfoJD",
+            "createStubInfoJD",
+            "createInfoJD",
+            "normEntityJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/node-factory.js",
+          "renderedLength": 1626,
+          "renderedExports": [
+            "candidateGuard",
+            "constructFreshNode",
+            "localNodeInput"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/draft.js",
+          "renderedLength": 2007,
+          "renderedExports": [
+            "RuneTreeDraft",
+            "closeDraft"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/instance-checks.js",
+          "renderedLength": 249,
+          "renderedExports": [
+            "assertInstance"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/class-interfaces.js",
+          "renderedLength": 125,
+          "renderedExports": [
+            "asStoredRuneValidator"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/constraints.js",
+          "renderedLength": 5631,
+          "renderedExports": [
+            "compileConstraints",
+            "compileFixedType"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builtin-types.js",
+          "renderedLength": 760,
+          "renderedExports": [
+            "createBuiltinTypeRegistry",
+            "getBuiltinValidator",
+            "resolveBuiltinType",
+            "newBaseFields"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/constraint-consistency.js",
+          "renderedLength": 4827,
+          "renderedExports": [
+            "assertConstraintSatisfiable"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/definition-validation.js",
+          "renderedLength": 5940,
+          "renderedExports": [
+            "assertRuneSetDefinition",
+            "assertRuneDefinition",
+            "assertFieldDefinition",
+            "assertDefinitionJD"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/rtj-rune-set.js",
+          "renderedLength": 1196,
+          "renderedExports": [
+            "assertRTJField",
+            "assertRTJRune",
+            "assertRTJRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-identity.js",
+          "renderedLength": 642,
+          "renderedExports": [
+            "initializeRuneSetIdentity",
+            "assertRuneSetInstance",
+            "isRuneSetInstance"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-graph.js",
+          "renderedLength": 6846,
+          "renderedExports": [
+            "normalizeRuneFieldReferences",
+            "assertNoRequiredCycles",
+            "assignSdProps",
+            "sortUniqueRuneReferences",
+            "getParentProps",
+            "assertNoCycles",
+            "finishRuneSetGraph",
+            "extendRuneKeys",
+            "assertRuneSetGraph",
+            "normalizeRuneReferences",
+            "resolveRuneProps",
+            "assertRunesIdentity"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-normalization.js",
+          "renderedLength": 647,
+          "renderedExports": [
+            "finalizeRuneSetDefinitions"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune.js",
+          "renderedLength": 8859,
+          "renderedExports": [
+            "normalizeRuneInput",
+            "StoredRune",
+            "buildStoredRune",
+            "Rune"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune-field.js",
+          "renderedLength": 4105,
+          "renderedExports": [
+            "RuneField",
+            "StoredRuneField",
+            "normalizeFieldInput",
+            "buildStoredField"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/rune-set.js",
+          "renderedLength": 14986,
+          "renderedExports": [
+            "RuneSet",
+            "tryCreateStoredRuneSet",
+            "finalizeRuneSet",
+            "normalizeRuneSetInput",
+            "StoredRuneSet",
+            "tryCreateRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/field-candidate.js",
+          "renderedLength": 557,
+          "renderedExports": [
+            "prepareFieldMutation",
+            "preparePrivateFieldMutation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/tree/query.js",
+          "renderedLength": 396,
+          "renderedExports": [
+            "findNode",
+            "filterNodes"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data-branches.js",
+          "renderedLength": 1979,
+          "renderedExports": [
+            "buildChildIndex",
+            "reIndexRuneData",
+            "childIndexChecksEnabled",
+            "verifyChildIndex",
+            "validateDelete"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/data.js",
+          "renderedLength": 32816,
+          "renderedExports": [
+            "StoredRuneData",
+            "RuneData"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/rune-set-expect.js",
+          "renderedLength": 10601,
+          "renderedExports": [
+            "createExpectedDocument",
+            "hasExpectOptions"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/classes/runetree.js",
+          "renderedLength": 38430,
+          "renderedExports": [
+            "StoredRuneTree",
+            "tryCreateStoredRuneTree",
+            "tryCreateRuneTree",
+            "RuneTree"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/portable-representation.js",
+          "renderedLength": 5935,
+          "renderedExports": [
+            "portableRepresentation"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/strict-json.js",
+          "renderedLength": 980,
+          "renderedExports": [
+            "parseStrictJson"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/portable-file.js",
+          "renderedLength": 4852,
+          "renderedExports": [
+            "RAW_MAX_BYTES_CEILING",
+            "tryValidatePortableRuneTree",
+            "tryCreatePortableRuneTree",
+            "DEFAULT_RAW_MAX_BYTES",
+            "tryParsePortableRuneTree"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/io/schema-document.js",
+          "renderedLength": 4494,
+          "renderedExports": [
+            "tryInstantiateDataDocument",
+            "tryLoadSchemaDocument",
+            "tryExtractSchemaDocument",
+            "exportSchemaDocument",
+            "tryParseSchemaDocument"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder-rules.js",
+          "renderedLength": 356,
+          "renderedExports": [
+            "BUILDER_RULES"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder-constraints.js",
+          "renderedLength": 4063,
+          "renderedExports": [
+            "normalizeFieldType",
+            "compileConstraints",
+            "compileFieldConstraints"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder-declarations.js",
+          "renderedLength": 8491,
+          "renderedExports": [
+            "compileRuneEntries"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/core/builder.js",
+          "renderedLength": 324,
+          "renderedExports": [
+            "defineRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/runeset/typed-model.js",
+          "renderedLength": 643,
+          "renderedExports": [
+            "typedRuneSet"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/global/native.js",
+          "renderedLength": 570,
+          "renderedExports": [],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/index.js",
+          "renderedLength": 1659,
+          "renderedExports": [
+            "RuneFieldType",
+            "isStave",
+            "DEFAULT_PROCESSING_LIMITS",
+            "tryInstantiateDataDocument",
+            "resultError",
+            "isLanguage",
+            "createInfoJD",
+            "tryParseSchemaDocument",
+            "RuneSet",
+            "PROCESSING_LIMIT_CEILINGS",
+            "compileFieldConstraints",
+            "RuneTree",
+            "RuneTreeErrorCode",
+            "defineRuneSet",
+            "tryValidatePortableRuneTree",
+            "tryExtractSchemaDocument",
+            "RAW_MAX_BYTES_CEILING",
+            "tryCreateRuneTree",
+            "RUNETREE_SCHEMA",
+            "DEFAULT_RAW_MAX_BYTES",
+            "RuneTreeError",
+            "isInfo",
+            "RuneTreeDraft",
+            "typedRuneSet",
+            "resultOk",
+            "tryParsePortableRuneTree",
+            "tryCreateRuneSet",
+            "RUNE_SET_SCHEMA",
+            "tryLoadSchemaDocument",
+            "tryCreatePortableRuneTree",
+            "RuneData",
+            "makeIndexedStave",
+            "VERSION",
+            "normalizeFieldType",
+            "exportSchemaDocument",
+            "RUNESET_LIMITS"
+          ],
+          "moduleSideEffects": null
+        },
+        {
+          "id": "./full.ts",
+          "renderedLength": 66,
+          "renderedExports": [],
+          "moduleSideEffects": null
+        }
+      ],
+      "nativeInitialization": [
+        {
+          "id": "C:/_work/code/_github_runetree/runetree-ts/tmp/successor-qualification/run-IQR78k/consumer/node_modules/runetree/dist/global/native.js",
+          "renderedLength": 570,
+          "renderedExports": [],
+          "moduleSideEffects": null
+        }
+      ]
+    }
+  ],
+  "prebuilt": {
+    "path": "runetree/dist/runetree.esm.js",
+    "sha256": "2d029a9d7ab1348155d26453dae020bfd77610318e3e9e4d1224e884d3c307c1",
+    "rawBytes": 142803,
+    "gzipBytes": 42824,
+    "brotliBytes": 37735
+  }
+}

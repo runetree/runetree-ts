@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {defineProperty, getOwnPropertyDescriptor, getPrototypeOf} from "../core/aliases.js";
+import {defineProperty, freeze, getOwnPropertyDescriptor, getPrototypeOf} from "../core/aliases.js";
 import type {FuncBoolean, FuncResult, Info, Result, RuneDataJD, RuneTreeJD} from "../core/interfaces.js";
 import {isStorageInstance} from "../core/internal.js";
 import {dataToRTJD} from "../io/rtj-data.js";
@@ -15,7 +15,7 @@ import {attachLazySnapshot, freezeSnapshot} from "./mutation-snapshot.js";
 export {attachLazySnapshot} from "./mutation-snapshot.js";
 
 // Static Consts (pseudo ENUMs)
-export const RuneMutation = <const>{
+export const RuneMutation = freeze(<const>{
   SET_KEY: "setKey",
   DELETE_KEY: "deleteKey",
   UPDATE_KEYS: "updateKeys",
@@ -25,7 +25,7 @@ export const RuneMutation = <const>{
   SET_NAME_LANG: "setNameLang",
   RENAME_BRANCH: "renameBranch",
   MOVE_BRANCH: "moveBranch",
-};
+});
 
 export declare type RuneMutation = typeof RuneMutation[keyof typeof RuneMutation];
 
@@ -40,7 +40,7 @@ export interface ReindexedChild {
 }
 export interface NodeLocation {
   readonly path: string;
-  /** Empty string identifies the document root collection. */
+  /** "/" identifies the document root collection. */
   readonly parentPath: string;
   readonly key: string;
   readonly index: number;

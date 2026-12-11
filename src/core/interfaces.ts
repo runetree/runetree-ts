@@ -7,7 +7,6 @@ import type {ChildKeys} from "./statics.js";
 import type {FieldConstraint} from "./constraints.js";
 
 export type JDValue = JDPrimitive | JDRecord | JDArray;
-export type UnknownStringRecord = Record<string, unknown>;
 
 export interface JDRecord {
   [key: string]: JDValue | undefined;
@@ -19,35 +18,27 @@ export interface ResultOk<Value> {
   readonly ok: true;
   readonly value: Value;
   readonly error?: never;
-  unwrap(): Value;
+  /** Returns the value; on failure, throws unless a default (including undefined) is supplied. */
+  unwrap<Default = never>(defaultValue?: Default): Value | Default;
 }
 
 export interface ResultError<Failure> {
   readonly ok: false;
   readonly error: Failure;
   readonly value?: never;
-  unwrap(): never;
+  /** Returns the value; on failure, throws unless a default (including undefined) is supplied. */
+  unwrap<Default = never>(defaultValue?: Default): Default;
 }
 
 export type Result<Value, Failure = RuneTreeError> =
     | ResultOk<Value>
     | ResultError<Failure>;
 
-export declare type ArrayFlatType = number[] | string[] | boolean[];
 export type RuneProps = Record<string, JDPrimitive>;
 
-// Support interfaces
-
-export type NumKeyStore<Type> = Record<number | string, Type>;
-
-export type GenKeyStore<Type> = Record<string, Type>;
-
 // Standard Function signatures available outside of library; this list may grow
-export declare type FuncStrNumVoid = (input: string, num?: number) => void;
-
 export declare type FuncValueInput = (inputVal: JDValue | undefined) => JDValue | undefined;
 export declare type FuncJsonValueValidator = (value: JDValue) => boolean;
-export declare type FuncVoid = () => void;
 export declare type FuncBoolean = () => boolean;
 export declare type FuncResult<T> = () => Result<T>;
 
@@ -69,9 +60,7 @@ export interface IdentifiableField {
   key: string;
 }
 
-export type DataKeyValue = JDValue | undefined;
-
-export type RuneDataJDValues = Info | RuneDataJD[] | DataKeyValue;
+export type RuneDataJDValues = Info | RuneDataJD[] | JDValue | undefined;
 export interface RuneDataJD extends JDRecord {
   stave: string;
   rune: number;
@@ -82,13 +71,17 @@ export interface RuneDataJD extends JDRecord {
 
 export declare type RuneDataPatchJD = MakeOptional<RuneDataJD, "stave" | "rune">;
 
-export interface RuneFieldJD extends JDRecord, IdentifiableField {
+export interface RuneFieldJD extends JDRecord {
+  id: number;
+  key: string;
   type: string;
   required?: boolean;
   constraint?: FieldConstraint | undefined;
 }
 
-export interface RuneJD extends JDRecord, IdentifiableRune {
+export interface RuneJD extends JDRecord {
+  id: number;
+  name: string;
   dataInfo?: boolean;
   fields?: number[];
   extendIds?: number[];
@@ -118,9 +111,6 @@ export interface RuneSetJD extends JDRecord {
   version?: number;
   lang?: string;
 }
-
-/** Standalone RuneSet input accepted by RuneTree; normalized to raw JD. */
-export type RuneSetInputJD = RuneSetJD;
 
 export interface RuneTreeJD extends JDRecord {
 
@@ -196,5 +186,5 @@ export interface RuneTreeInput extends JDRecord {
 
 export interface RuneDataPatch extends JDRecord {
   stave?: string;
-  rune?: number;
+  rune?: number | string;
 }

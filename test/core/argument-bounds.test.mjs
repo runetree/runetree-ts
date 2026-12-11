@@ -23,7 +23,7 @@ function chain(depth, keyLength = 4) {
     node = child;
   }
   return {
-    $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("bounds.rtj"),
+    $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("bounds.rtj"),
     runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD("bounds"), fields: [{id: 2, key: "value", type: "str"}],
       runes: [{id: 1, name: "entry", fields: [2], parentIds: [0, 1], childIds: [1]}]},
     data: [root], keys: Array.from({length: depth}, (_, i) => key(i))
@@ -102,7 +102,7 @@ test("document names are length-checked before pattern work and echoed only as e
   const invalid = "\ud800".repeat(1_000_000);
   const result = doc.setNameLang(invalid);
   expect(result.ok).toBe(false);
-  expect(result.error.code).toBe(RuneTreeErrorCode.INT_VALIDATOR);
+  expect(result.error.code).toBe(RuneTreeErrorCode.INVALID_JD);
   expect(result.error.message.length).toBeLessThan(ERROR_EXCERPT_MAX + 80);
   expect(result.error.context.path[0].length).toBeLessThanOrEqual(ERROR_EXCERPT_MAX + 16);
   expect(doc.setNameLang("").ok).toBe(false);

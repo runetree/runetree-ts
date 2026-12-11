@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {describe, expect, test} from 'vitest';
-import {RuneSet, RuneTree, defineRuneSet, createInfoJD, RUNETREE_SCHEMA, RUNE_SET_SCHEMA,
+import {RuneSet, RuneTree, createInfoJD, RUNETREE_SCHEMA, RUNE_SET_SCHEMA,
   tryParsePortableRuneTree, tryCreatePortableRuneTree, tryValidatePortableRuneTree} from '../../src/index.ts';
 import {resolveRuneSetRules} from '../../src/extend.ts';
 import {createEveryNode} from '../restoration.fixture.mjs';
@@ -11,7 +11,7 @@ import {setIncrementalStructure} from '../../src/tree/structure.ts';
 const unwrap = result => { if (!result.ok) throw result.error; return result.value; };
 const definition = runes => new RuneSet({rtInfo: createInfoJD('structure'), fields: [], runes});
 const node = (rune, stave, branches = []) => ({rune, stave, ...(branches.length ? {branches} : {})});
-const document = (set, data = []) => ({ $id: RUNETREE_SCHEMA[0],
+const document = (set, data = []) => ({ $id: RUNETREE_SCHEMA,
   rtInfo: createInfoJD('structure.rtj'), runeSet: set.toRTJ(), data});
 const load = (set, data) => new RuneTree(document(set, data));
 const leaves = (count, rune = 1, indexed = false) => Array.from({length: count}, (_, i) => node(rune, indexed ? `rtIdx${i}` : `entry_${i}`));
@@ -51,12 +51,11 @@ describe('Rune structural cardinality and layout axes', () => {
     const explicit = definition([{id: 1, name: 'entry', minCount: 0, maxCount: 0, childKeys: 'named'}]);
     expect(explicit.toRTJ().runes).toEqual(definition([{id: 1, name: 'entry'}]).toRTJ().runes);
   });
-  test('strict builder properties and types; old rule has no alias', () => {
+  test('strict structure properties and types; old rule has no alias', () => {
     for (const invalid of [{rule: 'zero_plus'}, {repeatble: true}, {minCount: null}, {maxCount: false}, {childKeys: 'other'}]) {
-      expect(() => defineRuneSet('structure', [{entry: invalid}])).toThrow();
       expect(() => definition([{id: 1, name: 'entry', ...invalid}])).toThrow();
     }
-    const set = defineRuneSet('structure', [{entry: {minCount: 1, maxCount: 1}}]);
+    const set = definition([{id: 1, name: 'entry', minCount: 1, maxCount: 1}]);
     expect(set.toRTJ()).toMatchObject({ $id: RUNE_SET_SCHEMA});
     expect(set.toRTJ().runes[0]).toMatchObject({minCount: 1, maxCount: 1});
   });

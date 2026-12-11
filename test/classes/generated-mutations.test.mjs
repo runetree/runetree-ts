@@ -35,7 +35,7 @@ test.each([1, 42, 2026, 65535])("generated mutations preserve invariants, seed %
       }
     } else {
       success = operation !== 3 && model.has(key);
-      result = doc.updateBranch("/home", {rune: 2, stave: key,
+      result = doc.updateBranch(`/home/${key}`, {rune: 2, stave: key,
         title: operation === 3 ? 42 : `Updated ${step}`}, operation === 5);
       if (success) model.set(key, `Updated ${step}`);
     }
@@ -45,7 +45,7 @@ test.each([1, 42, 2026, 65535])("generated mutations preserve invariants, seed %
     for (const [index, child] of (root[INTERNAL_CHILDREN] ?? []).entries()) {
       expect(child.index).toBe(index);
       expect(child.parent).toBe(root);
-      expect(child.path).toBe(`home/${child.stave}`);
+      expect(child.path).toBe(`/home/${child.stave}`);
       expect(child.depth).toBe(1);
       expect(child.getKey("title").value).toBe(model.get(child.stave));
       expect(child.isValid()).toBe(true);

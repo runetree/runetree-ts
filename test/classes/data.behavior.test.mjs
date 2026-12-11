@@ -114,7 +114,7 @@ describe("RuneData validator boundaries", () => {
     expect(result.error).toBeInstanceOf(RuneTreeError);
     expect(result.error.code).toBe(RuneTreeErrorCode.OPERATION_FAILED);
     expect(result.error.cause).toBe(cause);
-    expect(result.error.context.path).toEqual(hook === "output" ? ["title"] : ["sample"]);
+    expect(result.error.context.path).toEqual(hook === "output" ? ["title"] : ["/sample"]);
     expect(record.data.title).toBe("original");
   });
 });

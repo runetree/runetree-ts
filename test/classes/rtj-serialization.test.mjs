@@ -98,7 +98,7 @@ describe("RTJ v1 Wire Format & Serialization", () => {
 
     // 2. Build RuneTree
     const tree = new RuneTree({
-      $id: RUNETREE_SCHEMA[0],
+      $id: RUNETREE_SCHEMA,
       rtInfo: createInfoJD("my_project.rtj"),
       runeSet: setRTJ,
       data: [
@@ -151,7 +151,7 @@ describe("RTJ v1 Wire Format & Serialization", () => {
 
     // Check tree toRTJ()
     const treeRTJ = tree.toRTJ();
-    expect(treeRTJ.$id).toBe(RUNETREE_SCHEMA[0]);
+    expect(treeRTJ.$id).toBe(RUNETREE_SCHEMA);
     expect(treeRTJ.rtInfo.name).toBe("my_project.rtj");
     expect(treeRTJ.runeSet).toBeDefined();
     expect(treeRTJ.data).toHaveLength(1);
@@ -169,7 +169,7 @@ describe("RTJ v1 Wire Format & Serialization", () => {
 
   test("tryCreatePortableRuneTree and tryParsePortableRuneTree round-trip .rtj format", () => {
     const originalTree = new RuneTree({
-      $id: RUNETREE_SCHEMA[0],
+      $id: RUNETREE_SCHEMA,
       rtInfo: createInfoJD("roundtrip.rtj"),
       runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
         rtInfo: createInfoJD("roundtrip_runeset"),
@@ -221,7 +221,7 @@ describe("RTJ v1 Wire Format & Serialization", () => {
 
   test("portable loader enforces schema and structural invariants for .rtj", () => {
     const validRTJ = {
-      $id: RUNETREE_SCHEMA[0],
+      $id: RUNETREE_SCHEMA,
       rtInfo: createInfoJD("valid.rtj"),
       runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
         rtInfo: createInfoJD("valid_set"),

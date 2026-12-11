@@ -2,11 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {describe, expect, test} from 'vitest';
-import {defineRuneSet, RuneTree, tryParsePortableRuneTree, tryParseSchemaDocument} from '../../src/index.ts';
+import {RuneTree, tryParsePortableRuneTree, tryParseSchemaDocument} from '../../src/index.ts';
+import {canonicalRuneSet} from '../fixtures/canonical-rune-set.mjs';
 
 const documentId = 'https://schemas.runetree.dev/rtj/v1/runetree-schema.json';
 const setId = 'https://schemas.runetree.dev/rtj/v1/rune-set-schema.json';
-const makeDocument = () => new RuneTree(defineRuneSet('identity', [{entry: {fields: {title: 'str'}}}])).toRTJ();
+const makeDocument = () => new RuneTree(canonicalRuneSet("identity", [
+  {id: 2, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}}
+], [
+  {id: 1, name: "entry", fields: [2]}
+])).toRTJ();
 
 describe('canonical hosted schema identities', () => {
   test('builders and both portable document modes emit and accept the new namespace', () => {

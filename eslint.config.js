@@ -13,7 +13,8 @@ import {defineConfig, globalIgnores} from "eslint/config";
 export default defineConfig([
   globalIgnores(["node_modules/*", "*/node_modules/**/*", "**/*.spec.mjs", "tmp/*", "scripts/*",
     "**/*.test.mjs", "**/*.int.mjs", "test/**", "local/**", "dist/**",
-    "docs/review-*.mjs", "journal/review-*.mjs", "releases/**", "coverage/**", ".claude/**",
+    "docs/review-*.mjs", "journal/**", "releases/**", "coverage/**", ".claude/**",
+    "examples/browser-vite/dist*/**", "examples/browser-vite/*.mjs",
     "**/.consumer-contract-*/**", "**/.review-build-*/**"]),
   {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],

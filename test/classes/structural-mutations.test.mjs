@@ -33,7 +33,7 @@ const start = Date.parse('2026-10-14T12:00:00Z');
 beforeEach(() => {  vi.setSystemTime(start); });
 function input(structure) {
   const item = key => ({rune: 2, stave: key, title: key});
-  return { $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD('structure.json'), runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+  return { $id: RUNETREE_SCHEMA, rtInfo: createInfoJD('structure.json'), runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
     rtInfo: createInfoJD('structure'), fields: [{id: 2, key: 'title', type: 'str', required: true}], runes: [
       {id: 1, name: 'folder', parentIds: [0, 1], childIds: [1, 2, 3], fields: [2], dataInfo: true},
       {id: 2, name: 'entry', parentIds: [0, 1, 2, 3], childIds: [2], fields: [2], dataInfo: true,
@@ -70,7 +70,7 @@ test('rename preserves live subtree identities, values and creation metadata and
   expect(get(doc, 'left').rtInfo.modified).toBe(start + 1000);
   expect(get(doc, 'right').rtInfo.modified).toBe(start);
   expect(doc.rtInfo).toEqual({...before.rtInfo, modified: start + 1000});
-  expect(effect(doc).structural.relocations.map(entry => entry.before.path)).toEqual(['left/alpha', 'left/alpha/leaf']);
+  expect(effect(doc).structural.relocations.map(entry => entry.before.path)).toEqual(['/left/alpha', '/left/alpha/leaf']);
   expect(doc.effects).toHaveLength(1);
   reload(doc);
 });
@@ -81,10 +81,10 @@ test('ordinary and root reorder use final positions and a single moveBranch boun
   expect(get(doc, 'left').getBranchStaves()).toEqual(['bravo', 'list', 'alpha']);
   expect(first.index).toBe(2);
   expect(effect(doc).operation).toBe('moveBranch');
-  expect(effect(doc).structural.after).toEqual({path: 'left/alpha', parentPath: 'left', key: 'alpha', index: 2});
+  expect(effect(doc).structural.after).toEqual({path: '/left/alpha', parentPath: '/left', key: 'alpha', index: 2});
   expect(doc.reorderBranch('/left', 2).value).toBe(true);
-  expect(doc.getRootKeys()).toEqual(['right', 'indexed', 'left']);
-  expect(first.path).toBe('left/alpha');
+  expect(doc.getRootStaves()).toEqual(['right', 'indexed', 'left']);
+  expect(first.path).toBe('/left/alpha');
   expect(doc.effects).toHaveLength(2);
   reload(doc);
 });
@@ -98,7 +98,7 @@ test('cross-parent moves retain objects, update both ancestor chains and adjust 
   expect(node.parent).toBe(get(doc, 'right'));
   expect([node.depth, leaf.depth]).toEqual([1, 2]);
   expect(get(doc, 'right').getBranchStaves()).toEqual(['alpha', 'charlie']);
-  expect(effect(doc).metadata.map(entry => entry.path)).toEqual(['left', 'left/alpha', 'right']);
+  expect(effect(doc).metadata.map(entry => entry.path)).toEqual(['/left', '/left/alpha', '/right']);
   expect(doc.moveBranch('/right/alpha', '/').value).toBe(true);
   expect(get(doc, 'alpha')).toBe(node);
   expect([node.depth, leaf.depth]).toEqual([0, 1]);
@@ -106,7 +106,7 @@ test('cross-parent moves retain objects, update both ancestor chains and adjust 
   expect(doc.moveBranch('/alpha', '/left').value).toBe(true);
   expect(get(doc, 'left/alpha')).toBe(node);
   expect(doc.renameBranch('/right', 'other')).toEqual({ok: true, value: true});
-  expect(get(doc, 'other/charlie').path).toBe('other/charlie');
+  expect(get(doc, 'other/charlie').path).toBe('/other/charlie');
   reload(doc);
 });
 
@@ -118,14 +118,18 @@ test('indexed reorder preserves identity while changing keys, descendants and me
   expect(get(doc, 'left/list/0')).toBe(first);
   expect(doc.getBranch('/left/list/00').ok).toBe(false);
   expect(doc.getBranch('/left/0').ok).toBe(false);
+  vi.setSystemTime(start + 500);
   expect(doc.reorderBranch('/left/list/0', 1).value).toBe(true);
   expect(get(doc, 'left/list/rtIdx1')).toBe(first);
   expect(get(doc, 'left/list/1/leaf')).toBe(leaf);
   expect(get(doc, 'left/list/rtIdx0')).toBe(second);
   expect(get(doc, 'left/list/0')).toBe(second);
-  expect(leaf.path).toBe('left/list/rtIdx1/leaf');
+  expect(leaf.path).toBe('/left/list/rtIdx1/leaf');
   expect(first.rtInfo.name).toBe("rtIdx1");
   expect(second.rtInfo.name).toBe("rtIdx0");
+  // Contract re-indexing is not an edit of the shifted sibling; only the reordered record advances modified.
+  expect(first.rtInfo.modified).toBe(start + 500);
+  expect(second.rtInfo.modified).toBe(start);
   expect(first.data.title).toBe("rtIdx0");
   expect(effect(doc).structural.relocations).toHaveLength(3);
   reload(doc);
@@ -134,11 +138,11 @@ test('indexed reorder preserves identity while changing keys, descendants and me
 test('moves between indexed collections reindex both sides, including nested target parents', () => {
   const doc = new Document(input()), moved = get(doc, 'left/list/rtIdx0'),
     sourceSurvivor = get(doc, 'left/list/rtIdx1'), destinationSurvivor = get(doc, 'indexed/rtIdx0');
-  expect(doc.moveBranch('/' + moved.path, '/indexed', 0).value).toBe(true);
+  expect(doc.moveBranch(moved.path, '/indexed', 0).value).toBe(true);
   expect(get(doc, 'indexed/rtIdx0')).toBe(moved);
   expect(get(doc, 'indexed/rtIdx1')).toBe(destinationSurvivor);
   expect(get(doc, 'left/list/rtIdx0')).toBe(sourceSurvivor);
-  expect(doc.moveBranch('/' + moved.path, '/right').value).toBe(true);
+  expect(doc.moveBranch(moved.path, '/right').value).toBe(true);
   expect(get(doc, 'right/rtIdx0')).toBe(moved);
   expect(get(doc, 'indexed/rtIdx0')).toBe(destinationSurvivor);
   expect(doc.moveBranch('/left/bravo', '/indexed', 0).value).toBe(true);
@@ -148,8 +152,8 @@ test('moves between indexed collections reindex both sides, including nested tar
 
 test('destination paths refer to pre-edit identities even when source reindexing changes their paths', () => {
   const doc = new Document(input()), moved = get(doc, 'left/list/rtIdx0'), destination = get(doc, 'left/list/rtIdx1');
-  expect(doc.moveBranch('/' + moved.path, '/' + destination.path).value).toBe(true);
-  expect(destination.path).toBe('left/list/rtIdx0');
+  expect(doc.moveBranch(moved.path, destination.path).value).toBe(true);
+  expect(destination.path).toBe('/left/list/rtIdx0');
   expect(get(doc, 'left/list/rtIdx0/rtIdx0')).toBe(moved);
   expect(moved.parent).toBe(destination);
   reload(doc);
@@ -243,8 +247,8 @@ test('preparation is detached/frozen, commit is single-use, and no-op does not i
 test.each(['field', 'root insert', 'nested insert', 'detach'])('%s edit makes a prepared structural command stale', kind => {
   const doc = new Document(input()), plan = unwrap(doc.prepare('moveBranch', '/left/alpha', '/right', 0));
   if (kind === 'field') unwrap(get(doc, 'indexed/rtIdx0').setKey('title', 'external'));
-  if (kind === 'root insert') unwrap(doc.addData('/', {rune: 2, stave: 'extra', title: 'extra'}));
-  if (kind === 'nested insert') unwrap(doc.addData('/right', {rune: 2, stave: 'extra', title: 'extra'}));
+  if (kind === 'root insert') unwrap(doc.addBranch('/', {rune: 2, stave: 'extra', title: 'extra'}));
+  if (kind === 'nested insert') unwrap(doc.addBranch('/right', {rune: 2, stave: 'extra', title: 'extra'}));
   if (kind === 'detach') unwrap(doc.deleteBranch('/left/alpha'));
   const before = doc[STORAGE_SNAPSHOT]();
   expect(doc.commit(plan).ok).toBe(false);
@@ -258,7 +262,7 @@ test('identity bindings allow trusted restoration of the complete pre-move struc
   const plan = unwrap(doc.restore(before, original));
   expect(doc.commitRestore(plan).ok).toBe(true);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
-  for (const {path, node} of original) expect(get(doc, path)).toBe(node);
+  for (const {path, node} of original) expect(unwrap(doc.getBranch(path))).toBe(node);
 });
 
 test('a sequence of legal structural edits preserves storage, identity and reloadability', () => {
@@ -274,10 +278,10 @@ test('a sequence of legal structural edits preserves storage, identity and reloa
 
 test('append moves are explicit final positions and empty parents accept existing nodes', () => {
   const doc = new Document(input()), moved = get(doc, 'left/alpha');
-  expect(doc.moveBranch('/' + moved.path, '/left').value).toBe(true);
+  expect(doc.moveBranch(moved.path, '/left').value).toBe(true);
   expect(get(doc, 'left').getBranchStaves()).toEqual(['bravo', 'list', 'alpha']);
-  expect(doc.moveBranch('/' + moved.path, '/left').value).toBe(false);
-  expect(doc.moveBranch('/' + moved.path, '/right/charlie', 0).value).toBe(true);
+  expect(doc.moveBranch(moved.path, '/left').value).toBe(false);
+  expect(doc.moveBranch(moved.path, '/right/charlie', 0).value).toBe(true);
   expect(moved.parent).toBe(get(doc, 'right/charlie'));
   expect(moved.branches[0].depth).toBe(3);
   reload(doc);
@@ -308,7 +312,7 @@ test('shared ancestor metadata is emitted once and nodes without metadata stay w
   vi.setSystemTime(start + 1000);
   unwrap(tracked.moveBranch('/left/alpha', '/left/bravo'));
   const paths = effect(tracked).metadata.map(entry => entry.path);
-  expect(paths.filter(path => path === 'left')).toHaveLength(1);
+  expect(paths.filter(path => path === '/left')).toHaveLength(1);
 });
 
 test.each(['right/charlie', 'indexed/rtIdx0'])('moving the last child at %s omits the empty source collection', path => {

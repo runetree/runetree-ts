@@ -1,0 +1,196 @@
+{
+  "kind": "core-corpus-command-tooling-verification",
+  "date": "2026-12-08",
+  "status": "implementation_verified_execution_unrun",
+  "packageVersion": "0.9.4-alpha.2",
+  "command": "npm run qualify:corpus",
+  "scope": {
+    "syntheticTestsOnly": true,
+    "corpusExecuted": false,
+    "artifactLoadedOrExtracted": false,
+    "published": false,
+    "committed": false,
+    "productionSourceChanged": false,
+    "docsOrReadmeEdited": false
+  },
+  "tests": {
+    "files": 1,
+    "passed": 26,
+    "failed": 0,
+    "pending": 0,
+    "cases": [
+      {
+        "title": "separate corpus layers preserve exclusions and requirement accounting",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic archive evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic version evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic corpus evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing case evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic duplicate case evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unknown case evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic verdict evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic requirement evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic uncovered requirement evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing family evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic targeted exclusion evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing ledger target evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing registered target evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic duplicate target evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic missing load evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unresolved evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unexecuted evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic unjustified exclusion evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic pending evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic empty tests evidence",
+        "status": "passed"
+      },
+      {
+        "title": "qualification refuses synthetic child failure evidence",
+        "status": "passed"
+      },
+      {
+        "title": "explicit command requires pinned inputs and rejects ambiguous options",
+        "status": "passed"
+      },
+      {
+        "title": "artifact action recipe retains current public operations without private source imports",
+        "status": "passed"
+      },
+      {
+        "title": "frozen baseline method names are adapted without changing fixture arguments",
+        "status": "passed"
+      },
+      {
+        "title": "justified targeted const exclusions are preserved without pretending a test executed",
+        "status": "passed"
+      }
+    ],
+    "rawReport": "tmp/corpus-command-milestone/tests-final.json",
+    "rawReportSha256": "a75c9b02dedc780edda883f69763082619129514a31a8117893b29c093ee6e34"
+  },
+  "metadataChecks": {
+    "syntax": "passed",
+    "stagedAdapterWiring": {
+      "passed": true,
+      "kind": "corpus-wiring-inspection",
+      "casesExecuted": false,
+      "sourceHelpers": [
+        "actions.mjs",
+        "registration.mjs"
+      ],
+      "conformanceRoot": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\corpus-command-milestone\\metadata-only-runner-verified"
+    },
+    "adapter": {
+      "sourceFiles": {
+        "actions.mjs": "8141a9a2827e319a99bd2abb9fcb44174e8e283de613d6c3dc580155b234167c",
+        "registration.mjs": "9bfcac54914f2114007c23de70b1e29cd486f41c8c5f1c9259782c0afd7b521b"
+      },
+      "adaptedFiles": {
+        "suites/examples/test/actions.mjs": "e950e8a902540fa0e60062fc6c77c731a544b316c8e3d72076ffb5cc4deae7b4",
+        "suites/examples/test/registration.mjs": "9bfcac54914f2114007c23de70b1e29cd486f41c8c5f1c9259782c0afd7b521b"
+      },
+      "baselineAdapterSha256": "7a1e4e09af24f2de73e71a351174f25a91d60c7946cb9e02333d96ff7b709908"
+    },
+    "originalExternalAdapter": "Stale source-helper hash detected; original checkout preserved. Private staging reconciles current public paths and addBranch.",
+    "preparation": "Private runner copy and dependency junction only; no runner or fixture execution. Junction creation required sandbox escalation.",
+    "coverageInspection": {
+      "kind": "coverage-manifest-inspection",
+      "executionClaim": false,
+      "errors": [],
+      "requirements": 60,
+      "mapped": 59,
+      "mappedScenarios": 176,
+      "scenarioGaps": [
+        {
+          "requirement": "compatibility.artifact",
+          "scenario": "exact archive imports and declarations",
+          "mandatory": true
+        },
+        {
+          "requirement": "compatibility.artifact",
+          "scenario": "supported runtime/platform matrix",
+          "mandatory": true
+        }
+      ],
+      "pendingExecutions": [],
+      "mandatoryGaps": [
+        "compatibility.artifact"
+      ]
+    }
+  },
+  "filesSha256": {
+    "scripts/qualify-corpus.mjs": "d290cfd6363201447b037821c5fda36ee08313c13c2929e0a0cfd101b729e1a6",
+    "test/harness/qualification-ledger.test.mjs": "833945deea2e7d1883be3eaea77662a7040efabd481e08b0e9aa4b80a9e44f49",
+    "test/harness/PLAN.md": "011a433de43c49e99ffb3cbbb3314c4750df99868a1d0e222c564feb6357120a",
+    "package.json": "b7ed484e225796ac53b9b2b578487e2fc3b7486a4b81b0e9b70b518c92756d99"
+  },
+  "remainingGates": [
+    "Actual corpus execution against one pinned archive and manifest remains unauthorized and unrun.",
+    "Linux runtime matrix cells for the same archive remain open.",
+    "Unified archive/source/sequence/corpus report and full release qualification remain open."
+  ],
+  "limitations": [
+    "Baseline IDs and registered example targets are separate overlapping layers; no additive pass total.",
+    "Ledger agreement and action-family checks do not independently prove selector completeness.",
+    "Tooling verification is not qualification of any archive or fixture release."
+  ]
+}

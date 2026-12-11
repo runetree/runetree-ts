@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {expect, test} from 'vitest';
-import {RuneSet, RuneTree, defineRuneSet, createInfoJD, RUNETREE_SCHEMA,
+import {RuneSet, RuneTree, createInfoJD, RUNETREE_SCHEMA,
  tryCreatePortableRuneTree, tryParsePortableRuneTree} from '../../src/index.ts';
 import {resolveRuneSetRules} from '../../src/extend.ts';
 import {setIncrementalStructure} from '../../src/tree/structure.ts';
@@ -10,7 +10,7 @@ import {createEveryNode} from '../restoration.fixture.mjs';
 const unwrap=r=>{if(!r.ok)throw r.error;return r.value;};
 const set=runes=>new RuneSet({rtInfo:createInfoJD('count_ranges'),fields:[],runes});
 const nodes=(n,rune=1,indexed=false)=>Array.from({length:n},(_,i)=>({rune,stave:indexed?`rtIdx${i}`:`entry_${i}`}));
-const doc=(s,data)=>({$id:RUNETREE_SCHEMA[0],rtInfo:createInfoJD('count_ranges.rtj'),runeSet:s.toRTJ(),data});
+const doc=(s,data)=>({$id:RUNETREE_SCHEMA,rtInfo:createInfoJD('count_ranges.rtj'),runeSet:s.toRTJ(),data});
 
 test.each([[2,5],[3,3],[2,0],[0,2]])('inclusive count range %i..%i at roots and nested parents',(minCount,maxCount)=>{
  for(const childKeys of ['named','indexed']) {
@@ -30,7 +30,6 @@ test('uint32 boundaries and finite range checks reject invalid declarations cons
  const base=set([{id:1,name:'entry'}]);
  for(const key of ['minCount','maxCount'])for(const value of [null,undefined,true,false,-1,0.5,4294967296,NaN,Infinity,'2']) {
   expect(()=>set([{id:1,name:'entry',[key]:value}])).toThrow();
-  expect(()=>defineRuneSet('count_ranges',[{entry:{[key]:value}}])).toThrow();
   if(value!==undefined && Number.isFinite(value)) {
    const input=doc(base,[]);input.runeSet.runes[0][key]=value;
    expect(tryCreatePortableRuneTree(input).ok).toBe(false);
@@ -44,7 +43,6 @@ test('uint32 boundaries and finite range checks reject invalid declarations cons
  expect(large.getRune(1).minCount).toBe(4294967295);
  expect(tryCreatePortableRuneTree(doc(large,[])).ok).toBe(false);
  expect(()=>set([{id:1,name:'entry',minCount:4294967295,maxCount:4294967295}])).not.toThrow();
- expect(()=>defineRuneSet('count_ranges',[{entry:{rule:'req',minCount:2}}])).toThrow(/builder\.rule\.conflict/);
 });
 
 test.each([true,false])('edits honor nontrivial bounds atomically; incremental=%s',incremental=>{

@@ -3,7 +3,6 @@
 
 import {isArray, objectEntries} from "../core/aliases.js";
 import type {RuneFieldJD, RuneJD, RuneSetJD} from "../core/interfaces.js";
-import type {numArrayOrUnDef} from "../core/internal.js";
 import type {RuneJDTypes} from "../global/global-interfaces.js";
 import {ROOT_RUNE_NAME, RuneClass, RuneFieldType, RUNESET_LIMITS, SYS_RESERVED} from "../core/statics.js";
 import {
@@ -13,7 +12,7 @@ import {
 import {assertConstraintSatisfiable} from "../core/constraint-consistency.js";
 import {FIELD_KEYS, RUNE_KEYS, RUNE_SET_KEYS} from "../core/definition-rules.js";
 import {resolveBuiltinType} from "../core/builtin-types.js";
-import {fieldTypeChecks, fixedEnumChoices, isFieldKey, isIntArray, isStave} from "../core/field-types.js";
+import {fixedEnumChoices, isFieldKey, isIntArray, isStave} from "../core/field-types.js";
 import {isArrayWithLen, isInfo} from "../core/validators.js";
 import {isLanguage, isNil} from "../util/std-funcs.js";
 import {hasUniqKeys} from "../util/verify.js";
@@ -24,6 +23,9 @@ import {assertDataJD} from "../core/data-definition.js";
 // Stored-definition validation has no dependency on concrete runtime constructors.
 export function assertFieldDefinition(inField: RuneFieldJD) {
   assertCoreSD(inField, "RuneField", isFieldKey, RUNESET_LIMITS.fieldIdSlots);
+  if (inField.id > 1 && (SYS_RESERVED.includes(inField.key) || inField.key === "toJSON")) {
+    throw createValidError("field.key.reserved", {key: inField.key}, "RuneField." + inField.key);
+  }
   if (typeof inField.type === "string" && resolveBuiltinType(inField.type) === undefined) {
     throw createValidError("field.type.unknown", {type: inField.type}, "RuneField");
   }
@@ -56,7 +58,7 @@ export function assertFieldDefinition(inField: RuneFieldJD) {
 
 function assertRuneArrays(inEnt: RuneJD) {
   const nameRefs = ["childIds", "parentIds", "extendIds", "fields"],
-    valueRefArray: numArrayOrUnDef[] = [inEnt.childIds, inEnt.parentIds, inEnt.extendIds, inEnt.fields];
+    valueRefArray: Array<number[] | undefined> = [inEnt.childIds, inEnt.parentIds, inEnt.extendIds, inEnt.fields];
 
   for (const [idx, keyId] of nameRefs.entries()) {
     const valueRef = valueRefArray[idx];
@@ -98,11 +100,14 @@ export function assertRuneDefinition(inEnt: RuneJD) {
   } else if (inEnt.id === 0 && inEnt.name === ROOT_RUNE_NAME) {
     return;
   }
+  if (SYS_RESERVED.includes(inEnt.name)) {
+    throw createValidError("runeset.name.reserved", {kind: "Rune", key: inEnt.name}, "Rune");
+  }
   assertRuneArrays(inEnt);
 
   if (inEnt.props !== undefined) {
     for (const [key, jValue] of objectEntries(inEnt.props)) {
-      if (SYS_RESERVED.indexOf(key) !== -1 || !isStave(key)) {
+      if (SYS_RESERVED.indexOf(key) !== -1 || key === "toJSON" || !isStave(key)) {
         throw createValidError("rune.prop.key", {rune: inEnt.name, key}, "Rune. " + inEnt.name);
       } else if (!((typeof jValue === "string") || typeof jValue === "number" || typeof jValue === "boolean")) {
         throw createValidError("rune.prop.value", {rune: inEnt.name, key}
@@ -142,7 +147,7 @@ export function assertRuneSetDefinition(inDesc: RuneSetJD) {
     throw createValidError("runeset.runes.unique", undefined, "RuneSet." + inDesc.rtInfo.name,);
   }
 
-  if (inDesc.version !== undefined && (!fieldTypeChecks[RuneFieldType.UINT32](inDesc.version) || inDesc.version === 0)) {
+  if (inDesc.version !== undefined && (!Number.isSafeInteger(inDesc.version) || inDesc.version < 1)) {
     throw createValidError("runeset.version", undefined, "RuneSet." + inDesc.rtInfo?.name);
   }
 

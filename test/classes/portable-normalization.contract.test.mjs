@@ -16,7 +16,7 @@ const ajv = new Ajv({logger: false, coerceTypes: false, useDefaults: false, remo
 const descriptionValid = ajv.compile(descriptionSchema);
 const documentValid = ajv.compile(documentSchema);
 const fresh = () => ({
-  $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("portable.rtj"),
+  $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("portable.rtj"),
   runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
     rtInfo: createInfoJD("portable_description"),
     fields: [
@@ -69,7 +69,7 @@ test.each([false, true])("raw/identified standalone runeSet construction (identi
   expect(descriptionValid(input)).toBe(true);
   const output = stable(input);
   expect(output.data).toEqual([]);
-  expect(output.$id).toBe(RUNETREE_SCHEMA[0]);
+  expect(output.$id).toBe(RUNETREE_SCHEMA);
   expect(output.runeSet).toHaveProperty("$id", RUNE_SET_SCHEMA);
   expect(output.rtInfo.name).toBe("portable_description.rtj");
   expect(output.rtInfo.uniqId).not.toBe(UUID.GetEmpty());
@@ -89,17 +89,17 @@ test.each([["", "en"], ["EN", "en"], ["FR", "fr"], ["EN-us", "en-US"], ["zh-hant
   expect(output.runeSet.lang).toBe(expected);
 });
 
-test("empty structure, none limiters, constraints, and generated definitions normalize explicitly", () => {
+test("empty structure, none limiters, and generated definitions normalize explicitly", () => {
   const input = fresh();
   Object.assign(input.runeSet.runes[0], {
     parentIds: [0], childIds: [], extendIds: [], props: {},  dataInfo: false
   });
   input.runeSet.fields[1].required = false;
-  input.runeSet.fields[1].constraint = {};
+  delete input.runeSet.fields[1].constraint;
   input.data[0].branches = [];
   const output = stable(input);
   expect(output.runeSet.runes).toEqual([{id: 1, name: "folder", fields: [2, 3, 4, 5]}]);
-  expect(output.runeSet.fields[1]).toEqual({id: 3, key: "count", type: "numb", constraint: {}});
+  expect(output.runeSet.fields[1]).toEqual({id: 3, key: "count", type: "numb"});
   expect(output.runeSet.fields.map(item => item.id)).toEqual([2, 3, 4, 5]);
   expect(output.data[0]).not.toHaveProperty("branches");
   // dataInfo: false drops supplied record metadata instead of exporting it.

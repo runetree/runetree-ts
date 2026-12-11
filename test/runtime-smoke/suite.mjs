@@ -4,6 +4,11 @@
 // Zero-dependency, runtime-agnostic public-API smoke suite for RuneTree.
 // Must not import any Node, Deno, Bun, or DOM-specific modules.
 
+/** A finalized RuneSet from canonical RTJ v1 parts, built through the public API under test. */
+function canonicalRuneSet(api, name, fields, runes) {
+  return api.tryCreateRuneSet({$id: api.RUNE_SET_SCHEMA, rtInfo: api.createInfoJD(name), fields, runes}).unwrap();
+}
+
 function assert(condition, message) {
   if (!condition) {
     throw new Error(message || "Assertion failed");
@@ -58,7 +63,7 @@ export function runSmokeSuite(api, targetLabel = "unknown") {
     assert(typeof api.VERSION === "string" && api.VERSION.length > 0, "VERSION should be a non-empty string");
     assert(api.RUNESET_LIMITS && api.RUNESET_LIMITS.maxRunes === 63, "RUNESET_LIMITS.maxRunes should be 63");
     assert(api.RUNESET_LIMITS.maxFields === 126, "RUNESET_LIMITS.maxFields should be 126");
-    assert(typeof api.defineRuneSet === "function", "defineRuneSet missing");
+    assert(api.defineRuneSet === undefined, "defineRuneSet moved to runetree-utils/builder");
     assert(typeof api.typedRuneSet === "function", "typedRuneSet missing");
     assert(typeof api.tryParsePortableRuneTree === "function", "tryParsePortableRuneTree missing");
 
@@ -71,42 +76,21 @@ export function runSmokeSuite(api, targetLabel = "unknown") {
   });
 
   runCheck("define-and-typed-runeset", () => {
-    editorRunes = api.defineRuneSet("editorRunes", [
-      {
-        scene: {
-          rule: "req_single",
-          branches: ["layer"],
-          fields: {
-            title: {type: "str", minLength: 1, maxLength: 64},
-            createdOn: "date",
-            sceneId: "uuid",
-          },
-        },
-      },
-      {
-        layer: {
-          rule: "list",
-          parents: ["scene"],
-          branches: ["mesh"],
-          fields: {
-            label: {type: "str", minLength: 1, maxLength: 40},
-            opacity: {type: "numb", minimum: 0, maximum: 1, multipleOf: 0.25},
-          },
-        },
-      },
-      {
-        mesh: {
-          rule: "req",
-          parents: ["layer"],
-          fields: {
-            position: "vec3",
-            tags: {type: "ary-str", uniqueItems: true, enum: ["hero", "static", "fx"], required: false},
-            weights: {type: "obj-num", required: false},
-            token: {type: "base64url", required: false},
-            mode: {type: "enum-int", enum: [0, 1, 2]},
-          },
-        },
-      },
+    editorRunes = canonicalRuneSet(api, "editorRunes", [
+      {id: 2, key: "createdOn", type: "date", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 3, key: "label", type: "str", required: true, constraint: {minLength: 1, maxLength: 40}},
+      {id: 4, key: "mode", type: "enum-int", required: true, constraint: {enum: [0, 1, 2]}},
+      {id: 5, key: "opacity", type: "numb", required: true, constraint: {minimum: 0, maximum: 1, multipleOf: 0.25}},
+      {id: 6, key: "position", type: "vec3", required: true},
+      {id: 7, key: "sceneId", type: "uuid", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 8, key: "tags", type: "ary-str", constraint: {enum: ["hero", "static", "fx"], maxItems: 64, uniqueItems: true}},
+      {id: 9, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 10, key: "token", type: "base64url", constraint: {minLength: 1, maxLength: 64}},
+      {id: 11, key: "weights", type: "obj-num", constraint: {maxProperties: 64}}
+    ], [
+      {id: 1, name: "layer", parentIds: [3], fields: [3, 5], childIds: [2], childKeys: "indexed"},
+      {id: 2, name: "mesh", parentIds: [1], fields: [4, 6, 8, 10, 11], minCount: 1},
+      {id: 3, name: "scene", fields: [2, 7, 9], childIds: [1], minCount: 1, maxCount: 1}
     ]);
 
     const typed = api.typedRuneSet({
@@ -175,7 +159,7 @@ export function runSmokeSuite(api, targetLabel = "unknown") {
     const before = JSON.stringify(tree.toRTJ());
 
     // 1. Illegal root placement
-    const badRoot = tree.addData("/", {
+    const badRoot = tree.addBranch("/", {
       rune: "mesh",
       stave: "orphanMesh",
       position: [0, 0, 0],
@@ -212,7 +196,7 @@ export function runSmokeSuite(api, targetLabel = "unknown") {
 
   runCheck("transactional-manage-commit-and-rollback", () => {
     const committed = tree.manage((draft) => {
-      draft.addData("/mainScene/fgLayer", {
+      draft.addBranch("/mainScene/fgLayer", {
         rune: "mesh",
         stave: "rtIdx1",
         position: [4, 5, 6],
@@ -255,43 +239,22 @@ export function runSmokeSuite(api, targetLabel = "unknown") {
   });
 
   runCheck("expect-mismatch-and-version-policy", () => {
-    const evolvedRunes = api.defineRuneSet("editorRunes", [
-      {
-        scene: {
-          rule: "req_single",
-          branches: ["layer"],
-          fields: {
-            title: {type: "str", minLength: 1, maxLength: 64},
-            createdOn: "date",
-            sceneId: "uuid",
-            author: {type: "str", required: false},
-          },
-        },
-      },
-      {
-        layer: {
-          rule: "list",
-          parents: ["scene"],
-          branches: ["mesh"],
-          fields: {
-            label: {type: "str", minLength: 1, maxLength: 40},
-            opacity: {type: "numb", minimum: 0, maximum: 1, multipleOf: 0.25},
-          },
-        },
-      },
-      {
-        mesh: {
-          rule: "req",
-          parents: ["layer"],
-          fields: {
-            position: "vec3",
-            tags: {type: "ary-str", uniqueItems: true, enum: ["hero", "static", "fx"], required: false},
-            weights: {type: "obj-num", required: false},
-            token: {type: "base64url", required: false},
-            mode: {type: "enum-int", enum: [0, 1, 2]},
-          },
-        },
-      },
+    const evolvedRunes = canonicalRuneSet(api, "editorRunes", [
+      {id: 2, key: "author", type: "str", constraint: {minLength: 1, maxLength: 64}},
+      {id: 3, key: "createdOn", type: "date", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 4, key: "label", type: "str", required: true, constraint: {minLength: 1, maxLength: 40}},
+      {id: 5, key: "mode", type: "enum-int", required: true, constraint: {enum: [0, 1, 2]}},
+      {id: 6, key: "opacity", type: "numb", required: true, constraint: {minimum: 0, maximum: 1, multipleOf: 0.25}},
+      {id: 7, key: "position", type: "vec3", required: true},
+      {id: 8, key: "sceneId", type: "uuid", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 9, key: "tags", type: "ary-str", constraint: {enum: ["hero", "static", "fx"], maxItems: 64, uniqueItems: true}},
+      {id: 10, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+      {id: 11, key: "token", type: "base64url", constraint: {minLength: 1, maxLength: 64}},
+      {id: 12, key: "weights", type: "obj-num", constraint: {maxProperties: 64}}
+    ], [
+      {id: 1, name: "layer", parentIds: [3], fields: [4, 6], childIds: [2], childKeys: "indexed"},
+      {id: 2, name: "mesh", parentIds: [1], fields: [5, 7, 9, 11, 12], minCount: 1},
+      {id: 3, name: "scene", fields: [2, 3, 8, 10], childIds: [1], minCount: 1, maxCount: 1}
     ]);
 
     const mismatch = api.tryParsePortableRuneTree(savedBytes, {expect: evolvedRunes.toRTJ()});
@@ -311,7 +274,7 @@ export function runSmokeSuite(api, targetLabel = "unknown") {
     // 1. Duplicate JSON member
     const dup = api.tryParsePortableRuneTree('{"data": [], "data": []}');
     assert(!dup.ok, "Duplicate JSON key must fail");
-    assertEqual(dup.error.code, "json_conversion", "Duplicate key error code");
+    assertEqual(dup.error.code, "duplicate_key", "Duplicate key error code");
 
     // 2. Malformed UTF-8 bytes
     const badUtf8 = api.tryParsePortableRuneTree(new Uint8Array([0xff, 0xfe, 0x00]));
@@ -337,6 +300,51 @@ export function runSmokeSuite(api, targetLabel = "unknown") {
     const rejectedPopulated = api.tryParseSchemaDocument(savedBytes);
     assert(!rejectedPopulated.ok, "Populated RTJ must be rejected by tryParseSchemaDocument");
     assertEqual(rejectedPopulated.error.code, "data_structure", "Populated schema-only error code");
+  });
+
+  runCheck("identifier-end-anchor-line-terminators", () => {
+    // RTJ v1 identifiers are 2-64 ASCII characters with no line terminator. Guards against an
+    // end-of-input anchor that also matches before one trailing LF, CR, U+2028 or U+2029.
+    const max = "a".repeat(64);
+    const accepted = ["ab", max];
+    const rejected = ["ab\n", "ab\r", "ab ", "ab ", max + "\n"];
+    const label = (value) => JSON.stringify(value.length > 12 ? `${value.slice(0, 4)}...(${value.length})` : value);
+    const createSet = (name, fields, runes) => api.tryCreateRuneSet({
+      $id: api.RUNE_SET_SCHEMA, rtInfo: api.createInfoJD(name), fields, runes,
+    });
+    const fieldKey = (key) => createSet("idCheck", [{id: 2, key, type: "str"}], [{id: 1, name: "item", fields: [2]}]);
+    const runeName = (name) => createSet("idCheck", [], [{id: 1, name}]);
+    // RuneSet names are 4-64 characters.
+    const setName = (value) => createSet(value.length < 4 ? `${value}cd` : value, [], [{id: 1, name: "item"}]);
+
+    const schemaDoc = api.tryParseSchemaDocument(JSON.stringify({
+      $id: api.RUNETREE_SCHEMA,
+      rtInfo: api.createInfoJD("id-check.rtj"),
+      runeSet: createSet("idCheck", [{id: 2, key: "ref", type: "stave"}], [{id: 1, name: "item", fields: [2]}]).unwrap().toRTJ(),
+      data: [],
+    }));
+    assert(schemaDoc.ok, `tryParseSchemaDocument failed: ${schemaDoc.ok ? "" : schemaDoc.error.message}`);
+    const idTree = api.tryInstantiateDataDocument(schemaDoc.value, []).unwrap();
+    let serial = 0;
+    const recordStave = (stave) => idTree.addBranch("/", {rune: "item", stave});
+    const staveValue = (ref) => idTree.addBranch("/", {rune: "item", stave: `rec${serial++}`, ref});
+
+    const targets = {fieldKey, runeName, setName, recordStave, staveValue};
+    for (const [target, attempt] of Object.entries(targets)) {
+      for (const value of accepted) {
+        const result = attempt(value);
+        assert(result.ok, `${target} ${label(value)} should be accepted: ${result.ok ? "" : result.error.message}`);
+      }
+      for (const value of rejected) {
+        assert(!attempt(value).ok, `${target} ${label(value)} must be rejected`);
+      }
+    }
+
+    // Strict portable reader: a record stave with a trailing U+2028 inside a stored document.
+    const stored = idTree.toRTJ();
+    stored.data = [{rune: "item", stave: "ab "}];
+    const read = api.tryParsePortableRuneTree(new TextEncoder().encode(JSON.stringify(stored)));
+    assert(!read.ok, "Portable reader must reject a record stave ending in U+2028");
   });
 
   const passed = checks.filter((c) => c.ok).length;

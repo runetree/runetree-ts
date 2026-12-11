@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 # SPDX-License-Identifier: Apache-2.0
-name: npm alpha release
+name: npm release
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Exact alpha version from package.json
+        description: Exact prerelease version from package.json (its channel, such as beta, is the npm dist-tag)
         required: true
-        default: 0.9.4-alpha.1
+        default: 0.9.5-beta.2
         type: string
       publish:
         description: Publish the qualified archive to npm (requires configured trusted publisher)
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: npm-alpha-release
+  group: npm-release
   cancel-in-progress: false
 
 jobs:
@@ -59,7 +59,16 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
           REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
       - name: Preview exact package without rebuilding
-        run: npm publish ./tmp/release/package/package.tgz --dry-run --ignore-scripts --tag alpha --access public
+        run: npm publish ./tmp/release/package/package.tgz --dry-run --ignore-scripts --tag beta --access public
       - name: Publish exact qualified package
         if: inputs.publish
-        run: npm publish ./tmp/release/package/package.tgz --ignore-scripts --tag alpha --access public --provenance
+        run: npm publish ./tmp/release/package/package.tgz --ignore-scripts --tag beta --access public --provenance
+      # Decision 2026-12-09: latest follows the current beta; alpha stays on 0.9.4-alpha.1.
+      - name: Point latest at the published beta
+        if: inputs.publish
+        run: npm dist-tag add "runetree@${{ inputs.version }}" latest
+      - name: Verify dist-tags after publishing
+        if: inputs.publish
+        run: node scripts/verify-npm-release.mjs --dist-tags alpha=0.9.4-alpha.1
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}

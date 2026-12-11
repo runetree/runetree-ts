@@ -19,12 +19,14 @@ export function finalizeRuneSetDefinitions(definition: RuneSetJD): RuneSetJD {
     assertFieldDefinition(item);
   }
   definition.fields.sort((a, b) => a.id - b.id);
+  // normalizeRuneReferences reads definition.runes, so an absent section is stored as empty first.
   const graph = definition.runes ?? [];
+  definition.runes = graph;
   assertRunesIdentity(graph, definition.rtInfo.name);
   for (const rune of graph) {
     assertRuneDefinition(rune);
   }
-  definition.runes = finishRuneSetGraph(normalizeRuneReferences(graph));
+  definition.runes = finishRuneSetGraph(normalizeRuneReferences(definition));
   assertRuneSetGraph(definition);
   return definition;
 }

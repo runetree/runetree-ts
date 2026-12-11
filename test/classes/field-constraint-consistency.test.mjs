@@ -3,11 +3,11 @@
 
 import {expect, test} from "vitest";
 import {
-  RUNE_SET_SCHEMA, RuneSet, RuneTreeErrorCode, createInfoJD, defineRuneSet, tryCreateRuneSet, tryLoadSchemaDocument
+  RUNE_SET_SCHEMA, RuneSet, RuneTreeErrorCode, createInfoJD, tryCreateRuneSet, tryLoadSchemaDocument
 } from "../../src/index.ts";
 import {RUNETREE_SCHEMA} from "../../src/core/statics.ts";
 
-// Tier 1: plain contradictions are invalid declarations (core 0.9.3). Tier 2 empty ranges stay valid but unusable.
+// Local alpha contract rejects bounded contradictions and every unusable enum alternative.
 
 /** A RuneSet JD with one field (id 2, key "val") on one optional rune. */
 function runeSetWith(field, {required = false} = {}) {
@@ -97,23 +97,21 @@ test("equal and boundary definitions stay valid", () => {
     {type: "timestamp-ms", constraint: {minimum: 8640000000000000}},
     {type: "str", constraint: {const: "abc", minLength: 3}},
     {type: "numb", constraint: {const: 4, maximum: 4}},
-    {type: "str", constraint: {const: "b", enum: ["a", "b"]}},
-    {type: "str", constraint: {enum: ["ab", "abcd"], minLength: 3}},
-    {type: "enum-int", constraint: {enum: [1, 7], minimum: 5}},
+    {type: "str", constraint: {const: "b", enum: ["b"]}},
+    {type: "str", constraint: {enum: ["abc", "abcd"], minLength: 3}},
+    {type: "enum-int", constraint: {enum: [7], minimum: 5}},
     {type: "uuid", constraint: {minLength: 36, maxLength: 36}},
     {type: "date", constraint: {maxLength: 64}},
     // Collections: enum restricts members; an empty collection still satisfies it without a minimum.
-    {type: "ary-num", constraint: {enum: ["a"]}},
-    {type: "obj-str", constraint: {enum: [1], minProperties: 0}}
+    {type: "ary-num", constraint: {enum: [1]}},
+    {type: "obj-str", constraint: {enum: ["a"], minProperties: 0}}
   ]) {
     accepted(field);
   }
 });
 
-test("single enum choices that never match stay valid (decision 3)", () => {
-  const field = accepted({type: "numb", constraint: {enum: [1, "1"]}});
-  expect(field.validator.isValue(1)).toBe(true);
-  expect(field.validator.isValue("1")).toBe(false);
+test("an unusable enum alternative rejects the declaration", () => {
+  expect(tryCreateRuneSet(runeSetWith({type: "numb", constraint: {enum: [1, "1"]}})).ok).toBe(false);
 });
 
 test.each([
@@ -124,46 +122,21 @@ test.each([
   ["ary-bool unique with 3 items", {type: "ary-bool", constraint: {uniqueItems: true, minItems: 3}}, [[true, false, true], [true, false]]],
   ["ary-str unique beyond its choices", {type: "ary-str", constraint: {enum: ["a", "b"], uniqueItems: true, minItems: 3}},
     [["a", "b", "a"], ["a", "b"]]]
-])("tier 2 stays valid but unusable: %s", (_label, field, probes) => {
-  const item = accepted(field);
-  for (const probe of probes) {
-    expect(item.validator.isValue(probe), JSON.stringify(probe)).toBe(false);
+ ])("bounded contradiction: %s", (_label, field, probes) => {
+  if (field.constraint.multipleOf !== undefined) {
+    const item = accepted(field); // General multipleOf satisfiability remains outside declaration validation.
+    for (const probe of probes) expect(item.validator.isValue(probe)).toBe(false);
+  } else {
+    expect(tryCreateRuneSet(runeSetWith(field)).ok).toBe(false);
   }
 });
 
 test("schema-only documents apply the same declaration rule", () => {
-  const document = (field) => ({$id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("schema.rtj"), runeSet: runeSetWith(field), data: []});
+  const document = (field) => ({$id: RUNETREE_SCHEMA, rtInfo: createInfoJD("schema.rtj"), runeSet: runeSetWith(field), data: []});
   expect(tryLoadSchemaDocument(document({type: "str", constraint: {minLength: 3, maxLength: 3}})).ok).toBe(true);
   const result = tryLoadSchemaDocument(document({type: "str", constraint: {minLength: 5, maxLength: 3}}));
   expect(result.ok).toBe(false);
   expect(messages(result.error)).toMatch(/constraint\.count\.order: key=\w+ minKey=minLength min=5 maxKey=maxLength max=3/);
-});
-
-test("defineRuneSet rejects explicit contradictions", () => {
-  expect(() => defineRuneSet("builder_set", [{item: {fields: {count: {type: "numb", min: 10, max: 5}}}}]))
-    .toThrow();
-  let caught;
-  try {
-    defineRuneSet("builder_set", [{item: {fields: {count: {type: "numb", min: 10, max: 5}}}}]);
-  } catch (error) {
-    caught = error;
-  }
-  expect(messages(caught)).toMatch(/constraint\.range\.empty: key=count type=numb lower="minimum 10" upper="maximum 5"/);
-});
-
-test("defineRuneSet does not adjust its default string minimum (decision 2)", () => {
-  let caught;
-  try {
-    defineRuneSet("builder_set", [{item: {fields: {note: {type: "string", max: 0}}}}]);
-  } catch (error) {
-    caught = error;
-  }
-  expect(caught).toBeInstanceOf(Error);
-  expect(messages(caught)).toMatch(/builder\.field\.length-default: key=note min=1 max=0/);
-  expect(rootCause(caught).code).toBe(RuneTreeErrorCode.INVALID_JD);
-  expect(rootCause(caught).context?.jdType).toBe("RuneField.note");
-  const set = defineRuneSet("builder_set", [{item: {fields: {note: {type: "string", min: 0, max: 0}}}}]);
-  expect(set.toRTJ().fields.find((field) => field.key === "note").constraint).toEqual({minLength: 0, maxLength: 0});
 });
 
 test("RuneSet inputs are not modified when a definition is rejected", () => {

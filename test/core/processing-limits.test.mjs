@@ -7,9 +7,9 @@ import {RuneData,RuneTree,RUNETREE_SCHEMA,createInfoJD,DEFAULT_PROCESSING_LIMITS
 import {measureProcessing,processingUsage,resolveProcessingLimits,BATCH_INPUT_KEYS} from '../../src/io/processing-limits.ts';
 import {Rune} from '../../src/extend.ts';
 const unwrap=r=>{if(!r.ok)throw r.error;return r.value;};
-function file(type='str',value='a',roots=1){return { $id:RUNETREE_SCHEMA[0],rtInfo:createInfoJD('limits.rtj'),runeSet:{ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo:createInfoJD('limits'),fields:[{id:2,key:'value',type},{id:3,key:'extra',type:'str'}],runes:[{id:1,name:'entry',fields:[2,3],parentIds:[0,1],childIds:[1],dataInfo:true}]},data:Array.from({length:roots},(_,i)=>({rune:1,stave:'root'+i,value}))};}
+function file(type='str',value='a',roots=1){return { $id:RUNETREE_SCHEMA,rtInfo:createInfoJD('limits.rtj'),runeSet:{ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo:createInfoJD('limits'),fields:[{id:2,key:'value',type},{id:3,key:'extra',type:'str'}],runes:[{id:1,name:'entry',fields:[2,3],parentIds:[0,1],childIds:[1],dataInfo:true}]},data:Array.from({length:roots},(_,i)=>({rune:1,stave:'root'+i,value}))};}
 function recount(doc){const {levels,...actual}=measureProcessing(doc[STORAGE_SNAPSHOT](),PROCESSING_LIMIT_CEILINGS,'document');expect(processingUsage(doc)).toEqual(actual);}
-class Doc extends RuneTree {restore(target){return this.prepareRestoreDocumentWithInsertions(target,target.data.flatMap((node)=>[{path:node.stave,create:true}]));} commitRestore(p){return this.commitPreparedRestoration(p);} }
+class Doc extends RuneTree {restore(target){return this.prepareRestoreDocumentWithInsertions(target,target.data.flatMap((node)=>[{path:'/'+node.stave,create:true}]));} commitRestore(p){return this.commitPreparedRestoration(p);} }
 test('limits are immutable, six fields only, detached and independently resolved',()=>{
  expect(Object.keys(DEFAULT_PROCESSING_LIMITS)).toHaveLength(6);expect(Object.isFrozen(DEFAULT_PROCESSING_LIMITS)).toBe(true);
  const input={maxCollectionEntries:2},resolved=resolveProcessingLimits(input);input.maxCollectionEntries=99;expect(resolved.maxCollectionEntries).toBe(2);
@@ -41,9 +41,9 @@ test('record totals, final depth, and deletion/replacement accounting stay exact
  const doc=new RuneTree(file(),{limits:{maxRecords:3,maxDepth:2}}),root=doc.data[0];
  unwrap(root.addBranch({rune:1,stave:'child',value:'b'}));recount(doc);
  expect(root[INTERNAL_CHILDREN][0].addBranch({rune:1,stave:'deep',value:'c'}).ok).toBe(false);
- unwrap(doc.addData('/',{rune:1,stave:'other',value:'c'}));recount(doc);expect(doc.addData('/',{rune:1,stave:'extra',value:'d'}).ok).toBe(false);
+ unwrap(doc.addBranch('/',{rune:1,stave:'other',value:'c'}));recount(doc);expect(doc.addBranch('/',{rune:1,stave:'extra',value:'d'}).ok).toBe(false);
  const removed=unwrap(root.deleteBranch('child'));recount(doc);unwrap(removed.setKey('value','detached'));recount(doc);
- unwrap(root.updateKeys({value:'longer',extra:'x'}));recount(doc);unwrap(root.updateKeys({value:'a'},true));recount(doc);unwrap(doc.deleteBranch('/other'));recount(doc);
+ unwrap(root.updateKeys({value:'longer'}));recount(doc);unwrap(root.updateKeys({value:'a'},true));recount(doc);unwrap(doc.deleteBranch('/other'));recount(doc);
 });
 test('aggregate strings charge UTF-16 occurrences and reject competing prepared commits atomically',()=>{
  class Node extends RuneData{prepare(value){return this.prepareSetKey('value',value);}commit(plan){return this.commitPreparedMutation(plan);}}
@@ -85,7 +85,7 @@ test('move, rename, reordering and indexed deletion agree with a full recount',(
 });
 test('restoration retaining a parent removes detached descendants from aggregate accounting',()=>{
  class Restoring extends RuneTree {
-  prepare(target){return this.prepareRestoreDocumentWithInsertions(target,[{path:'root0',node:this.data[0]}]);}
+  prepare(target){return this.prepareRestoreDocumentWithInsertions(target,[{path:'/root0',node:this.data[0]}]);}
   commit(plan){return this.commitPreparedRestoration(plan);}
  }
  const input=file();input.data[0].branches=[{rune:1,stave:'child',value:'a'}];
@@ -115,7 +115,7 @@ test('fixed Description preflight admits simultaneous per-field declaration maxi
  const input=file();input.data=[];
  // The largest consistent declaration: 64 maximum-length choices plus a const that is one of them.
  input.runeSet.fields=Array.from({length:126},(_,i)=>({id:i+2,key:'field'+i,type:'str',constraint:{
-  enum:Array.from({length:64},(_,n)=>'😀'.repeat(63)+String.fromCharCode(64+n)),const:'😀'.repeat(63)+String.fromCharCode(64)
+  enum:Array(64).fill('😀'.repeat(64)),const:'😀'.repeat(64)
  }}));
  const inconsistent=structuredClone(input);inconsistent.runeSet.fields[0].constraint.const='😀'.repeat(256);
  expect(tryCreateRuneTree(inconsistent).ok).toBe(false);

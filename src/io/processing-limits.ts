@@ -152,7 +152,8 @@ function measureBudgetChange(owner: WeakKey, plan: StoredMutationDetails<unknown
     measure = (value: unknown, kind: ProcessingKind = "record", depth = 1): ProcessingUsage =>
       (value === undefined ? {records: 0, nodes: 0, strings: 0, depth: 0} : measureProcessing(value, limits, kind, depth)),
     childOperation = plan.operation === "addChild" || plan.operation === "deleteChild", node = <RuneData>owner,
-    depth = childOperation && plan.path ? node.depth + 2 : 1,
+    isNodeTarget = plan.path !== "/",
+    depth = childOperation && isNodeTarget ? node.depth + 2 : 1,
     before = precomputedUsage?.before ?? measure(plan.before, plan.operation === "setNameLang" ? "metadata" : "record", depth),
     after = precomputedUsage?.after ?? measure(plan.after, plan.operation === "setNameLang" ? "metadata" : "record", depth);
   return {limits, measure, childOperation, node, before, after};
@@ -162,9 +163,10 @@ function budgetDelta(plan: StoredMutationDetails<unknown>, state: State, measure
   const {measure, childOperation, node, before, after} = measured;
   let deltaNodes = after.nodes - before.nodes, deltaStrings = after.strings - before.strings;
   const deltaRecords = childOperation ? after.records - before.records : 0,
-    collection = (): readonly RuneData[] => (plan.path ? node[INTERNAL_CHILDREN] ?? [] : <RuneData[]>state.document.data),
+    isNodeTarget = plan.path !== "/",
+    collection = (): readonly RuneData[] => (isNodeTarget ? node[INTERNAL_CHILDREN] ?? [] : <RuneData[]>state.document.data),
     removed = plan.operation === "deleteChild" ? collection()[plan.index ?? 0] : undefined;
-  if (childOperation && plan.path && ((plan.operation === "addChild" && !node[INTERNAL_CHILDREN]?.length)
+  if (childOperation && isNodeTarget && ((plan.operation === "addChild" && !node[INTERNAL_CHILDREN]?.length)
         || (plan.operation === "deleteChild" && node[INTERNAL_CHILDREN]?.length === 1))) {
     const direction = plan.operation === "addChild" ? 1 : -1;
     deltaNodes += direction;

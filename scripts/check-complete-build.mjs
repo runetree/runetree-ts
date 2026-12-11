@@ -83,6 +83,6 @@ await access(path.join(stage, "tsconfig.tsbuildinfo"));
 run([npm, "run", "build"]);
 const stale = await verify();
 assert.deepEqual(stale.files, clean.files, "Stale output survived the complete build");
-const report = {stage, node: process.version, version: manifest.version, cleanBuild: "passed", staleBuild: "passed", files: stale.files.length, smoke: stale.smoke, corpus: "not run"};
+const report = {stage, node: process.version, version: manifest.version, cleanBuild: "passed", staleBuild: "passed", files: stale.files.length, smoke: stale.smoke, fixtureRuns: "not run"};
 await writeFile(path.join(stage, "phase1-report.json"), JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));

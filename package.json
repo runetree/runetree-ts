@@ -1,6 +1,6 @@
 {
   "name": "runetree",
-  "version": "0.9.4-alpha.1",
+  "version": "0.9.5-beta.2",
   "description": "Portable JSON documents that describe and validate themselves",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -44,8 +44,6 @@
     "COPYRIGHT",
     "CHANGELOG.md",
     "SECURITY.md",
-    "docs",
-    "!docs/documentation-plan.md",
     "examples/runeStructures.rtj",
     "examples/projectWorkspace.rtj",
     "examples/indexedReadingQueue.rtj"
@@ -62,6 +60,9 @@
     "pack:local": "node -e \"require('fs').mkdirSync('../_tarballs',{recursive:true})\" && npm pack --pack-destination ../_tarballs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "coverage:manifest": "node scripts/check-core-coverage.mjs",
+    "test:sequences": "vitest run test/sequences/mixed-operations.test.mjs test/sequences/replay-minimize.test.mjs test/sequences/replay.test.mjs",
+    "test:sequences:extended": "vitest run --config scripts/vitest.sequences-extended.config.mjs",
     "test:coverage": "vitest run --coverage",
     "test:capacity": "npm run compile && node test/capacity/run.mjs",
     "test:workload:check": "vitest run test/workload/workload-correctness.test.mjs",
@@ -72,6 +73,7 @@
     "pretest:node": "tsc -b --force",
     "test:node": "node --test test/node.int.mjs",
     "test:package": "node scripts/qualify-package.mjs",
+    "qualify:artifact": "node scripts/qualify-artifact.mjs",
     "smoke:node": "node test/runtime-smoke/run-node.mjs",
     "smoke:all": "node test/runtime-smoke/run-all.mjs",
     "smoke:publish": "node scripts/publish-runtime-smoke.mjs --ingest tmp/runtime-smoke/report.json --check-self",
@@ -86,7 +88,11 @@
     "test:build": "node scripts/check-complete-build.mjs",
     "prepack": "npm run build",
     "test:pack": "node scripts/check-pack-lifecycle.mjs",
-    "test:ci": "vitest run --maxWorkers=2 --reporter=default --reporter=json --outputFile=tmp/ci/tests.json"
+    "test:ci": "vitest run --maxWorkers=2 --reporter=default --reporter=json --outputFile=tmp/ci/tests.json",
+    "fixtures:check": "python ../public-schemas/scripts/check-fixtures.py",
+    "qualify:bounded": "node scripts/qualify-bounded.mjs",
+    "qualify:matrix": "node scripts/qualify-matrix.mjs",
+    "qualify:matrix:all": "node scripts/qualify-matrix-all.mjs"
   },
   "keywords": [
     "rune",
@@ -98,7 +104,6 @@
     "branch",
     "hierarchy",
     "portable",
-    "schema",
     "validation",
     "validate",
     "state",
@@ -111,7 +116,6 @@
     "customizable",
     "flexible",
     "document",
-    "validate",
     "export",
     "import",
     "multipurpose"
@@ -148,7 +152,7 @@
   "packageManager": "pnpm@12.18.0",
   "publishConfig": {
     "access": "public",
-    "tag": "alpha",
+    "tag": "beta",
     "registry": "https://registry.npmjs.org/"
   }
 }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {freeze, hasOwn, isArray, isFrozen} from "../core/aliases.js";
+import {freeze, hasOwn, isArray} from "../core/aliases.js";
 import {assertDefinitionJD as assertJD, assertRuneSetDefinition} from "../runeset/definition-validation.js";
 import {assertSchemaIdentity} from "../io/schema-identity.js";
 import {assertRTJRuneSet} from "../io/rtj-rune-set.js";
@@ -11,6 +11,7 @@ import {
   STORAGE_EQUAL,
   STORAGE_SNAPSHOT,
   storageConstructor,
+  storageSnapshot,
   STORED_INPUT
 } from "../core/internal.js";
 import {detachPreflighted, preflightRuneSet} from "../io/processing-limits.js";
@@ -32,27 +33,25 @@ import {
   cloneJson,
   freezeRuneSet,
   getFromCoreArray,
-  isLanguage,
   jsonEqual,
   normalizeLanguage
 } from "../util/std-funcs.js";
 import {isArrayWithLen} from "../core/validators.js";
-import {assertNoCycles, resolveRuneProps} from "../runeset/rune-set-graph.js";
+import {resolveRuneProps} from "../runeset/rune-set-graph.js";
 import {newBaseFields} from "../core/builtin-types.js";
 import type {IRune, IRuneField, IRuneSet} from "./class-interfaces.js";
 import {
   markSharedRuneSet,
   ownedRuneSetInput,
   recordRuneSetSnapshot,
+  refreshRuneRefs,
   registerRuneSetSurface,
   unchangedRuneSet
 } from "../runeset/rune-set-access.js";
-import {buildStoredRune, normalizeRuneInput, Rune, StoredRune} from "./rune.js";
-import {buildStoredField, normalizeFieldInput, RuneField, StoredRuneField} from "./rune-field.js";
+import {buildStoredRune, normalizeRuneInput, StoredRune} from "./rune.js";
+import {buildStoredField, normalizeFieldInput, StoredRuneField} from "./rune-field.js";
 import type {RuneJDTypes} from "../global/global-interfaces.js";
-import {isStave} from "../core/field-types.js";
-import {createValidError, resultError, resultOk, RuneTreeError, RuneTreeErrorCode, validateCheck, ruleError,
-  ruleMessage} from "../util/error.js";
+import {resultError, resultOk, RuneTreeError, RuneTreeErrorCode, validateCheck, ruleError} from "../util/error.js";
 
 
 function assertNotReserved(key: string, kind: "Field" | "Rune"): void {
@@ -227,7 +226,7 @@ export class RuneSet implements IRuneSet {
 
     this.#rtInfo = workDescJD.rtInfo;
     this.#version = workDescJD.version ?? 1;
-    this.lang = workDescJD.lang ? normalizeLanguage(workDescJD.lang) : "en";
+    this.#lang = workDescJD.lang ? normalizeLanguage(workDescJD.lang) : "en";
     try {
       this.#buildRunesAndFields(workDescJD, owned);
       if (new.target === RuneSet && unchangedRuneSet(this)) {
@@ -242,30 +241,8 @@ export class RuneSet implements IRuneSet {
     return [...this.#runes];
   }
 
-  set runes(inRunes: Rune[]) {
-    this.#assertEditable();
-    if (!isArray(inRunes)) {
-      throw createValidError("runeset.runes.not-array", undefined, "RuneSet.runes");
-    }
-    const detached = [...inRunes];
-    this.#validateNewGraph(<IRune[]><unknown>detached);
-    this.#clearIndexes();
-    this.#runes = <IRune[]><unknown>detached;
-  }
-
-  set fields(inItems: IRuneField[]) {
-    this.#assertEditable();
-    if (!isArray(inItems)) {
-      throw createValidError("runeset.fields.not-array", undefined, "RuneSet.fields");
-    }
-    const detached = [...inItems];
-    this.#validateNewFields(detached);
-    this.#clearIndexes();
-    this.#fields = <RuneField[]>detached;
-  }
-
-  get fields(): RuneField[] {
-    return [...<RuneField[]>this.#fields];
+  get fields(): IRuneField[] {
+    return [...this.#fields];
   }
 
   get rtInfo(): Info {
@@ -275,26 +252,8 @@ export class RuneSet implements IRuneSet {
     return this.#rtInfo.name;
   }
 
-  set name(name: string) {
-    this.#assertEditable();
-    if (typeof name !== "string" || name.length < 4 || !isStave(name)) {
-      throw createValidError("runeset.name.format", {name}, "RuneSet.name");
-    }
-    this.#rtInfo.name = name;
-  }
-
   get lang() {
     return this.#lang;
-  }
-
-  set lang(inStr: string) {
-    this.#assertEditable();
-    if (!isLanguage(inStr)) {
-      throw createValidError("runeset.lang", undefined, "RuneSet.lang");
-    }
-    if (inStr !== "") {
-      this.#lang = normalizeLanguage(inStr);
-    }
   }
 
   get version(): number {
@@ -346,12 +305,6 @@ export class RuneSet implements IRuneSet {
     return this.#snapshot(false);
   }
 
-  // Use searches for misses; use this function only for Verified Graphs
-  // Internals should not be calling for things that don't exist
-  getRuneRefById(entId: number): IRune | undefined {
-    return (entId > 0) ? this.#runes[entId] : undefined;
-  }
-
   getFieldsByRune(entKeyNum: string | number): IRuneField[] {
     const actualEnt = this.#lookupRune(entKeyNum);
     if (!actualEnt) {
@@ -398,81 +351,35 @@ export class RuneSet implements IRuneSet {
       $id: RUNE_SET_SCHEMA,
       rtInfo: copyInfoJD(this.#rtInfo),
       fields: [],
-      runes: [],
-      version: this.version
+      runes: []
     };
+    if (storage || this.version !== 1) {
+      snapshot.version = this.version;
+    }
     // Internal snapshots retain the default language; portable exports omit it.
     if (storage || this.#lang !== "en") {
       snapshot.lang = storage ? this.lang : this.#lang;
     }
     for (const item of this.#fields) {
       if (item.id > 1) {
-        snapshot.fields.push(storage ? item[STORAGE_SNAPSHOT]() : item.toRTJ());
+        snapshot.fields.push(storage ? storageSnapshot<RuneFieldJD>(item) : item.toRTJ());
       }
     }
     for (const rune of this.#runes) {
       if (rune.id !== 0) {
-        snapshot.runes.push(storage ? rune[STORAGE_SNAPSHOT]() : rune.toRTJ());
+        snapshot.runes.push(storage ? storageSnapshot<RuneJD>(rune) : rune.toRTJ());
       }
     }
     return snapshot;
   }
 
-  #validateNewGraph(graph: IRune[]): void {
-    if (!graph.length) {
-      throw createValidError("runeset.runes.empty", undefined, "RuneSet.runes");
-    }
-    const keys = new Set<string>(), ids = new Set<number>();
-    let hasZero = false;
-    for (const ent of graph) {
-      if (!ent || typeof ent !== "object" || typeof ent.id !== "number" || typeof ent.name !== "string") {
-        throw createValidError("runeset.runes.element", undefined, "RuneSet.runes");
-      }
-      if (ent.id === 0) {
-        hasZero = true;
-      }
-      if (ids.has(ent.id)) {
-        throw createValidError("runeset.runes.duplicate-id", {id: ent.id}, "RuneSet.runes");
-      }
-      if (keys.has(ent.name)) {
-        throw createValidError("runeset.runes.duplicate-name", {name: ent.name}, "RuneSet.runes");
-      }
-      ids.add(ent.id);
-      keys.add(ent.name);
-    }
-    if (!hasZero) {
-      throw createValidError("runeset.runes.root-missing", undefined, "RuneSet.runes");
-    }
-    assertNoCycles(graph);
-  }
-
-  #validateNewFields(items: IRuneField[]): void {
-    if (!items.length) {
-      throw createValidError("runeset.fields.empty", undefined, "RuneSet.fields");
-    }
-    const keys = new Set<string>(), ids = new Set<number>();
-    for (const item of items) {
-      if (!item || typeof item !== "object" || typeof item.id !== "number" || typeof item.key !== "string") {
-        throw createValidError("runeset.fields.element", undefined, "RuneSet.fields");
-      }
-      if (ids.has(item.id)) {
-        throw createValidError("runeset.fields.duplicate-id", {id: item.id}, "RuneSet.fields");
-      }
-      if (keys.has(item.key)) {
-        throw createValidError("runeset.fields.duplicate-key", {key: item.key}, "RuneSet.fields");
-      }
-      ids.add(item.id);
-      keys.add(item.key);
-    }
-  }
-
   #lookupRune(key: number | string): IRune | undefined {
-    return typeof key === "string" && this.#runeKeys && isFrozen(this)
+    return typeof key === "string" && this.#runeKeys
       ? this.#runeKeys.get(key) : <IRune>getFromCoreArray(key, this.#runes);
   }
 
   #lookupField(itemKeyNum: number | string): IRuneField | undefined {
-    return typeof itemKeyNum === "string" && this.#fieldKeys && isFrozen(this)
+    return typeof itemKeyNum === "string" && this.#fieldKeys
       ? this.#fieldKeys.get(itemKeyNum) : <IRuneField>getFromCoreArray(itemKeyNum, this.#fields);
   }
 
@@ -522,18 +429,7 @@ export class RuneSet implements IRuneSet {
     }
     // Rune IDs were checked for gaps (assertRunesIdentity) and sorted, so each ID equals its index.
     for (const rune of this.#runes) {
-      (<Rune>rune).$refreshRefs();
-    }
-  }
-  #clearIndexes() {
-    this.#runeKeys = undefined;
-    this.#fieldKeys = undefined;
-    this.#effectiveFields = undefined;
-  }
-
-  #assertEditable() {
-    if (isFrozen(this)) {
-      throw new TypeError(ruleMessage("runeset.frozen"));
+      refreshRuneRefs(rune);
     }
   }
 

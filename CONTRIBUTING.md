@@ -10,7 +10,7 @@ RuneTree is deliberately small and fixed. Its goal is that a v1 `.rtj` file save
 
 - changes to the v1 `.rtj` format, unless they fix a bug, defect or security problem;
 - new field types or new constraint keywords (including a regular-expression `pattern`, which is excluded by design);
-- anything listed under [Deliberate exclusions](docs/compatibility.md#deliberate-exclusions), such as stored `null` values, referential integrity for application references, positional union/tuple rules, live RuneSet replacement or automatic schema conversion.
+- anything listed under [Deliberate exclusions](docs/guides/overview.md#deliberate-exclusions), such as stored `null` values, referential integrity for application references, positional union/tuple rules, live RuneSet replacement or automatic schema conversion.
 
 RuneTree is licensed under Apache-2.0, so you are welcome to fork it and change any of this in your own project. A fork is not RuneTree's v1 format, and the project will not adopt a fork's format changes.
 
@@ -40,15 +40,15 @@ Tests import TypeScript from `src/` directly, so no build is needed to run them.
 | --- | --- |
 | `pnpm run typecheck` | Type-checks the source. |
 | `npx eslint .` | Lints. `pnpm run lint` also applies `--fix`. |
-| `pnpm test` | Runs the Vitest suite. Corpus suites are excluded. |
+| `pnpm test` | Runs the Vitest suite. Qualification runs against the fixtures are excluded. |
 | `npx vitest run test/<area>/<file>.test.mjs` | Runs one test file. |
 | `pnpm run build` | Clean build: modules, declarations, schemas and the ESM and UMD bundles. |
 | `pnpm run test:build` | Checks clean and stale builds and runs the Node smoke entries. |
 | `pnpm run test:package` | Packs the package and checks it in an isolated consumer. |
 | `pnpm run test:pack` | Checks lifecycle packing, offline installs, docs links and smoke entries. |
-| `pnpm run errors:rules` | Regenerates `src/errors/error-rules.json` and `docs/errors.md`. |
+| `pnpm run errors:rules` | Regenerates `src/errors/error-rules.json` and `docs/reference/errors.md`. |
 
-Corpus and conformance suites are not part of normal development and are not run in CI.
+Qualification runs against the RTJ fixtures (bounded and matrix) are not part of normal development and are not run in CI.
 
 ## Pull request checklist
 

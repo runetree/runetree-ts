@@ -43,7 +43,7 @@ test.each(['live', 'detached'])('root insertion rejects a foreign %s node and pr
   if (kind === 'detached') unwrap(source.deleteBranch('/home'));
   const before = source[STORAGE_SNAPSHOT](), pending = unwrap(root.prepareTitle('Pending'));
   target.factory = () => root;
-  expect(target.addData('/', root[STORAGE_SNAPSHOT](true)).ok).toBe(false);
+  expect(target.addBranch('/', root[STORAGE_SNAPSHOT](true)).ok).toBe(false);
   expect(target.data).toEqual([]);
   expect(source[STORAGE_SNAPSHOT]()).toEqual(before);
   expect(source.restore(saved, bindings).ok).toBe(true);
@@ -54,7 +54,7 @@ test.each(['root', 'nested'])('%s insertion rejects malformed factory results be
   const doc = new Document(input()), root = doc.data[0], foreign = new Document(input());
   const data = mode === 'root' ? {rune: 1, stave: 'other_root', title: 'Other'} : page();
   const owner = mode === 'root' ? doc : root;
-  const insert = () => mode === 'root' ? doc.addData('/', data) : root.addBranch(data);
+  const insert = () => mode === 'root' ? doc.addBranch('/', data) : root.addBranch(data);
   for (const kind of ['wrong entity', 'wrong parent', 'children', 'changed fields', 'invalid', 'throw']) {
     owner.factory = (value, entity, parent) => {
       if (kind === 'invalid') return {};
@@ -118,14 +118,14 @@ test('ordinary factories allow generated metadata and preserve supplied metadata
   const value = input(); value.runeSet.runes.forEach(entity => { entity.dataInfo = true; });
   const doc = new Document(value);
   const fresh = {rune: 1, stave: 'other_root', title: 'Other'};
-  unwrap(doc.addData('/', fresh));
+  unwrap(doc.addBranch('/', fresh));
   expect(doc.data[1].rtInfo.name).toBe('other_root');
   const saved = doc.data[1][STORAGE_SNAPSHOT](); saved.stave = 'copied_root'; saved.rtInfo.name = 'copied_root';
-  unwrap(doc.addData('/', saved));
+  unwrap(doc.addBranch('/', saved));
   expect(doc.data[2].rtInfo).toEqual(saved.rtInfo);
   doc.factory = (data, entity, parent) => new Node({...data, rtInfo: {...data.rtInfo, name: 'altered'}}, entity, parent);
   const before = doc[STORAGE_SNAPSHOT](); saved.stave = 'rejected_root';
-  expect(doc.addData('/', saved).ok).toBe(false);
+  expect(doc.addBranch('/', saved).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });
 

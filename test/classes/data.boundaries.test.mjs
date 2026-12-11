@@ -69,9 +69,14 @@ describe("RuneData construction and metadata", () => {
     expect(() => RuneData.assertJD(input)).toThrow();
   });
 
-  test("ignores subtree and metadata fields in key-only patches", () => {
+  test("ignores subtree fields and rejects mismatched metadata in key-only patches", () => {
     const record = createDataFixture(), before = record[STORAGE_SNAPSHOT](true);
-    expect(record.updateKeys({title: "Updated", rtInfo: createInfoJD("replacement", true), branches: []}).ok).toBe(true);
+    expect(record.updateKeys({title: "Updated", branches: []}).ok).toBe(true);
+    expect(record[STORAGE_SNAPSHOT](true)).toEqual({...before, title: "Updated"});
+    // Supplied metadata is validated like stored metadata; its name must equal the record's stave.
+    const mismatch = record.updateKeys({title: "Again", rtInfo: createInfoJD("replacement", true)});
+    expect(mismatch.ok).toBe(false);
+    expect(mismatch.error.context.rule).toBe("record.update.info-name");
     expect(record[STORAGE_SNAPSHOT](true)).toEqual({...before, title: "Updated"});
   });
 });
@@ -114,10 +119,10 @@ describe("RuneData child construction failures", () => {
     const article = page.getBranch(0).value;
     expect(record.deleteBranch(page.stave)).toEqual({ok: true, value: page});
     expect(page.parent).toBeNull();
-    expect(page.path).toBe("home_page1");
+    expect(page.path).toBe("/home_page1");
     expect(page.depth).toBe(0);
     expect(article.parent).toBe(page);
-    expect(article.path).toBe("home_page1/article1");
+    expect(article.path).toBe("/home_page1/article1");
     expect(article.depth).toBe(1);
     expect(page.index).toBe(0);
     expect(record[INTERNAL_CHILDREN].map(child => child.index)).toEqual([0, 1]);

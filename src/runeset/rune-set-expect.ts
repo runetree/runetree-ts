@@ -3,7 +3,7 @@
 
 import {getOwnPropertyDescriptor, getPrototypeOf, hasOwn, isArray, isFrozen, objectKeys} from "../core/aliases.js";
 import {assertSchemaIdentity} from "../io/schema-identity.js";
-import {STORAGE_SNAPSHOT} from "../core/internal.js";
+import {hasStorageSnapshot, storageSnapshot} from "../core/internal.js";
 import type {JDValue, Result, RuneSetJD, RuneTreeJD} from "../core/interfaces.js";
 import type {IRuneSet, IRuneTree} from "../classes/class-interfaces.js";
 import {RuneSet, tryCreateRuneSet, tryCreateStoredRuneSet} from "../classes/rune-set.js";
@@ -12,6 +12,7 @@ import {createInfoJD} from "../util/immutables.js";
 import {cloneJsonExact} from "../util/verify.js";
 import {assertInstance} from "../core/instance-checks.js";
 import {RUNE_SET_SCHEMA, RUNETREE_SCHEMA} from "../core/statics.js";
+import {exportConstraint} from "../core/constraint-output.js";
 
 /*
   Expected RuneSet: pin the rules a loaded document must follow.
@@ -28,7 +29,7 @@ export type RuneTreeExpectMode = "exact" | "enforce";
 
 export type RuneSetVersionPolicy = "exact" | "ignore" | ((actual: number, expected: number) => boolean);
 
-export interface RuneTreeExpectOptions<D extends RuneSetJD = RuneSetJD> {
+export interface RuneTreeExpectOptions<D extends RuneSetJD | IRuneSet = RuneSetJD | IRuneSet> {
   /** The RuneSet the document must follow. */
   readonly expect: D;
   /** "exact" (default) requires an equal embedded RuneSet; "enforce" replaces it. */
@@ -106,10 +107,13 @@ function sortKeys(value: JDValue | undefined): Canonical {
 
 /** Rules-only canonical form: no metadata or language, definitions ordered by ID, keys sorted. */
 function canonicalize(description: IRuneSet): Canonical {
-  const jd = description[STORAGE_SNAPSHOT](),
+  const jd = storageSnapshot<RuneSetJD>(description),
     byId = (a: {id: number}, b: {id: number}) => a.id - b.id;
   return sortKeys({
-    fields: [...jd.fields].sort(byId),
+    fields: [...jd.fields].sort(byId).map(({constraint, ...field}) => {
+      const exported = exportConstraint(constraint);
+      return {...field, ...(exported ? {constraint: exported} : {})};
+    }),
     runes: [...jd.runes].sort(byId)
   });
 }
@@ -252,7 +256,7 @@ function resolveExpected(expect: unknown): Result<{jd: RuneSetJD; description: I
   try {
     if (expect instanceof RuneSet) {
       assertInstance(expect, RuneSet, true);
-      copy = cloneJsonExact(expect[STORAGE_SNAPSHOT](), "RuneSetJD");
+      copy = cloneJsonExact(storageSnapshot<RuneSetJD>(expect), "RuneSetJD");
     } else {
       if (!isPlainRecord(expect)) {
         throw new TypeError(ruleMessage("expect.type"));
@@ -273,7 +277,11 @@ function resolveExpected(expect: unknown): Result<{jd: RuneSetJD; description: I
     return resultError(ruleError(RuneTreeErrorCode.CONFIG_ERROR, "expect.invalid", undefined,
       {operation: "tryCreateRuneSet", jdType: "RuneSet"}, description.error));
   }
-  const resolved = {jd: description.value[STORAGE_SNAPSHOT](), description: description.value, canonical: canonicalize(description.value)};
+  const resolved = {
+    jd: storageSnapshot<RuneSetJD>(description.value),
+    description: description.value,
+    canonical: canonicalize(description.value)
+  };
   if (cacheable) {
     expectedCache.set(<WeakKey>expect, resolved);
   }
@@ -281,7 +289,7 @@ function resolveExpected(expect: unknown): Result<{jd: RuneSetJD; description: I
 }
 
 function toRuneSet(value: RuneSetJD | IRuneSet): Result<IRuneSet> {
-  if (value && typeof (<IRuneSet>value)[STORAGE_SNAPSHOT] === "function" && isArray((<IRuneSet>value).runes)) {
+  if (hasStorageSnapshot(value) && isArray((<IRuneSet>value).runes)) {
     return resultOk(<IRuneSet>value);
   }
   const copy = isPlainRecord(value) ? {...value} : value;
@@ -383,7 +391,7 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
       return failure(RuneTreeErrorCode.INVALID_JD, "expect.enforce.input", {allowed: keys.join(", ")});
     }
     if (runeTree) {
-      if (parts["$id"] !== undefined && parts["$id"] !== RUNETREE_SCHEMA[0]) {
+      if (parts["$id"] !== undefined && parts["$id"] !== RUNETREE_SCHEMA) {
         return failure(RuneTreeErrorCode.INVALID_JD, "expect.enforce.schema", undefined);
       }
       try {
@@ -395,7 +403,7 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
         return resultError(<RuneTreeError>cause); 
       }
       const definition = expected.value.description.toRTJ(),
-        schema = <string>RUNETREE_SCHEMA[0];
+        schema = RUNETREE_SCHEMA;
       return factory({
 
         $id: schema,
@@ -407,7 +415,7 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
     }
     const composed: RuneTreeJD = {
 
-      $id: <string>RUNETREE_SCHEMA[0],
+      $id: RUNETREE_SCHEMA,
       rtInfo: <RuneTreeJD["rtInfo"]>(parts["rtInfo"] ?? createInfoJD(expected.value.jd.rtInfo.name + ".json")),
       runeSet: expected.value.jd,
       data: <NonNullable<RuneTreeJD["data"]>>(parts["data"] ?? [])

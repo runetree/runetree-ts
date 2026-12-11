@@ -14,7 +14,7 @@ class BoundaryNode extends RuneData {
     return result;
   }
   preparePatch(patch) { return this.prepareUpdateKeys(patch); }
-  prepareChildPatch(patch) { return this.prepareUpdateBranch(patch); }
+  prepareChildPatch(childRef, patch) { return this.prepareUpdateBranch(childRef, patch); }
   commit(plan) { return this.commitPreparedMutation(plan); }
 }
 class BoundaryDocument extends RuneTree {
@@ -46,8 +46,8 @@ const parentPath = "home/home_page1";
 const target = doc => doc.getBranch(`/${parentPath}/article1`).value;
 const entries = [
   ["updateKeys", (doc, patch, overwrite) => target(doc).updateKeys(patch, overwrite)],
-  ["node updateBranch", (doc, patch, overwrite) => doc.getBranch("/" + parentPath).value.updateBranch(patch, overwrite)],
-  ["document updateBranch", (doc, patch, overwrite) => doc.updateBranch("/" + parentPath, patch, overwrite)]
+  ["node updateBranch", (doc, patch, overwrite) => doc.getBranch("/" + parentPath).value.updateBranch("article1", patch, overwrite)],
+  ["document updateBranch", (doc, patch, overwrite) => doc.updateBranch(`/${parentPath}/article1`, patch, overwrite)]
 ];
 
 function expectFailure(doc, edit) {
@@ -181,10 +181,13 @@ test("ordinary patches, empty patches, and undefined field deletion remain suppo
   expect(node.data).not.toHaveProperty("htmlText");
 });
 
-test("unknown fields retain the existing ignore policy", () => {
-  const doc = create(), node = target(doc);
-  expect(node.updateKeys({title: "Replacement", unknown: "Ignored"}).ok).toBe(true);
-  expect(node.data).not.toHaveProperty("unknown");
+test("unknown fields fail the batch and leave the record unchanged", () => {
+  const doc = create(), node = target(doc), before = doc[STORAGE_SNAPSHOT]();
+  const result = node.updateKeys({title: "Replacement", unknown: "Ignored"});
+  expect(result.ok).toBe(false);
+  expect(result.error.context.rule).toBe("field.undeclared");
+  expect(result.error.context.args).toEqual({key: "unknown"});
+  expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });
 
 test("a null-prototype record remains a usable patch", () => {
@@ -223,7 +226,7 @@ test("delegated preparation snapshots getters before lookup and preserves detach
   const doc = create(RuneFieldType.STRING_RECORD), parent = doc.getBranch("/" + parentPath).value;
   const payload = {text: "Captured"}, reads = {stave: 0, rune: 0, htmlText: 0};
   const before = doc[STORAGE_SNAPSHOT]();
-  const prepared = parent.prepareChildPatch({
+  const prepared = parent.prepareChildPatch("article1", {
     get stave() { reads.stave++; return "article1"; },
     get rune() { reads.rune++; return 3; },
     get htmlText() { reads.htmlText++; return payload; }
@@ -243,12 +246,14 @@ test("only own enumerable string fields are snapshotted", () => {
   expect(target(doc).updateKeys(patch).ok).toBe(true);
 });
 
-test("an unknown enumerable getter is evaluated once before its field is ignored", () => {
-  const doc = create();
+test("an unknown enumerable getter is snapshotted once and then rejected", () => {
+  const doc = create(), before = doc[STORAGE_SNAPSHOT]();
   let reads = 0;
-  expect(target(doc).updateKeys({title: "Replacement", get unknown() { reads++; return "Ignored"; }}).ok).toBe(true);
+  const result = target(doc).updateKeys({title: "Replacement", get unknown() { reads++; return "Ignored"; }});
+  expect(result.ok).toBe(false);
+  expect(result.error.context.rule).toBe("field.undeclared");
   expect(reads).toBe(1);
-  expect(target(doc).data).not.toHaveProperty("unknown");
+  expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });
 
 test("throwing prototype inspection returns a contextual failure with its cause", () => {

@@ -13,6 +13,10 @@ import {
   type RuneTreeValidatePortableOptions
 } from "./portable-file.js";
 import {portableRepresentation} from "./portable-representation.js";
+import type {RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
+import type {RuneModel, TypedRuneSet, TypedRuneTree} from "../runeset/typed-model.js";
+import {normalizeLanguage} from "../util/std-funcs.js";
+
 import {resolveProcessingLimits, type RuneTreeProcessingLimits} from "./processing-limits.js";
 
 /**
@@ -52,7 +56,7 @@ function assertOptions(options: unknown, allowed: readonly PropertyKey[], operat
       return !allowed.includes(key) || !descriptor?.enumerable || !("value" in descriptor);
     });
   if (invalid) {
-    throw ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "options.schema", {allowed: allowed.join(", ")}, {jdType: "RuneTree", operation});
+    throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.schema", {allowed: allowed.join(", ")}, {jdType: "RuneTree", operation});
   }
 }
 
@@ -76,6 +80,13 @@ function assertHandle(schema: SchemaDocument, operation: string): void {
 function publish(document: RuneTreeJD, runeSet: IRuneSet): SchemaDocument {
   const copy = structuredClone(document);
   copy.data = [];
+  copy.runeSet = runeSet.toRTJ();
+  const lang = normalizeLanguage(copy.lang ?? "");
+  if (lang === "en") {
+    delete copy.lang;
+  } else {
+    copy.lang = lang;
+  }
   freezeJson(copy);
   return freeze({document: copy, runeSet});
 }
@@ -88,19 +99,23 @@ function ownedEnvelope(input: unknown, limits: Partial<RuneTreeProcessingLimits>
   return portableRepresentation(input, resolveProcessingLimits(limits));
 }
 
+/** Only accepts the privately owned result of portable representation validation. */
+function finishSchema(document: RuneTreeJD, operation: string): Result<SchemaDocument> {
+  const definition = compileDefinition(document);
+  if (!definition.ok) {
+    return definition;
+  }
+  if (!isArray(document.data) || document.data.length !== 0) {
+    return reject(operation, "schema.data.nonempty");
+  }
+  return resultOk(publish(document, definition.value));
+}
+
 function loadEnvelope(input: unknown, options: SchemaDocumentLoadOptions | undefined,
   operation: string): Result<SchemaDocument> {
   try {
     assertOptions(options, ["limits"], operation);
-    const document = ownedEnvelope(input, options?.limits),
-      definition = compileDefinition(document);
-    if (!definition.ok) {
-      return definition;
-    }
-    if (!isArray(document.data) || document.data.length !== 0) {
-      return reject(operation, "schema.data.nonempty");
-    }
-    return resultOk(publish(document, definition.value));
+    return finishSchema(ownedEnvelope(input, options?.limits), operation);
   } catch (cause: unknown) {
     return failure(cause, operation);
   }
@@ -124,7 +139,9 @@ export function tryParseSchemaDocument(input: unknown, options?: SchemaDocumentP
     if (!parsed.ok) {
       return parsed;
     }
-    return tryLoadSchemaDocument(parsed.value, options?.limits !== undefined ? {limits: options.limits} : undefined);
+    // The raw reader already checked budgets/representation and owns this value.
+    // Keep the existing schema-only diagnostic operation while skipping revalidation/copying.
+    return finishSchema(parsed.value, "tryLoadSchemaDocument");
   } catch (cause: unknown) {
     return failure(cause, "tryParseSchemaDocument");
   }
@@ -169,8 +186,12 @@ export function exportSchemaDocument(schema: SchemaDocument): RuneTreeJD {
  * Build a data runtime only from a complete candidate array.
  * Required records and fields are enforced by ordinary portable construction.
  */
+export function tryInstantiateDataDocument<M extends RuneModel>(schema: SchemaDocument, data: unknown,
+  options: RuneTreePortableOptions & RuneTreeExpectOptions<TypedRuneSet<M>>): Result<TypedRuneTree<M>>;
 export function tryInstantiateDataDocument(schema: SchemaDocument, data: unknown,
-  options?: RuneTreePortableOptions): Result<IRuneTree> {
+  options?: RuneTreePortableOptions): Result<IRuneTree>;
+export function tryInstantiateDataDocument(schema: SchemaDocument, data: unknown,
+  options?: RuneTreePortableOptions): Result<unknown> {
   try {
     assertHandle(schema, "tryInstantiateDataDocument");
     assertOptions(options, ["limits", "expect", "expectMode", "versionPolicy"], "tryInstantiateDataDocument");

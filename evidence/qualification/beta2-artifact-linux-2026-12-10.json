@@ -1,0 +1,244 @@
+{
+  "kind": "artifact-qualification",
+  "requirement": "compatibility.artifact",
+  "status": "not qualified",
+  "generatedAt": "2026-12-10T12:33:27.809Z",
+  "work": "/tmp/aq-beta2",
+  "identity": {
+    "sourceCommit": "33b52f85b70c0aed30cf73f8012c152ef98af434b36decd0af89e08dc9ea61bd",
+    "dirtySourceInventorySha256": "1f31bf75e66f8f493c3ac2c306059d205b31768ca43d4897dd7eb491da8f1520",
+    "dirtyFiles": 322,
+    "packageName": "runetree",
+    "packageVersion": "0.9.5-beta.2",
+    "archive": "/sessions/rcw-01aw2m2apjrkuut7onh3eiov/mnt/_github_runetree/_tarballs/run-NRu3FR/runetree-0.9.5-beta.2.tgz",
+    "archiveSha256": "8b384ff547b0cc4a82450b8d419e2f309c67693ae94fc067126c389d657a7a13",
+    "integrity": "sha512-KVxRFYjZ7QdzVsQrysg1/RM5ybGyd56jTbs/iNyuZ7XZ+pjcoD0TebeJUBRzrT+y4jAC6sbK8Xrea9rEA9UWmg==",
+    "artifactCommit": null,
+    "identitySource": "/sessions/rcw-01aw2m2apjrkuut7onh3eiov/mnt/_github_runetree/runetree-ts/tmp/package-qualification/run-NRu3FR/report.json",
+    "packageDistSha256": "671fc74cc50fe1cfaed3aca6b7242d78a02b0d2ef3c9def4fd19fd268ddb4d39",
+    "node": "v22.23.5",
+    "platform": "linux-x64",
+    "runnerSha256": [
+      {
+        "file": "scripts/qualify-artifact.mjs",
+        "sha256": "22e2f67eefd61f1a90f5fce8509146832efba66a8da2b8e23f6aa975728d9691"
+      },
+      {
+        "file": "scripts/ci-release.mjs",
+        "sha256": "2cd4df1f0ef55fd03633f4fd3c49e35d0ed4773d7297f5aefb2cc8f16062780e"
+      },
+      {
+        "file": "test/runtime-smoke/run-node.mjs",
+        "sha256": "80450fdec69e39618808b0b696648c5e02b0b4f457f32f05be022840a8dc3ca5"
+      },
+      {
+        "file": "test/runtime-smoke/suite.mjs",
+        "sha256": "88b47cc09aa9358c4c4a43ab562ef0366f80a1febfb39a52d5ad07c49477a0ee"
+      },
+      {
+        "file": "test/runtime-smoke/report.mjs",
+        "sha256": "e048c351c082be50ee83a02e98610a2443e8a6ca1630d7ee97199ad0b01f1fc4"
+      }
+    ],
+    "fixtureSha256": [
+      {
+        "file": "test/types/consumer.mts",
+        "sha256": "3b703ff241ecf9c14aaaf22f7667e81d1ae0bd401994294f599ee9b80c79d681"
+      },
+      {
+        "file": "test/types/typed-model.mts",
+        "sha256": "e97130288ab5a95deefc636de9efd7dff53ab925a509b26b8b5bb88c54fd959a"
+      },
+      {
+        "file": "test/types/resolved-rules-freeze-views.mts",
+        "sha256": "98e1ac3c80ded832d823e99359d4d6d1469dd6d6e9ad2b5b6a451bb1bf3260b7"
+      },
+      {
+        "file": "test/types/inferred-adds.mts",
+        "sha256": "d9cf3eec094e1c511caad4f1b1bf94750dcd4712d45aaaea0c3687a2d8306a4d"
+      }
+    ],
+    "seeds": "none; deterministic smoke and type fixtures",
+    "typescript": "6.0.3"
+  },
+  "scenarios": [
+    {
+      "requirement": "compatibility.artifact",
+      "scenario": "exact archive imports and declarations",
+      "outcome": "passed",
+      "evidence": {
+        "entries": [
+          {
+            "specifier": "runetree",
+            "conditions": [
+              "types",
+              "import",
+              "default"
+            ],
+            "valueExports": 35
+          },
+          {
+            "specifier": "runetree/extend",
+            "conditions": [
+              "types",
+              "import",
+              "default"
+            ],
+            "valueExports": 11
+          },
+          {
+            "specifier": "runetree/schema/runetree-schema.json",
+            "conditions": [
+              "default"
+            ],
+            "jsonMembers": 9
+          },
+          {
+            "specifier": "runetree/schema/rune-set-schema.json",
+            "conditions": [
+              "default"
+            ],
+            "jsonMembers": 10
+          },
+          {
+            "specifier": "runetree/error-rules.json",
+            "conditions": [
+              "default"
+            ],
+            "jsonMembers": 2
+          },
+          {
+            "specifier": "runetree/package.json",
+            "conditions": [
+              "default"
+            ],
+            "jsonMembers": 23
+          }
+        ],
+        "declarationFixtures": [
+          "consumer.mts",
+          "typed-model.mts",
+          "resolved-rules-freeze-views.mts",
+          "inferred-adds.mts"
+        ],
+        "modes": [
+          "strict",
+          "strict + exactOptionalPropertyTypes"
+        ],
+        "skipLibCheck": false
+      }
+    },
+    {
+      "requirement": "compatibility.artifact",
+      "scenario": "export/reload",
+      "outcome": "passed",
+      "evidence": {
+        "check": "portable-rtj-utf8-roundtrip-with-expect",
+        "outcome": "passed",
+        "checks": 12,
+        "failed": []
+      }
+    },
+    {
+      "requirement": "compatibility.artifact",
+      "scenario": "supported runtime/platform matrix",
+      "outcome": "unexecuted",
+      "evidence": {
+        "declared": [
+          {
+            "platform": "linux-x64",
+            "node": "^v22\\.13\\.0$"
+          },
+          {
+            "platform": "linux-x64",
+            "node": "^v24\\."
+          },
+          {
+            "platform": "win32-x64",
+            "node": "^v24\\."
+          }
+        ],
+        "cells": [
+          {
+            "platform": "linux-x64",
+            "node": "^v22\\.13\\.0$",
+            "outcome": "passed",
+            "observedNode": "v22.13.0",
+            "source": "local:/tmp/n22.13.0/node_modules/node-linux-x64/bin/node",
+            "gaps": []
+          },
+          {
+            "platform": "linux-x64",
+            "node": "^v24\\.",
+            "outcome": "passed",
+            "observedNode": "v24.24.0",
+            "source": "local:/tmp/n24/node_modules/node-linux-x64/bin/node",
+            "gaps": []
+          },
+          {
+            "platform": "win32-x64",
+            "node": "^v24\\.",
+            "outcome": "unexecuted",
+            "observedNode": null,
+            "source": null,
+            "gaps": []
+          }
+        ],
+        "mixed": []
+      }
+    }
+  ],
+  "runtimeReports": [
+    {
+      "source": "local:/usr/bin/node",
+      "platform": "linux-x64",
+      "hostNode": "v22.23.5",
+      "packageVersion": "0.9.5-beta.2",
+      "artifactSha256": "8b384ff547b0cc4a82450b8d419e2f309c67693ae94fc067126c389d657a7a13",
+      "commit": null,
+      "summary": {
+        "passedTargets": 4,
+        "failedTargets": 0,
+        "skippedTargets": 0
+      }
+    },
+    {
+      "source": "local:/tmp/n22.13.0/node_modules/node-linux-x64/bin/node",
+      "platform": "linux-x64",
+      "hostNode": "v22.13.0",
+      "packageVersion": "0.9.5-beta.2",
+      "artifactSha256": "8b384ff547b0cc4a82450b8d419e2f309c67693ae94fc067126c389d657a7a13",
+      "commit": null,
+      "summary": {
+        "passedTargets": 4,
+        "failedTargets": 0,
+        "skippedTargets": 0
+      }
+    },
+    {
+      "source": "local:/tmp/n24/node_modules/node-linux-x64/bin/node",
+      "platform": "linux-x64",
+      "hostNode": "v24.24.0",
+      "packageVersion": "0.9.5-beta.2",
+      "artifactSha256": "8b384ff547b0cc4a82450b8d419e2f309c67693ae94fc067126c389d657a7a13",
+      "commit": null,
+      "summary": {
+        "passedTargets": 4,
+        "failedTargets": 0,
+        "skippedTargets": 0
+      }
+    }
+  ],
+  "mixedEvidence": [],
+  "corpus": "not run; excluded by design",
+  "publication": "none; no registry or Git tag changes",
+  "counts": {
+    "passed": 2,
+    "failed": 0,
+    "unexecuted": 1,
+    "excluded": 0,
+    "unresolved": 0
+  },
+  "qualified": false,
+  "completedAt": "2026-12-10T12:34:00.078Z"
+}

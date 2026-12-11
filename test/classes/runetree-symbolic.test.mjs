@@ -121,7 +121,7 @@ describe("Phase 3 4.A: Symbolic Rune Identification & Auto-Slotting", () => {
       data: [{stave: "main", rune: "Container", title: "Main"}]
     });
 
-    const badAdd = tree.addData("/main", {stave: "bad", rune: "NonExistentRune"});
+    const badAdd = tree.addBranch("/main", {stave: "bad", rune: "NonExistentRune"});
     expect(badAdd.ok).toBe(false);
     if (!badAdd.ok) {
       expect(badAdd.error.message).toContain("rune.unknown");

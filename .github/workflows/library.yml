@@ -3,6 +3,9 @@
 name: Library
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
   workflow_call:
 
@@ -39,6 +42,10 @@ jobs:
         run: pnpm run errors:check
       - name: Type checking
         run: pnpm run typecheck
+      # Non-fixing lint: `pnpm run lint` applies --fix, which would hide problems in CI. Scoped to src: the ESLint
+      # config ignores scripts/ and test/, and examples/browser-vite (pinned to a published release) has its own lint debt.
+      - name: Lint (non-fixing)
+        run: pnpm exec eslint src
       - name: Repository tests (corpus excluded)
         run: pnpm run test:ci
       - name: Independent staged package gate

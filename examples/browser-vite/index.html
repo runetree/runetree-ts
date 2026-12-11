@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RuneTree browser example</title>
+<style>body{font:16px system-ui;max-width:48rem;margin:3rem auto;padding:0 1rem;color:#173142}button,input{font:inherit;margin:.4rem;padding:.5rem}pre{background:#eef4f5;padding:1rem;white-space:pre-wrap}label{display:block}</style></head>
+<body><h1>RuneTree task file</h1><p>Open a sample or your saved task file, edit it, and save the validated result.</p>
+<button id="sample">Load sample</button><label>Open task RTJ <input id="file" type="file" accept=".rtj,application/json"></label>
+<button id="complete" disabled>Complete task</button><button id="reject" disabled>Try invalid edit</button><button id="save" disabled>Save RTJ</button>
+<p id="status" role="status">Load a file to begin.</p><pre id="document"></pre><script type="module" src="/main.ts"></script></body></html>

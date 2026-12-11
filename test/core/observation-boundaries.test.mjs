@@ -56,14 +56,14 @@ test("insertion captures after the write without evaluating original snapshot ge
     get after() { throw Error("original after must stay lazy"); }};
   const notify = captureMutationObservation(tree, true, tree, plan);
   const snapshot = {stave: "inserted", rune: 1, value: "at commit"};
-  tree.data.push({path: "inserted", stave: "inserted", [captureSubtree]: () => structuredClone(snapshot)});
+  tree.data.push({path: "/inserted", stave: "inserted", [captureSubtree]: () => structuredClone(snapshot)});
   notify();
   snapshot.value = "later";
   const inserted = batches[0].effects[0];
   expect(inserted.after.value).toBe("at commit");
   expect(inserted.after).toBe(inserted.after);
   expect(Object.isFrozen(inserted.after)).toBe(true);
-  expect(inserted.to).toEqual({path: "inserted", parentPath: "", key: "inserted", index: 0});
+  expect(inserted.to).toEqual({path: "/inserted", parentPath: "/", key: "inserted", index: 0});
 });
 
 test("observation helpers stay within unsuppressed complexity and length limits", async () => {

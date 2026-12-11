@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "mutations": [
+    {
+      "action": "clone child subtree and remove it",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx1",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Append/remove indexed child; preserve nested data"
+    },
+    {
+      "action": "clone root subtree and remove it",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Root insertion/removal with spare capacity"
+    },
+    {
+      "action": "duplicate sibling rejects atomically",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx2",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Sibling key uniqueness"
+    },
+    {
+      "action": "export snapshots cannot mutate live data",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx2",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Document, record and definition snapshot isolation"
+    },
+    {
+      "action": "field edit: document",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx1",
+        "field": "title",
+        "destination": null
+      },
+      "covers": "Required nested string via document API"
+    },
+    {
+      "action": "field edit: merge",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue",
+        "field": "notes",
+        "destination": null
+      },
+      "covers": "Optional field merge"
+    },
+    {
+      "action": "field edit: replace",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx2",
+        "field": "notes",
+        "destination": null
+      },
+      "covers": "Replacement retains required fields"
+    },
+    {
+      "action": "field edit: set",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx2",
+        "field": "title",
+        "destination": null
+      },
+      "covers": "Required constrained string direct write"
+    },
+    {
+      "action": "invalid field write and batch reject atomically",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx0",
+        "field": "progress",
+        "destination": null
+      },
+      "covers": "Wrong-type/null writes and batch rollback"
+    },
+    {
+      "action": "invalid rename and self-descendant move reject atomically",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx1",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Invalid key and cyclic placement"
+    },
+    {
+      "action": "move subtree between compatible parents",
+      "file": "advertisingCampaign.rtj",
+      "target": {
+        "path": "/spring_launch/display_budget",
+        "field": null,
+        "destination": "/autumn_preview"
+      },
+      "covers": "Cross-parent relationship, data preservation and source cleanup"
+    },
+    {
+      "action": "remove existing subtree",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx2",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Indexed removal renumbers siblings"
+    },
+    {
+      "action": "rename ordinary instance and restore name",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Ordinary root key round-trip"
+    },
+    {
+      "action": "reorder siblings preserves live objects and values",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx1",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Indexed order, identities and renumbering"
+    },
+    {
+      "action": "required field deletion rejects atomically",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx1",
+        "field": "title",
+        "destination": null
+      },
+      "covers": "Delete, undefined and replacement cannot remove required value"
+    },
+    {
+      "action": "unknown entity insertion rejects atomically",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "document",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Unknown rune ID"
+    },
+    {
+      "action": "unknown field and missing child reject atomically",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx1",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Unknown field and absent child"
+    },
+    {
+      "action": "indexed container rejects an arbitrary next child name",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Contiguous indexed naming"
+    },
+    {
+      "action": "optional field removal and restoration",
+      "file": "indexedReadingQueue.rtj",
+      "target": {
+        "path": "/reading_queue/rtIdx2",
+        "field": "progress",
+        "destination": null
+      },
+      "covers": "Optional constrained value may be absent"
+    },
+    {
+      "action": "protected entity removal rejects atomically",
+      "file": "projectWorkspace.rtj",
+      "target": {
+        "path": "/workspace/owner",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Positive minimum count"
+    },
+    {
+      "action": "single-instance entity rejects a second sibling",
+      "file": "projectWorkspace.rtj",
+      "target": {
+        "path": "/workspace/profile",
+        "field": null,
+        "destination": null
+      },
+      "covers": "Finite maximum count"
+    }
+  ]
+}

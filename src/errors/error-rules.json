@@ -19,99 +19,6 @@
         "operation"
       ]
     },
-    "builder.constraint.type": {
-      "code": "invalid_jd",
-      "args": [
-        "type"
-      ]
-    },
-    "builder.entries.empty": {
-      "code": "invalid_jd",
-      "args": []
-    },
-    "builder.entry.multiple": {
-      "code": "invalid_jd",
-      "args": []
-    },
-    "builder.entry.shape": {
-      "code": "invalid_jd",
-      "args": []
-    },
-    "builder.field.constraint-conflict": {
-      "code": "invalid_jd",
-      "args": [
-        "key"
-      ]
-    },
-    "builder.field.length-default": {
-      "code": "invalid_jd",
-      "args": [
-        "key",
-        "min",
-        "max"
-      ]
-    },
-    "builder.field.required-conflict": {
-      "code": "invalid_jd",
-      "args": [
-        "key"
-      ]
-    },
-    "builder.field.type-conflict": {
-      "code": "invalid_jd",
-      "args": [
-        "key"
-      ]
-    },
-    "builder.name.format": {
-      "code": "invalid_jd",
-      "args": []
-    },
-    "builder.rule.conflict": {
-      "code": "invalid_jd",
-      "args": [
-        "rune",
-        "option",
-        "rule"
-      ]
-    },
-    "builder.rule.unknown": {
-      "code": "invalid_jd",
-      "args": [
-        "rune"
-      ]
-    },
-    "builder.rune.declaration": {
-      "code": "invalid_jd",
-      "args": [
-        "rune"
-      ]
-    },
-    "builder.rune.duplicate": {
-      "code": "duplicate_key",
-      "args": [
-        "rune"
-      ]
-    },
-    "builder.rune.format": {
-      "code": "invalid_jd",
-      "args": [
-        "rune"
-      ]
-    },
-    "builder.rune.reserved": {
-      "code": "invalid_jd",
-      "args": [
-        "rune"
-      ]
-    },
-    "builder.rune.unknown-ref": {
-      "code": "invalid_jd",
-      "args": [
-        "rune",
-        "from"
-      ]
-    },
     "constraint.const.type": {
       "code": "invalid_jd",
       "args": [
@@ -142,6 +49,13 @@
       "code": "invalid_jd",
       "args": []
     },
+    "constraint.enum.choice": {
+      "code": "invalid_jd",
+      "args": [
+        "key",
+        "type"
+      ]
+    },
     "constraint.enum.members": {
       "code": "invalid_jd",
       "args": [
@@ -165,6 +79,15 @@
         "type"
       ]
     },
+    "constraint.length.encoding": {
+      "code": "invalid_jd",
+      "args": [
+        "key",
+        "type",
+        "min",
+        "max"
+      ]
+    },
     "constraint.length.fixed": {
       "code": "invalid_jd",
       "args": [
@@ -184,6 +107,24 @@
         "type",
         "lower",
         "upper"
+      ]
+    },
+    "constraint.range.integer": {
+      "code": "invalid_jd",
+      "args": [
+        "key",
+        "type",
+        "lower",
+        "upper"
+      ]
+    },
+    "constraint.unique.capacity": {
+      "code": "invalid_jd",
+      "args": [
+        "key",
+        "type",
+        "min",
+        "choices"
       ]
     },
     "definition.class.unknown": {
@@ -286,7 +227,7 @@
       "args": []
     },
     "doc.lang.set": {
-      "code": "internal_validator",
+      "code": "invalid_jd",
       "args": []
     },
     "doc.name-lang.type": {
@@ -294,7 +235,7 @@
       "args": []
     },
     "doc.name.set": {
-      "code": "internal_validator",
+      "code": "invalid_jd",
       "args": []
     },
     "doc.roots.duplicate": {
@@ -388,6 +329,12 @@
       "args": []
     },
     "field.init": {
+      "code": "invalid_jd",
+      "args": [
+        "key"
+      ]
+    },
+    "field.key.reserved": {
       "code": "invalid_jd",
       "args": [
         "key"
@@ -502,12 +449,6 @@
     "instance.class": {
       "code": "invalid_jd",
       "args": []
-    },
-    "internal.builder.incomplete": {
-      "class": "Error",
-      "args": [
-        "rune"
-      ]
     },
     "internal.child-index.key": {
       "class": "Error",
@@ -697,7 +638,7 @@
       "args": []
     },
     "limit.max-bytes.range": {
-      "code": "processing_limit",
+      "code": "config_error",
       "args": []
     },
     "limit.path": {
@@ -773,25 +714,25 @@
       "args": []
     },
     "options.limits.range": {
-      "code": "processing_limit",
+      "code": "config_error",
       "args": [
         "name"
       ]
     },
     "options.limits.shape": {
-      "code": "processing_limit",
+      "code": "config_error",
       "args": []
     },
     "options.limits.unknown": {
-      "code": "processing_limit",
+      "code": "config_error",
       "args": []
     },
     "options.portable": {
-      "code": "processing_limit",
+      "code": "config_error",
       "args": []
     },
     "options.portable-parse": {
-      "code": "processing_limit",
+      "code": "config_error",
       "args": []
     },
     "options.resolved-rules": {
@@ -799,7 +740,7 @@
       "args": []
     },
     "options.schema": {
-      "code": "processing_limit",
+      "code": "config_error",
       "args": [
         "allowed"
       ]
@@ -853,6 +794,14 @@
       "code": "operation_failed",
       "args": []
     },
+    "portable.runeset.load": {
+      "code": "operation_failed",
+      "args": []
+    },
+    "portable.runeset.parse": {
+      "code": "operation_failed",
+      "args": []
+    },
     "portable.shape": {
       "code": "invalid_jd",
       "args": []
@@ -886,6 +835,10 @@
       "args": [
         "stave"
       ]
+    },
+    "record.child.append-info": {
+      "code": "operation_illegal",
+      "args": []
     },
     "record.child.construct": {
       "code": "operation_failed",
@@ -1012,6 +965,12 @@
         "name"
       ]
     },
+    "record.info.required": {
+      "code": "invalid_jd",
+      "args": [
+        "stave"
+      ]
+    },
     "record.info.stave-mismatch": {
       "code": "invalid_jd",
       "args": []
@@ -1078,10 +1037,6 @@
         "stave"
       ]
     },
-    "record.root.missing": {
-      "code": "missing_reference",
-      "args": []
-    },
     "record.root.storage": {
       "code": "data_structure",
       "args": []
@@ -1105,6 +1060,19 @@
       "code": "data_structure",
       "args": [
         "stave"
+      ]
+    },
+    "record.update.info-invalid": {
+      "code": "invalid_jd",
+      "args": [
+        "stave"
+      ]
+    },
+    "record.update.info-name": {
+      "code": "invalid_jd",
+      "args": [
+        "name",
+        "expected"
       ]
     },
     "record.update.rune-mismatch": {
@@ -1400,26 +1368,6 @@
       "code": "invalid_jd",
       "args": []
     },
-    "runeset.fields.duplicate-id": {
-      "code": "invalid_jd",
-      "args": [
-        "id"
-      ]
-    },
-    "runeset.fields.duplicate-key": {
-      "code": "invalid_jd",
-      "args": [
-        "key"
-      ]
-    },
-    "runeset.fields.element": {
-      "code": "invalid_jd",
-      "args": []
-    },
-    "runeset.fields.empty": {
-      "code": "invalid_jd",
-      "args": []
-    },
     "runeset.fields.id-gap": {
       "code": "invalid_jd",
       "args": [
@@ -1427,10 +1375,6 @@
         "id",
         "expected"
       ]
-    },
-    "runeset.fields.not-array": {
-      "code": "invalid_jd",
-      "args": []
     },
     "runeset.fields.system": {
       "code": "invalid_jd",
@@ -1440,10 +1384,6 @@
       "code": "invalid_jd",
       "args": []
     },
-    "runeset.frozen": {
-      "class": "TypeError",
-      "args": []
-    },
     "runeset.info": {
       "code": "invalid_jd",
       "args": []
@@ -1451,12 +1391,6 @@
     "runeset.lang": {
       "code": "invalid_jd",
       "args": []
-    },
-    "runeset.name.format": {
-      "code": "invalid_jd",
-      "args": [
-        "name"
-      ]
     },
     "runeset.name.key": {
       "code": "invalid_jd",
@@ -1495,31 +1429,11 @@
       "code": "invalid_jd",
       "args": []
     },
-    "runeset.runes.duplicate-id": {
-      "code": "invalid_jd",
-      "args": [
-        "id"
-      ]
-    },
     "runeset.runes.duplicate-key": {
       "code": "invalid_jd",
       "args": [
         "runeset"
       ]
-    },
-    "runeset.runes.duplicate-name": {
-      "code": "invalid_jd",
-      "args": [
-        "name"
-      ]
-    },
-    "runeset.runes.element": {
-      "code": "invalid_jd",
-      "args": []
-    },
-    "runeset.runes.empty": {
-      "code": "invalid_jd",
-      "args": []
     },
     "runeset.runes.id-gap": {
       "code": "invalid_jd",
@@ -1527,15 +1441,7 @@
         "runeset"
       ]
     },
-    "runeset.runes.not-array": {
-      "code": "invalid_jd",
-      "args": []
-    },
     "runeset.runes.root": {
-      "code": "invalid_jd",
-      "args": []
-    },
-    "runeset.runes.root-missing": {
       "code": "invalid_jd",
       "args": []
     },
@@ -1723,6 +1629,10 @@
         "operation"
       ]
     },
+    "tree.update.root": {
+      "code": "operation_illegal",
+      "args": []
+    },
     "uuid.compact.format": {
       "code": "invalid_jd",
       "args": []
@@ -1756,11 +1666,15 @@
       "args": []
     },
     "value.builtin": {
-      "code": "internal_validator",
+      "class": "TypeError",
       "args": []
     },
     "value.collection.member": {
       "class": "TypeError",
+      "args": []
+    },
+    "value.collection.sparse": {
+      "code": "data_structure",
       "args": []
     },
     "value.copy": {
@@ -1793,6 +1707,10 @@
     },
     "value.submitted.prototype": {
       "class": "TypeError",
+      "args": []
+    },
+    "value.submitted.record": {
+      "code": "data_structure",
       "args": []
     },
     "value.submitted.unsupported": {

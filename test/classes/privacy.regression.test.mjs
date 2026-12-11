@@ -14,7 +14,7 @@ test("legacy field names cannot replace a node's stored record or parent", () =>
   Object.assign(root, {_data: {rune: 999, stave: "invalid"}, _parentRef: root});
   expect(root[STORAGE_SNAPSHOT](true)).toEqual(before);
   expect(root.parent).toBeNull();
-  expect(root.path).toBe("home");
+  expect(root.path).toBe("/home");
   expect(root.isValid()).toBe(true);
 });
 
@@ -43,7 +43,7 @@ test("frozen descriptions remain readable and reject every setter", () => {
 test("When retrieving itemsRefs and branchRefs, receive clones and not the mutable values", () => {
   const description = new RuneTree(structuredClone(fixture)).runeSet;
   const entity = description.getRune(1), fieldRefs = entity.fieldRefs, branchRefs = entity.branchRefs;
-  expect(() => entity.$refreshRefs()).toThrow(TypeError);
+  expect("$refreshRefs" in entity).toBe(false);
   expect(entity.fieldRefs).toEqual(fieldRefs);
   expect(entity.branchRefs).toEqual(branchRefs);
 });

@@ -1,0 +1,619 @@
+{
+  "generatedAt": "2026-12-08T04:06:55.588Z",
+  "package": "runetree",
+  "version": "0.9.4-alpha.1",
+  "packageDirectory": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\documentation-consumer\\node_modules\\runetree",
+  "distSha256": "023e4c3cb6749a6a66a99294ca5a391fa79a3967e99691738fb12522dbbcdb78",
+  "node": "v24.16.0",
+  "v8": "13.6.233.17-node.49",
+  "platform": "win32-x64",
+  "cpu": "AMD Ryzen 7 5825U with Radeon Graphics         ",
+  "protocol": {
+    "iterations": 9,
+    "warmup": 2,
+    "resets": "untimed; identity-preserving inverse",
+    "statistic": "nearest-rank p50/p95; limited samples are descriptive, not a latency guarantee"
+  },
+  "harnessSha256": "4bb0640d21b54d5ce2d832c5273e886478adf391512c24ae60e7547e60e4035c",
+  "generatorSha256": "cd7d6afee42fa40af6e452bf40420e36a09d8a795de780e0a16fcb42634151c5",
+  "results": [
+    {
+      "id": "T1",
+      "operation": "move",
+      "records": 50,
+      "depth": 3,
+      "fixtureSha256": "3deceaf91fc9e85bd616595a4a94efcd7289e94ebad4f040dd4fdba27124ba65",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        14.204400000000078,
+        12.222200000000043,
+        14.19889999999998,
+        12.664700000000039,
+        11.649999999999977,
+        9.733799999999974,
+        11.810299999999984,
+        14.14160000000004,
+        14.566299999999956
+      ],
+      "p50Ms": 12.664700000000039,
+      "p95Ms": 14.566299999999956
+    },
+    {
+      "id": "T1",
+      "operation": "reorder",
+      "records": 50,
+      "depth": 3,
+      "fixtureSha256": "3deceaf91fc9e85bd616595a4a94efcd7289e94ebad4f040dd4fdba27124ba65",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        11.296599999999899,
+        11.071199999999862,
+        11.037599999999884,
+        8.48219999999992,
+        9.921400000000176,
+        11.291100000000142,
+        26.459299999999985,
+        14.421599999999899,
+        8.933899999999994
+      ],
+      "p50Ms": 11.071199999999862,
+      "p95Ms": 26.459299999999985
+    },
+    {
+      "id": "T1",
+      "operation": "rename",
+      "records": 50,
+      "depth": 3,
+      "fixtureSha256": "3deceaf91fc9e85bd616595a4a94efcd7289e94ebad4f040dd4fdba27124ba65",
+      "affectedSubtree": 8,
+      "samplesMs": [
+        14.512899999999945,
+        12.401699999999892,
+        11.062400000000025,
+        12.150899999999865,
+        10.786100000000033,
+        13.497100000000046,
+        8.580200000000104,
+        10.736900000000105,
+        10.719000000000051
+      ],
+      "p50Ms": 11.062400000000025,
+      "p95Ms": 14.512899999999945
+    },
+    {
+      "id": "T1",
+      "operation": "noop",
+      "records": 50,
+      "depth": 3,
+      "fixtureSha256": "3deceaf91fc9e85bd616595a4a94efcd7289e94ebad4f040dd4fdba27124ba65",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        1.155999999999949,
+        2.478900000000067,
+        0.6039000000000669,
+        0.545699999999897,
+        0.6058000000000447,
+        0.5462999999999738,
+        0.529700000000048,
+        0.5152000000000498,
+        0.5206000000000586
+      ],
+      "p50Ms": 0.5462999999999738,
+      "p95Ms": 2.478900000000067
+    },
+    {
+      "id": "T1",
+      "operation": "rejected",
+      "records": 50,
+      "depth": 3,
+      "fixtureSha256": "3deceaf91fc9e85bd616595a4a94efcd7289e94ebad4f040dd4fdba27124ba65",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        0.2513000000001284,
+        0.23029999999994288,
+        0.2278000000001157,
+        0.28449999999998,
+        0.25720000000001164,
+        0.2294000000001688,
+        0.24610000000006949,
+        0.3269999999999982,
+        0.29270000000019536
+      ],
+      "p50Ms": 0.2513000000001284,
+      "p95Ms": 0.3269999999999982
+    },
+    {
+      "id": "T2",
+      "operation": "move",
+      "records": 500,
+      "depth": 5,
+      "fixtureSha256": "4ac43fefe28b7bfeea8674b9ef199a7f3702f6e2f5545581761a5e81369292e2",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        84.44039999999995,
+        80.32780000000002,
+        82.58280000000013,
+        75.52379999999994,
+        81.37030000000004,
+        80.39049999999997,
+        92.23469999999998,
+        83.91960000000017,
+        81.89300000000003
+      ],
+      "p50Ms": 81.89300000000003,
+      "p95Ms": 92.23469999999998
+    },
+    {
+      "id": "T2",
+      "operation": "reorder",
+      "records": 500,
+      "depth": 5,
+      "fixtureSha256": "4ac43fefe28b7bfeea8674b9ef199a7f3702f6e2f5545581761a5e81369292e2",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        85.79729999999927,
+        79.26379999999972,
+        93.26919999999973,
+        75.83579999999984,
+        85.91859999999997,
+        147.21630000000005,
+        85.51670000000013,
+        75.83339999999953,
+        72.6832000000004
+      ],
+      "p50Ms": 85.51670000000013,
+      "p95Ms": 147.21630000000005
+    },
+    {
+      "id": "T2",
+      "operation": "rename",
+      "records": 500,
+      "depth": 5,
+      "fixtureSha256": "4ac43fefe28b7bfeea8674b9ef199a7f3702f6e2f5545581761a5e81369292e2",
+      "affectedSubtree": 18,
+      "samplesMs": [
+        96.61279999999988,
+        101.48919999999998,
+        84.86319999999978,
+        80.1228000000001,
+        83.04839999999967,
+        78.39679999999953,
+        89.35210000000006,
+        71.7510999999995,
+        76.13500000000022
+      ],
+      "p50Ms": 83.04839999999967,
+      "p95Ms": 101.48919999999998
+    },
+    {
+      "id": "T2",
+      "operation": "noop",
+      "records": 500,
+      "depth": 5,
+      "fixtureSha256": "4ac43fefe28b7bfeea8674b9ef199a7f3702f6e2f5545581761a5e81369292e2",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        6.526799999999639,
+        4.616500000000087,
+        4.35779999999977,
+        16.972999999999956,
+        6.422500000000582,
+        4.61580000000049,
+        4.382599999999911,
+        6.324800000000323,
+        7.621000000000095
+      ],
+      "p50Ms": 6.324800000000323,
+      "p95Ms": 16.972999999999956
+    },
+    {
+      "id": "T2",
+      "operation": "rejected",
+      "records": 500,
+      "depth": 5,
+      "fixtureSha256": "4ac43fefe28b7bfeea8674b9ef199a7f3702f6e2f5545581761a5e81369292e2",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        1.1172999999998865,
+        1.051499999999578,
+        1.115099999999984,
+        1.0696000000007189,
+        1.0405999999993583,
+        1.0817999999999302,
+        1.5920999999998457,
+        1.6830999999992855,
+        1.3774999999995998
+      ],
+      "p50Ms": 1.115099999999984,
+      "p95Ms": 1.6830999999992855
+    },
+    {
+      "id": "T3",
+      "operation": "move",
+      "records": 2000,
+      "depth": 4,
+      "fixtureSha256": "ce384c6b80b8df6c8ec93cfc38ca7c9e2915efee73982bffbf649307ad8f7af5",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        557.610200000001,
+        536.5,
+        564.8342000000011,
+        746.8755000000001,
+        640.0961999999981,
+        554.5877,
+        585.0158999999985,
+        562.7946000000011,
+        589.2238999999972
+      ],
+      "p50Ms": 564.8342000000011,
+      "p95Ms": 746.8755000000001,
+      "cpuProfile": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\structural-performance\\published-baseline.cpuprofile",
+      "cpuSummary": [
+        {
+          "frame": "(root) (:0)",
+          "samples": 7907,
+          "percent": 100
+        },
+        {
+          "frame": "(anonymous) (file:///C:/_work/code/_github_runetree/runetree-ts/scripts/profile-structural-edits.mjs:0)",
+          "samples": 7613,
+          "percent": 96.28
+        },
+        {
+          "frame": "moveBranch (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:270)",
+          "samples": 7610,
+          "percent": 96.24
+        },
+        {
+          "frame": "executeMutation (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:500)",
+          "samples": 7609,
+          "percent": 96.23
+        },
+        {
+          "frame": "#prepareStructuralChange (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:774)",
+          "samples": 7558,
+          "percent": 95.59
+        },
+        {
+          "frame": "prepareMoveBranch (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:370)",
+          "samples": 7558,
+          "percent": 95.59
+        },
+        {
+          "frame": "(anonymous) (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:271)",
+          "samples": 7558,
+          "percent": 95.59
+        },
+        {
+          "frame": "#validateRestorationTarget (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:860)",
+          "samples": 5926,
+          "percent": 74.95
+        },
+        {
+          "frame": "restorationCandidate (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:489)",
+          "samples": 5494,
+          "percent": 69.48
+        },
+        {
+          "frame": "construct (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/core/internal.js:37)",
+          "samples": 5180,
+          "percent": 65.51
+        },
+        {
+          "frame": "RuneTree (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:63)",
+          "samples": 5179,
+          "percent": 65.5
+        },
+        {
+          "frame": "runWithStructuralAuthority (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/core/structural-authority.js:52)",
+          "samples": 3877,
+          "percent": 49.03
+        },
+        {
+          "frame": "build (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:562)",
+          "samples": 3877,
+          "percent": 49.03
+        },
+        {
+          "frame": "(anonymous) (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:563)",
+          "samples": 3871,
+          "percent": 48.96
+        },
+        {
+          "frame": "run (file:///C:/_work/code/_github_runetree/runetree-ts/scripts/profile-structural-edits.mjs:71)",
+          "samples": 3856,
+          "percent": 48.77
+        },
+        {
+          "frame": "reset (file:///C:/_work/code/_github_runetree/runetree-ts/scripts/profile-structural-edits.mjs:81)",
+          "samples": 3754,
+          "percent": 47.48
+        },
+        {
+          "frame": "createSubData (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:599)",
+          "samples": 3286,
+          "percent": 41.56
+        },
+        {
+          "frame": "validateCheck (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/util/error.js:122)",
+          "samples": 2318,
+          "percent": 29.32
+        },
+        {
+          "frame": "#buildStruct (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:1006)",
+          "samples": 2154,
+          "percent": 27.24
+        },
+        {
+          "frame": "isStoreContainer (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/core/validators.js:67)",
+          "samples": 2090,
+          "percent": 26.43
+        },
+        {
+          "frame": "constructFreshNode (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/tree/node-factory.js:22)",
+          "samples": 2078,
+          "percent": 26.28
+        },
+        {
+          "frame": "visit (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/core/validators.js:70)",
+          "samples": 2077,
+          "percent": 26.27
+        },
+        {
+          "frame": "#invokeDataFactory (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:762)",
+          "samples": 1961,
+          "percent": 24.8
+        },
+        {
+          "frame": "(anonymous) (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:1017)",
+          "samples": 1961,
+          "percent": 24.8
+        },
+        {
+          "frame": "measureProcessing (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/io/processing-traversal.js:110)",
+          "samples": 1800,
+          "percent": 22.76
+        },
+        {
+          "frame": "isRuneStoreValue (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/core/validators.js:129)",
+          "samples": 1790,
+          "percent": 22.64
+        },
+        {
+          "frame": "measureFrame (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/io/processing-traversal.js:78)",
+          "samples": 1761,
+          "percent": 22.27
+        },
+        {
+          "frame": "RuneData (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/data.js:46)",
+          "samples": 1725,
+          "percent": 21.82
+        },
+        {
+          "frame": "queueContainer (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/io/processing-traversal.js:60)",
+          "samples": 1513,
+          "percent": 19.13
+        },
+        {
+          "frame": "assertStruct (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/rune.js:180)",
+          "samples": 1511,
+          "percent": 19.11
+        },
+        {
+          "frame": "(anonymous) (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/rune.js:191)",
+          "samples": 1505,
+          "percent": 19.03
+        },
+        {
+          "frame": "toValidationRecord (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/rune.js:23)",
+          "samples": 1505,
+          "percent": 19.03
+        },
+        {
+          "frame": "#validateStruct (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:987)",
+          "samples": 1237,
+          "percent": 15.64
+        },
+        {
+          "frame": "validateStruct (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/rune.js:190)",
+          "samples": 1210,
+          "percent": 15.3
+        },
+        {
+          "frame": "#planRestorationWrites (file:///C:/_work/code/_github_runetree/runetree-ts/tmp/documentation-consumer/node_modules/runetree/dist/classes/runetree.js:871)",
+          "samples": 1106,
+          "percent": 13.99
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "operation": "reorder",
+      "records": 2000,
+      "depth": 4,
+      "fixtureSha256": "ce384c6b80b8df6c8ec93cfc38ca7c9e2915efee73982bffbf649307ad8f7af5",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        585.4426000000021,
+        483.20750000000044,
+        533.1519000000008,
+        548.758600000001,
+        493.65599999999904,
+        492.84809999999925,
+        480.5114999999969,
+        517.6296000000002,
+        525.5236999999979
+      ],
+      "p50Ms": 517.6296000000002,
+      "p95Ms": 585.4426000000021
+    },
+    {
+      "id": "T3",
+      "operation": "rename",
+      "records": 2000,
+      "depth": 4,
+      "fixtureSha256": "ce384c6b80b8df6c8ec93cfc38ca7c9e2915efee73982bffbf649307ad8f7af5",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        487.7974000000031,
+        604.5769,
+        532.1568000000043,
+        540.5054000000018,
+        532.3218000000052,
+        532.8094000000056,
+        511.28489999999874,
+        559.9991000000009,
+        511.36359999999695
+      ],
+      "p50Ms": 532.3218000000052,
+      "p95Ms": 604.5769
+    },
+    {
+      "id": "T3",
+      "operation": "noop",
+      "records": 2000,
+      "depth": 4,
+      "fixtureSha256": "ce384c6b80b8df6c8ec93cfc38ca7c9e2915efee73982bffbf649307ad8f7af5",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        34.04799999999523,
+        35.320599999999104,
+        33.6903999999995,
+        31.763300000005984,
+        33.49949999999808,
+        34.15259999999398,
+        30.179700000000594,
+        30.818300000006275,
+        36.23059999999532
+      ],
+      "p50Ms": 33.6903999999995,
+      "p95Ms": 36.23059999999532
+    },
+    {
+      "id": "T3",
+      "operation": "rejected",
+      "records": 2000,
+      "depth": 4,
+      "fixtureSha256": "ce384c6b80b8df6c8ec93cfc38ca7c9e2915efee73982bffbf649307ad8f7af5",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        10.059000000001106,
+        11.090199999998731,
+        10.394399999997404,
+        8.590400000000955,
+        5.322599999999511,
+        7.2792999999946915,
+        4.821899999995367,
+        5.530899999997928,
+        5.1679000000003725
+      ],
+      "p50Ms": 7.2792999999946915,
+      "p95Ms": 11.090199999998731
+    },
+    {
+      "id": "T4",
+      "operation": "move",
+      "records": 5000,
+      "depth": 4,
+      "fixtureSha256": "a3424753fcb57c013199b823eef6d1f83eaac7834796d09d107d4fbdad2b3121",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        1456.5746999999974,
+        1476.7577999999994,
+        1567.3213000000032,
+        1687.2848000000085,
+        1603.3467999999993,
+        1341.5976999999984,
+        1440.267599999992,
+        1344.5041999999958,
+        1312.427800000005
+      ],
+      "p50Ms": 1456.5746999999974,
+      "p95Ms": 1687.2848000000085
+    },
+    {
+      "id": "T4",
+      "operation": "reorder",
+      "records": 5000,
+      "depth": 4,
+      "fixtureSha256": "a3424753fcb57c013199b823eef6d1f83eaac7834796d09d107d4fbdad2b3121",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        1317.5056999999942,
+        1338.5376000000106,
+        1292.9900000000052,
+        1519.3169000000053,
+        1360.5247999999992,
+        1508.801299999992,
+        1385.641300000003,
+        1286.4590999999928,
+        1275.863400000002
+      ],
+      "p50Ms": 1338.5376000000106,
+      "p95Ms": 1519.3169000000053
+    },
+    {
+      "id": "T4",
+      "operation": "rename",
+      "records": 5000,
+      "depth": 4,
+      "fixtureSha256": "a3424753fcb57c013199b823eef6d1f83eaac7834796d09d107d4fbdad2b3121",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        1298.8398000000016,
+        1279.9103000000032,
+        1286.6405000000086,
+        1300.3101000000024,
+        1215.7403999999806,
+        1269.1637999999803,
+        1348.1863000000012,
+        1555.2629999999772,
+        1290.3334000000032
+      ],
+      "p50Ms": 1290.3334000000032,
+      "p95Ms": 1555.2629999999772
+    },
+    {
+      "id": "T4",
+      "operation": "noop",
+      "records": 5000,
+      "depth": 4,
+      "fixtureSha256": "a3424753fcb57c013199b823eef6d1f83eaac7834796d09d107d4fbdad2b3121",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        99.98780000000261,
+        99.75829999998678,
+        76.53580000001239,
+        92.2719999999972,
+        89.22390000001178,
+        83.38120000000345,
+        88.1030000000028,
+        81.99590000000899,
+        97.24020000000019
+      ],
+      "p50Ms": 89.22390000001178,
+      "p95Ms": 99.98780000000261
+    },
+    {
+      "id": "T4",
+      "operation": "rejected",
+      "records": 5000,
+      "depth": 4,
+      "fixtureSha256": "a3424753fcb57c013199b823eef6d1f83eaac7834796d09d107d4fbdad2b3121",
+      "affectedSubtree": 1,
+      "samplesMs": [
+        20.268899999995483,
+        19.87839999998687,
+        16.64100000000326,
+        14.114300000015646,
+        16.70329999999376,
+        13.575199999992037,
+        14.058699999994133,
+        12.506499999988591,
+        12.368799999996554
+      ],
+      "p50Ms": 14.114300000015646,
+      "p95Ms": 20.268899999995483
+    }
+  ]
+}

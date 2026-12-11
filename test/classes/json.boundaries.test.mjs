@@ -78,7 +78,7 @@ describe("RuneTree edit rejection and metadata", () => {
     }, RuneTreeErrorCode.DATA_STRUCTURE]
   ])("rejects root insertion with %s atomically", (_name, input, code) => {
     const doc = createDocument(), before = doc[STORAGE_SNAPSHOT]();
-    const result = doc.addData("/", input);
+    const result = doc.addBranch("/", input);
     expect(result.ok).toBe(false);
     expect(result.error.code).toBe(code);
     expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
@@ -109,7 +109,7 @@ describe("RuneTree edit rejection and metadata", () => {
   test("failed child edits preserve document metadata even after time advances", () => {
     const doc = createDocument(), before = doc[STORAGE_SNAPSHOT]();
     vi.advanceTimersByTime(1000);
-    expect(doc.addData("/home", {rune: 2, stave: "home_page1", title: "Duplicate"}).ok).toBe(false);
+    expect(doc.addBranch("/home", {rune: 2, stave: "home_page1", title: "Duplicate"}).ok).toBe(false);
     expect(doc.updateBranch("/home", {stave: "home_page1", title: 42}).ok).toBe(false);
     expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   });
@@ -119,7 +119,7 @@ describe("RuneTree edit rejection and metadata", () => {
     vi.advanceTimersByTime(1000);
     const result = doc.setNameLang("renamed.json", "en_US");
     expect(result.ok).toBe(false);
-    expect(result.error.code).toBe(RuneTreeErrorCode.INT_VALIDATOR);
+    expect(result.error.code).toBe(RuneTreeErrorCode.INVALID_JD);
     expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   });
 

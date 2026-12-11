@@ -315,26 +315,21 @@ describe("Target 4: description.ts coverage", () => {
     expect(() => new RuneSet(dupGraph)).toThrow(/runeset\.fields\.duplicate-id|runeset\.normalize/);
   });
 
-  test("mutating items and graph clears internal indexes on unfrozen description", () => {
+  test("RuneSet properties are read-only after construction", () => {
     const desc = new RuneSet(makeDocFixture().runeSet);
     expect(desc.getRune("folder")).toBeDefined();
     expect(desc.getField("title")).toBeDefined();
-
-    desc.fields = desc.fields;
-    desc.runes = desc.runes;
-
-    expect(desc.getRune("folder")).toBeDefined();
-    expect(desc.getField("title")).toBeDefined();
-  });
-
-  test("frozen description rejects property assignments", () => {
-    const desc = new RuneSet(makeDocFixture().runeSet);
-    Object.freeze(desc);
     expect(() => {
       desc.fields = [];
     }).toThrow(TypeError);
     expect(() => {
       desc.runes = [];
+    }).toThrow(TypeError);
+    expect(() => {
+      desc.name = "other_name";
+    }).toThrow(TypeError);
+    expect(() => {
+      desc.lang = "fr";
     }).toThrow(TypeError);
   });
 
@@ -406,7 +401,7 @@ describe("Target 5: runetree.ts coverage", () => {
 
   test("adding root node with non-existent entity sdId returns MISSING_REFERENCE error", () => {
     const doc = new RuneTree(makeDocFixture());
-    const result = doc.addData("/", {
+    const result = doc.addBranch("/", {
       rune: 4,
       stave: "ghostRoot"
     });

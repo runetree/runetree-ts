@@ -172,12 +172,12 @@ test("failed manage restores indexed identities, metadata and budget and invalid
     staleRestore = unwrap(doc.prepareState(before, bindings));
   let temporary, staleField;
   const result = doc.manage(draft => {
-    draft.remove("/" + original[0].path);
+    draft.deleteBranch(original[0].path);
     expect(list.branches[0]).toBe(original[1]);
     unwrap(original[0].setKey("title", "Detached edit"));
     staleField = unwrap(original[1].prepareField("title", "Stale edit"));
-    temporary = draft.addData("/" + list.path, {stave: "rtIdx2", rune: 3, title: "Temporary"});
-    draft.remove("/" + temporary.path);
+    temporary = draft.addBranch(list.path, {stave: "rtIdx2", rune: 3, title: "Temporary"});
+    draft.deleteBranch(temporary.path);
     unwrap(doc.setNameLang("temporary_document.json"));
     throw new Error("abort");
   });
@@ -190,7 +190,7 @@ test("failed manage restores indexed identities, metadata and budget and invalid
   expect(processingUsage(temporary)).toBeUndefined();
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   expect(processingUsage(doc)).toEqual(usage);
-  bindings.forEach(({path, node}) => expect(unwrap(doc.getBranch("/" + path))).toBe(node));
+  bindings.forEach(({path, node}) => expect(unwrap(doc.getBranch(path))).toBe(node));
   expect(list.branches.map(node => node.index)).toEqual([0, 1, 2]);
   expect(original[1].commitField(staleField).ok).toBe(false);
   expect(doc.commitState(staleRestore).ok).toBe(false);
@@ -213,7 +213,7 @@ test.each(scenarios)('partial indexed restoration preserves retained identities:
     data.branches?.forEach((child, index) => bindSubtree(record.branches[index], child, `${path}/${child.stave}`));
   };
   target.data[0].branches.forEach((data, position) =>
-    bindSubtree(records[moved[position]], data, `ordinary_root/${data.stave}`));
+    bindSubtree(records[moved[position]], data, `/ordinary_root/${data.stave}`));
   const pending = unwrap(records[0].prepareField('title', 'Pending'));
   vi.advanceTimersByTime(1000);
   const plan = unwrap(doc.prepareState(target, bindings));
@@ -238,13 +238,13 @@ test.each(scenarios)('partial indexed restoration preserves retained identities:
     expect(record.index).toBe(index);
     expect(record.parent).toBe(list);
     expect(record.depth).toBe(1);
-    expect(record.path).toBe(`named_list/rtIdx${index}`);
+    expect(record.path).toBe(`/named_list/rtIdx${index}`);
     const info = originalInfo[records.indexOf(record)];
     expect(record.rtInfo).toEqual(info ? {...info, name: record.stave} : undefined);
     const nested = record[INTERNAL_CHILDREN][0], leaf = nested[INTERNAL_CHILDREN][0];
     expect(nested.parent).toBe(record); expect(nested.depth).toBe(2);
     expect(leaf.parent).toBe(nested); expect(leaf.depth).toBe(3);
-    expect(leaf.path).toBe(`named_list/rtIdx${index}/nested_list/rtIdx0`);
+    expect(leaf.path).toBe(`/named_list/rtIdx${index}/nested_list/rtIdx0`);
   });
   // Retained nodes can still be edited; undo restores the exact captured state and identities.
   if (remaining.length) expect(remaining[0].setKey('title', 'Detached edit').ok).toBe(true);
@@ -266,7 +266,7 @@ test('partial detached trees may violate cardinality without blocking a valid li
     bindings.push({path, node: record});
     data.branches?.forEach((child, index) => bind(record.branches[index], child, `${path}/${child.stave}`));
   };
-  records.forEach((record, index) => bind(record, target.data[0].branches[index], `ordinary_root/moved_${index}`));
+  records.forEach((record, index) => bind(record, target.data[0].branches[index], `/ordinary_root/moved_${index}`));
   unwrap(doc.commitState(unwrap(doc.prepareState(target, bindings))));
   expect(list[INTERNAL_CHILDREN]).toEqual([]);
   expect(list.runeDefinition.isStruct(list[STORAGE_SNAPSHOT](true), root[STORAGE_SNAPSHOT]())).toBe(false);
@@ -288,7 +288,7 @@ test('restoration normalizes partial nested indexed lists and preserves ordinary
       before = doc[STORAGE_SNAPSHOT](), target = structuredClone(before);
     target.data[0].branches = [{...moved[STORAGE_SNAPSHOT](true), stave: 'moved_record',
       ...(tracked ? {rtInfo: {...moved.rtInfo, name: 'moved_record'}} : {})}];
-    const bindings = [{path: root.path, node: root}, {path: 'ordinary_root/moved_record', node: moved}];
+    const bindings = [{path: root.path, node: root}, {path: '/ordinary_root/moved_record', node: moved}];
     unwrap(doc.commitState(unwrap(doc.prepareState(target, bindings))));
     expect(doc[STORAGE_SNAPSHOT]()).toEqual(target);
     expect(nested[INTERNAL_CHILDREN]).toEqual([children[0], children[2]]);

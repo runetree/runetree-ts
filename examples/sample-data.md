@@ -1,6 +1,20 @@
 # Fictional sample data conventions
 
-These conventions come from the November 1, 2026 content pass over RuneTree's fictional sample documents (49 strict JSON documents at the time). Most of those documents, including several named below, are not distributed in this repository. This `examples/` directory contains `appSettingsPreset.rtj`, `appSettingsPreset.schema.rtj`, `indexedReadingQueue.rtj`, `projectWorkspace.rtj`, `runeStructures.rtj` and `sceneEditorSample.rtj`; all of them follow the initial release schema contract and the conventions below.
+These conventions come from the November 1, 2026 content pass over RuneTree's fictional sample documents (49 strict JSON documents at the time). Most of those documents, including several named below, are not distributed in this repository. This `examples/` directory contains `appSettingsPreset.rtj`, `appSettingsPreset.schema.rtj`, `indexedReadingQueue.rtj`, `projectWorkspace.rtj`, `runeStructures.rtj`, `sceneEditorSample.rtj` and `taskRunes.rtj`; all of them follow the initial release schema contract and the conventions below.
+
+## Feature index and availability
+
+| Fixture | Features to inspect | Included in npm `0.9.4-alpha.1` |
+| --- | --- | --- |
+| [projectWorkspace.rtj](projectWorkspace.rtj) | Nested workspace records, placement and typed fields | Yes |
+| [indexedReadingQueue.rtj](indexedReadingQueue.rtj) | Ordered children and concrete `rtIdx` staves | Yes |
+| [runeStructures.rtj](runeStructures.rtj) | All eight count/child-key combinations | Yes |
+| [appSettingsPreset.rtj](appSettingsPreset.rtj) | Application settings document | Repository only |
+| [taskRunes.rtj](taskRunes.rtj) | Schema-only document used by the README quickstart | Repository only |
+| [appSettingsPreset.schema.rtj](appSettingsPreset.schema.rtj) | Schema-only counterpart with empty data | Repository only |
+| [sceneEditorSample.rtj](sceneEditorSample.rtj) | Scene-oriented typed records | Repository only |
+
+This index itself is repository-only in the initial published package. The [documentation index](../docs/README.md) links directly to the three packaged fixtures. The [workspace tutorial](../docs/guides/workspace-tutorial.md) uses a smaller schema so the first run is self-contained.
 
 ## Names, keys and IDs
 
@@ -33,7 +47,7 @@ Eight main-ingredient records were added to the recipe example using its existin
 
 ## Verification
 
-Historical verification before the structural-property update: the corpus passed 1,068 tests across six files. That result does not qualify the current files; corpus tests were not run for this update. The existing corpus suite still exercises loading, navigation, edits, structural operations, rejection and export/reload. The new sample-data checks (`conformance-rtj/suites/examples/test/sample-data.test.mjs`) add 12 cases covering placeholder absence, reference targets, totals/percentages, seat/score bounds, dates/measurements, recipe ingredients/order and ISBN check digits. The complete corpus also passes the document JSON Schema.
+Historical verification before the structural-property update: the corpus passed 1,068 tests across six files. That result does not qualify the current files; no qualification run was made for this update. The editing harness still exercises loading, navigation, edits, structural operations, rejection and export/reload. The new sample-data checks (now `public-schemas/test/example-content.test.mjs`, moved from conformance-rtj) add 12 cases covering placeholder absence, reference targets, totals/percentages, seat/score bounds, dates/measurements, recipe ingredients/order and ISBN check digits. Every example also passes the document JSON Schema.
 
 When extending the fixtures, keep keys and display values aligned, assign references alongside their targets, and update the consistency checks for any new cross-record rules.
 
@@ -50,4 +64,4 @@ When extending the fixtures, keep keys and display values aligned, assign refere
 | Single List Rune | 0 | 1 | indexed |
 | Required Single List Rune | 1 | 1 | indexed |
 
-See [Rune structures](../docs/rune-structures.md) for scope, defaults, schema identities, and nested lists. [runeStructures.rtj](runeStructures.rtj) contains all eight common names as property combinations; no common-name field is serialized. The default is Rune. Single limits instances per parent, and List controls children inside each instance. Required list containers may be empty unless their child Rune is required.
+See [Runes and structural rules](../docs/runesets/runes.md) for scope, defaults, schema identities, and nested lists. [runeStructures.rtj](runeStructures.rtj) contains all eight common names as property combinations; no common-name field is serialized. The default is Rune. Single limits instances per parent, and List controls children inside each instance. Required list containers may be empty unless their child Rune is required.

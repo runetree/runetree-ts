@@ -1,12 +1,9 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {INTERNAL_CHILDREN, STORAGE_SNAPSHOT} from "../core/internal.js";
 import type {
-  GenKeyStore,
   Info,
   JDValue,
-  NumKeyStore,
   Result,
   RuneDataInput,
   RuneDataJD,
@@ -30,7 +27,6 @@ export declare interface IRuneField {
   readonly required: boolean;
   readonly constraint?: FieldConstraint | undefined;
   readonly runeSet: IRuneSet | undefined;
-  [STORAGE_SNAPSHOT]: () => RuneFieldJD;
   toRTJ: () => RuneFieldJD;
 }
 
@@ -46,8 +42,8 @@ export declare interface IRune {
   readonly extendIds: number[] | undefined;
   readonly childIds: number[] | undefined;
   readonly dataInfo: boolean | undefined;
-  readonly branchRefs: NumKeyStore<IRune>;
-  readonly fieldRefs: GenKeyStore<IRuneField>;
+  readonly branchRefs: Record<number | string, IRune>;
+  readonly fieldRefs: Record<string, IRuneField>;
   readonly runeSet: IRuneSet;
   isStruct: (data: RuneDataJD, parent?: RuneDataJD) => boolean;
   assertStruct: (data: RuneDataJD, parent?: RuneDataJD) => boolean;
@@ -55,7 +51,6 @@ export declare interface IRune {
   isData: (data: RuneDataJD) => boolean;
   assertData: (data: RuneDataJD) => boolean;
   validateData: (data: RuneDataJD) => Result<boolean>;
-  [STORAGE_SNAPSHOT]:() => RuneJD;
   toRTJ: () => RuneJD;
 }
 
@@ -77,10 +72,8 @@ export declare interface IRuneData {
   filter: (predicate: (node: IRuneData) => boolean) => IRuneData[];
   find: (predicate: (node: IRuneData) => boolean) => IRuneData | undefined;
   findAll: (rune: number | string) => IRuneData[];
-  remove: (childRef: string) => Result<IRuneData>;
   readonly index: number;
   readonly data: RuneDataJD;
-  readonly [INTERNAL_CHILDREN]: IRuneData[] | undefined;
   readonly hasBranches: boolean;
   readonly depth: number;
   readonly path: string;
@@ -94,11 +87,11 @@ export declare interface IRuneData {
   updateKeys: (inDataJD: RuneDataPatch, overwrite?: boolean) => Result<boolean>;
   // Numbers identify child indexes; missing children return MISSING_REFERENCE.
   getBranch: (childRef: string | number) => Result<IRuneData>;
-  addBranch: (dataJD: RuneDataInput) => Result<boolean>;
-  updateBranch: (dataJD: RuneDataPatch, overwrite?: boolean) => Result<boolean>;
-  deleteBranch: (childRef: string) => Result<IRuneData>;
+  addBranch: (dataJD: RuneDataInput) => Result<IRuneData>;
+  updateBranch: (childRef: string | number, dataJD: RuneDataPatch, overwrite?: boolean) => Result<boolean>;
+  deleteBranch: (childRef: string | number) => Result<IRuneData>;
   getBranchStaves: () => string[];
-  [STORAGE_SNAPSHOT]: (withBranches?: boolean) => RuneDataJD;
+  isValid: () => boolean;
   toRTJ: (withBranches?: boolean) => RuneDataJD;
 }
 
@@ -114,7 +107,6 @@ export declare interface IRuneSet {
   getFieldsByRune: (entKeyNum: string | number) => IRuneField[];
   getField: (itemKeyNum: number | string) => IRuneField | undefined
   getFieldRefs: (itemArray: number[] | string[]) => IRuneField[];
-  [STORAGE_SNAPSHOT]: () => RuneSetJD;
   toRTJ: () => RuneSetJD;
   resolveRuneProps: (rune: IRune) => RuneProps;
 }
@@ -128,7 +120,7 @@ export declare interface IRuneTree {
   readonly rtInfo: Info;
   /** Paths require a leading dot or slash; either alone returns the root data array. */
   getBranch: (dataPath: string) => Result<IRuneData | IRuneData[]>;
-  addData: (dataPath: string, dataJD: RuneDataInput) => Result<boolean>;
+  addBranch: (dataPath: string, dataJD: RuneDataInput) => Result<IRuneData>;
   updateBranch: (dataPath: string, dataJD: RuneDataPatch, overwrite?: boolean) => Result<boolean>;
   deleteBranch: (dataPath: string) => Result<IRuneData>;
   renameBranch: (dataPath: string, newKey: string) => Result<boolean>;
@@ -136,13 +128,12 @@ export declare interface IRuneTree {
   moveBranch: (dataPath: string, parentPath: string, index?: number) => Result<boolean>;
   reorderBranch: (dataPath: string, index: number) => Result<boolean>;
   setNameLang: (name: string, lang?: string) => Result<boolean>;
-  getRootKeys: () => string[];
+  getRootStaves: () => string[];
   manage: <T>(scopeFn: (draft: RuneTreeDraft) => T) => Result<T>;
   walk: (visitor: (node: IRuneData, context: WalkContext) => void | false, order?: "pre" | "post") => void;
   filter: (predicate: (node: IRuneData) => boolean) => IRuneData[];
   find: (predicate: (node: IRuneData) => boolean) => IRuneData | undefined;
   findAll: (rune: number | string) => IRuneData[];
-  [STORAGE_SNAPSHOT]: () => RuneTreeJD;
   toRTJ: () => RuneTreeJD;
 }
 

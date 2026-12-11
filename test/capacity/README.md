@@ -6,8 +6,9 @@ Ordinary tests:
 npx vitest run test/classes/capacity-limits.test.mjs
 ```
 
-The capacity suite verifies up to 1,000 initial roots, depth 32 acceptance/depth 33
-rejection and fixture node budgets.
+The capacity suite verifies up to 1,000 initial roots, acceptance at depths 1, 8
+and 32, rejection at one level beyond the current default (`maxDepth: 62`, so
+depth 63 is rejected), and fixture node budgets.
 
 ## Performance measurements
 
@@ -34,8 +35,8 @@ from Node measurements. No browser run is implied by generating the HTML.
 
 - Depth counts data levels: a root is level one. Depth alone does not bound width,
   root count, application-field nesting, or total records.
-- There is no universal initial-root-count cap; entity cardinality rules apply.
-  A description using `one_none`, for example, can impose a smaller root count.
+- There is no universal initial-root-count cap; per-rune cardinality rules apply.
+  A root rune with `maxCount: 1`, for example, permits at most one root of that type.
 - Input, parsed objects, runtime nodes, export snapshots, and serialized strings
   can coexist. File size is not a prediction of peak memory. Heap deltas here include
   transient allocations and GC noise; they are not retained-size measurements.
@@ -46,7 +47,8 @@ from Node measurements. No browser run is implied by generating the HTML.
 ## Measurement semantics
 
 `utf8Bytes` measures compact JSON UTF-8 bytes in the benchmark harness.
-SDJ does not schedule measurements or enforce serialized-size limits.
+RuneTree does not schedule measurements. Portable parsers enforce the configured
+raw-input `maxBytes` budget; this benchmark measurement does not set that budget.
 Structural depth limits remain part of core validation.
 Heap samples are process diagnostics, not document memory estimates.
 

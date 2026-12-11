@@ -3,7 +3,7 @@
 import {expect, test, vi} from 'vitest';
 import {RuneTreeError, RuneTreeErrorCode, RuneSet, tryCreateRuneTree, tryCreatePortableRuneTree,
   tryLoadSchemaDocument, tryParseSchemaDocument, tryExtractSchemaDocument,
-  tryInstantiateDataDocument, exportSchemaDocument, defineRuneSet} from '../../src/index.ts';
+  tryInstantiateDataDocument, exportSchemaDocument} from '../../src/index.ts';
 import {compareRuneSets} from '../../src/extend.ts';
 import fixture from './minimal-document.fixture.json';
 const fresh = () => structuredClone(fixture);
@@ -14,7 +14,9 @@ test('schema parsing and extraction preserve custom budgets and do not mutate po
   const input = fresh(), before = structuredClone(input), text = JSON.stringify(schemaInput());
   const options = {limits: {maxTotalStringCodeUnits: 10000}};
   const parsed = unwrap(tryParseSchemaDocument(text, options));
-  expect(exportSchemaDocument(parsed)).toEqual(schemaInput());
+  const canonical = schemaInput(); delete canonical.runeSet.version;
+  delete canonical.runeSet.runes[0].parentIds;
+  expect(exportSchemaDocument(parsed)).toEqual(canonical);
   expect(tryParseSchemaDocument(text, {limits: {maxTotalStringCodeUnits: 8}})).toMatchObject({ok: false, error: {code: 'processing_limit'}});
   const extracted = unwrap(tryExtractSchemaDocument(input, options));
   expect(exportSchemaDocument(extracted).data).toEqual([]);
@@ -35,7 +37,7 @@ test.each([
     {[Symbol('extra')]: 1}, Object.defineProperty({}, 'limits', {value: {}, enumerable: false}),
     Object.defineProperty({}, 'limits', {get: getter, enumerable: true})]) {
     const result = invoke(schema, options);
-    expect(result).toMatchObject({ok: false, error: {code: RuneTreeErrorCode.PROCESSING_LIMIT}});
+    expect(result).toMatchObject({ok: false, error: {code: RuneTreeErrorCode.CONFIG_ERROR}});
     expect(exportSchemaDocument(schema)).toEqual(before);
   }
   expect(getter).not.toHaveBeenCalled();
@@ -96,30 +98,11 @@ test('public RuneSet comparison accepts runtime instances and reports rune diffe
   expect(compareRuneSets({}, right).ok).toBe(false);
 });
 
-test('builder composes multiple bases, retains empty-parent root defaults, and generates metadata', () => {
-  const schema = defineRuneSet('derived_builder', [
-    {BaseAlpha: {parents: [], fields: {title: {maxLength: 10}}}},
-    {BaseBeta: {parents: [], fields: {enabled: 'bool'}}},
-    {Entry: {extends: ['BaseBeta', 'BaseAlpha'], dataInfo: true}}
-  ]);
-  const definitions = schema.toRTJ().runes, entry = schema.getRune('Entry');
-  expect(schema.getRune('BaseAlpha').parentIds).toEqual([0]);
-  expect(schema.getRune('BaseBeta').parentIds).toEqual([0]);
-  expect(definitions.find(r => r.name === 'Entry')).toMatchObject({extendIds: [1, 2], dataInfo: true});
-  expect(schema.getField('title').type).toBe('str');
-  const doc = unwrap(tryCreateRuneTree(schema));
-  expect(doc.addData('/', {rune: entry.id, stave: 'derived', title: 'Derived', enabled: true}).ok).toBe(true);
-  const saved = doc.toRTJ();
-  expect(saved.data[0].rtInfo).toMatchObject({name: 'derived'});
-  expect(saved.data[0].rtInfo.uniqId).toHaveLength(22);
-  expect(tryCreatePortableRuneTree(saved).ok).toBe(true);
-  const before = doc.toRTJ();
-  expect(doc.data[0].setKey('title', 'longer than ten').ok).toBe(false);
-  expect(doc.toRTJ()).toEqual(before);
-});
-
-test.each([null, [], 42, {Entry: null}])('builder rejects malformed rune entry %j', entry => {
-  expect(() => defineRuneSet('invalid_builder', [entry])).toThrow(RuneTreeError);
+test('the shorthand builder is not part of core (moved to runetree-utils/builder)', async () => {
+  const api = await import('../../src/index.ts');
+  for (const name of ['defineRuneSet', 'normalizeFieldType', 'compileFieldConstraints']) {
+    expect(Object.hasOwn(api, name), name).toBe(false);
+  }
 });
 
 test('RuneSet mismatch diagnostics bound long values while retaining the public property path', () => {

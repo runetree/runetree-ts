@@ -4,7 +4,7 @@ RuneTree is built to load untrusted `.rtj` uploads safely. If you find a way aro
 
 ## Supported versions
 
-RuneTree is an initial alpha. Security fixes are made only for the latest published pre-release of `runetree`. Upgrade to that version before reporting, and say which version you tested.
+RuneTree is in beta (`0.9.5-beta.2`). Security fixes are made only for the latest published pre-release of `runetree` (the `beta` and `latest` npm dist-tags); once `0.9.5-beta.2` is published, `0.9.4-alpha.1` is no longer supported. Upgrade to that version before reporting, and say which version you tested.
 
 ## Reporting a vulnerability
 
@@ -32,7 +32,7 @@ Fixes are published as a GitHub Security Advisory and listed under **Security** 
 
 ## Scope
 
-In scope are failures of the guarantees in [RTJ files](docs/rtj-format.md#how-a-file-is-checked), [Limits](docs/limits.md) and [Compatibility and maintenance](docs/compatibility.md), for example:
+In scope are failures of the guarantees in [RTJ file format](docs/trees/rtj-format.md#how-a-file-is-checked), [Limits](docs/reference/limits.md) and [Compatibility](docs/reference/compatibility.md), for example:
 
 - input that gets past `maxBytes` or the processing budgets, or exhausts memory or CPU before they apply;
 - duplicate JSON members, malformed UTF-8 or unpaired surrogates that are accepted;

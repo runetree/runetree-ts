@@ -69,7 +69,7 @@ test("snapshot is detached and the input is not modified", () => {
 });
 
 test("accepts an existing runtime description", () => {
-  const doc = new RuneTree({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("rules.json"), runeSet: description(), data: []});
+  const doc = new RuneTree({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("rules.json"), runeSet: description(), data: []});
   const rules = resolveRuneSetRules(doc.runeSet);
   expect(rules.items).toEqual(resolveRuneSetRules(description()).items);
 });
@@ -85,7 +85,7 @@ test.each([undefined, {}, {freezeViews: true}, {freezeViews: undefined}])("freez
 
 test.each(["jd", "runtime"])("mutable views are independently owned without altering authoritative state: %s", kind => {
   const jd = description(); jd.fields[0].constraint.enum = [0, 5, 10];
-  const source = kind === "jd" ? jd : new RuneTree({ $id: RUNETREE_SCHEMA[0],
+  const source = kind === "jd" ? jd : new RuneTree({ $id: RUNETREE_SCHEMA,
     rtInfo: createInfoJD("mutable-views.json"), runeSet: jd, data: []}).runeSet;
   const before = kind === "jd" ? structuredClone(source) : source[STORAGE_SNAPSHOT]();
   const rules = resolveRuneSetRules(source, {freezeViews: false}), snapshot = rules.snapshot();

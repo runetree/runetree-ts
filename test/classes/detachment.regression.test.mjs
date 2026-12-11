@@ -34,12 +34,12 @@ test.each([0, 1, 2])("removing child %s detaches its complete subtree and reinde
   expect(result).toEqual({ok: true, value: removed});
   expect(removed[STORAGE_SNAPSHOT](true)).toEqual(before);
   expect(removed.index).toBe(0);
-  expectSubtree(removed, null, 0, removed.stave);
+  expectSubtree(removed, null, 0, "/" + removed.stave);
   const survivors = children.filter(child => child !== removed);
   expect(root.branches).toEqual(survivors);
   survivors.forEach((child, newIndex) => {
     expect(child.index).toBe(newIndex);
-    expectSubtree(child, root, 1, `home/${child.stave}`);
+    expectSubtree(child, root, 1, `/home/${child.stave}`);
   });
   expect(doc.getBranch(`/home/${removed.stave}`).ok).toBe(false);
   expect(root.isValid()).toBe(true);
@@ -66,11 +66,11 @@ test("removing a middle root preserves descendant relationships and reindexes re
   expect(doc.deleteBranch("/middle_root")).toEqual({ok: true, value: removed});
   expect(removed[STORAGE_SNAPSHOT](true)).toEqual(before);
   expect(removed.index).toBe(0);
-  expectSubtree(removed, null, 0, "middle_root");
+  expectSubtree(removed, null, 0, "/middle_root");
   expect(doc.data).toEqual([roots[0], roots[2]]);
   doc.data.forEach((root, index) => {
     expect(root.index).toBe(index);
-    expectSubtree(root, null, 0, root.stave);
+    expectSubtree(root, null, 0, "/" + root.stave);
   });
 });
 
@@ -80,9 +80,9 @@ test("rejected removal preserves the required child's parent, index, path and de
   for (const page of input.data[0].branches) page.branches = page.branches.slice(0, 1);
   const doc = new RuneTree(input), page = doc.getBranch("/home/home_page1").value;
   const article = page.getBranch(0).value, before = doc[STORAGE_SNAPSHOT]();
-  expect(doc.deleteBranch("/" + article.path).ok).toBe(false);
+  expect(doc.deleteBranch(article.path).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   expect(page.getBranch(0).value).toBe(article);
   expect(article.index).toBe(0);
-  expectSubtree(article, page, 2, "home/home_page1/article1");
+  expectSubtree(article, page, 2, "/home/home_page1/article1");
 });

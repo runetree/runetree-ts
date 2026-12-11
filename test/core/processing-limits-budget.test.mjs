@@ -30,12 +30,12 @@ test("batch preflight ignores non-objects and bounds key length with default lim
 test("root child budgets tolerate missing indexes, missing levels and an empty document", () => {
   const tree = {data: []};
   bindInitialLimits(tree, DEFAULT_PROCESSING_LIMITS);
-  const add = prepareBudget(tree, {operation: "addChild", path: "", metadata: []});
+  const add = prepareBudget(tree, {operation: "addChild", path: "/", metadata: []});
   add.check();
   add.commit();
   expect(processingUsage(tree)).toEqual({records: 0, nodes: 0, strings: 0, depth: 0});
 
-  const remove = prepareBudget(tree, {operation: "deleteChild", path: "", metadata: []});
+  const remove = prepareBudget(tree, {operation: "deleteChild", path: "/", metadata: []});
   remove.commit();
   expect(processingUsage(tree)).toEqual({records: 0, nodes: 0, strings: 0, depth: 0});
 });

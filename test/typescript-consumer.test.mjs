@@ -28,14 +28,15 @@ beforeAll(() => {
   writeFileSync(join(workspace, "tsconfig.json"), JSON.stringify({compilerOptions: {
     strict: true, noEmit: true, module: "NodeNext", moduleResolution: "NodeNext",
     target: "ES2022", skipLibCheck: false, types: []
-  }, files: ["consumer.mts", "typed-model.mts", "resolved-rules-freeze-views.mts"]}));
+  }, files: ["consumer.mts", "typed-model.mts", "resolved-rules-freeze-views.mts", "inferred-adds.mts"]}));
   copyFileSync(join(root, "test/types/typed-model.mts"), join(workspace, "typed-model.mts"));
+  copyFileSync(join(root, "test/types/inferred-adds.mts"), join(workspace, "inferred-adds.mts"));
   copyFileSync(join(root, "test/types/resolved-rules-freeze-views.mts"), join(workspace, "resolved-rules-freeze-views.mts"));
   consumer = tsc(["-p", join(workspace, "tsconfig.json")]);
   writeFileSync(join(workspace, "tsconfig.exact.json"), JSON.stringify({compilerOptions: {
     strict: true, exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true, noEmit: true,
     module: "NodeNext", moduleResolution: "NodeNext", target: "ES2022", skipLibCheck: false, types: []
-  }, files: ["typed-model.mts"]}));
+  }, files: ["typed-model.mts", "inferred-adds.mts"]}));
   typedExact = tsc(["-p", join(workspace, "tsconfig.exact.json")]);
 }, 65000);
 

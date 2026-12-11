@@ -18,7 +18,7 @@ const schemaValid = ajv.compile(documentSchema);
 const stub = name => ({...createStubInfoJD(name, true), created: old, modified: old + 1});
 const record = (sdKey, sdId = 1) => ({stave: sdKey, rune: sdId, rtInfo: stub(sdKey)});
 const input = (dataInfo = true) => ({
-  $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("uuid-test.rtj"),
+  $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("uuid-test.rtj"),
   runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD("uuid_test_description"), fields: [], runes: [
     {id: 1, name: "folder", childIds: [2], dataInfo},
     {id: 2, name: "entry", parentIds: [1], dataInfo}
@@ -82,7 +82,7 @@ test.each(["document root", "document child", "node child"])("%s insertion initi
   const doc = new RuneTree(value), candidate = mode === "document root" ? record("another_root") : record("entry_one", 2);
   const before = structuredClone(candidate);
   if (mode === "node child") unwrap(doc.data[0].addBranch(candidate));
-  else unwrap(doc.addData("/" + (mode === "document root" ? "" : "catalog"), candidate));
+  else unwrap(doc.addBranch("/" + (mode === "document root" ? "" : "catalog"), candidate));
   const node = unwrap(doc.getBranch("/" + (mode === "document root" ? "another_root" : "catalog/entry_one")));
   expectInitialized(node.rtInfo, candidate.stave);
   expect(candidate).toEqual(before);
@@ -112,7 +112,7 @@ test.each(["uniqId", "created", "modified"])("factory cannot alter initialized %
   const doc = new Document(input()), candidate = record("catalog"), before = doc[STORAGE_SNAPSHOT]();
   doc.factory = (data, entity, parent) => new RuneData({...data, rtInfo: {...data.rtInfo,
     [key]: key === "uniqId" ? UUID.GetCompact() : now + 1}}, entity, parent);
-  expect(doc.addData("/", candidate).ok).toBe(false);
+  expect(doc.addBranch("/", candidate).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   expect(candidate.rtInfo.uniqId).toBe(UUID.GetEmpty(true));
 });
@@ -122,6 +122,6 @@ test.each([-TIMESTAMP_MS_MAX - 1, old + 0.5, TIMESTAMP_MS_MAX + 1])("invalid pla
   value.data = [candidate];
   expect(() => new RuneTree(value)).toThrow();
   const doc = new RuneTree(input()), before = doc[STORAGE_SNAPSHOT]();
-  expect(doc.addData("/", candidate).ok).toBe(false);
+  expect(doc.addBranch("/", candidate).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });

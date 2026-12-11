@@ -21,14 +21,26 @@ describe("SDJ error and result contracts", () => {
     path[2] = "changed";
     context.operation = "changed";
     expect(error.context).toEqual({operation: "setKey", path: ["branches", 0, "title"]});
-    expect(() => { error.context.operation = "changed"; }).toThrow(TypeError);
+    expect(() => { error.context["operation"] = "changed"; }).toThrow(TypeError);
     expect(() => error.context.path.push("changed")).toThrow(TypeError);
   });
 
   test.each([undefined, false, 0, ""])("represents successful falsy payload %s", value => {
     expect(resultOk(value)).toEqual({ok: true, value});
     expect(resultOk(value)).not.toHaveProperty("error");
+    expect(resultOk(value).unwrap()).toBe(value);
+    expect(resultOk(value).unwrap("fallback")).toBe(value);
   });
+
+  test.each([undefined, null, false, 0, "", {fallback: true}, () => "value"])(
+    "returns the supplied fallback on failure: %s", fallback => {
+      const error = new Error("failed"), result = resultError(error);
+      expect(result.unwrap(fallback)).toBe(fallback);
+      expect(() => result.unwrap()).toThrow(error);
+      expect(result).toEqual({ok: false, error});
+      expect(Object.keys(result)).toEqual(["ok", "error"]);
+    }
+  );
 
   test("validation failures retain metadata and identity through a result", () => {
     const cause = new Error("original"), error = createValidError("field.test", undefined, "RuneField", cause);

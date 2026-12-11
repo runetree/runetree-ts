@@ -110,7 +110,7 @@ if (modeIdx !== -1) {
 
     const addAndDelete = runTimedLoop(20, Math.min(200, iters), (i) => {
       const payload = w.addPayload(i);
-      const added = tree.addData(w.parentPath, payload);
+      const added = tree.addBranch(w.parentPath, payload);
       if (!added.ok) throw added.error;
       const deleted = tree.deleteBranch(`${w.parentPath}/${payload.stave}`);
       if (!deleted.ok) throw deleted.error;

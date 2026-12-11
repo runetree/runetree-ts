@@ -40,7 +40,7 @@ function countTree(records, level = 1) {
 function instantiateAndSerialize(api, runeSet, docName, data, infoSuffix) {
   const runeSetJD = {...runeSet.toRTJ(), rtInfo: deterministicInfo(`${runeSet.toRTJ().rtInfo.name}`, infoSuffix + 100)};
   const envelope = {
-    $id: api.RUNETREE_SCHEMA[0],
+    $id: api.RUNETREE_SCHEMA,
     rtInfo: deterministicInfo(docName, infoSuffix),
     runeSet: runeSetJD,
     data: [],

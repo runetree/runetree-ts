@@ -2,22 +2,22 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
 import {expect, test} from 'vitest';
-import {RuneTree, defineRuneSet, createInfoJD, tryCreatePortableRuneTree,
+import {RuneTree, createInfoJD, tryCreatePortableRuneTree,
   tryParsePortableRuneTree, tryLoadSchemaDocument, tryCreateRuneSet} from '../../src/index.ts';
 import {UUID} from '../../src/util/std-funcs.ts';
+import {canonicalRuneSet} from '../fixtures/canonical-rune-set.mjs';
 
 const fresh = () => JSON.parse(readFileSync(new URL('./minimal-document.fixture.json', import.meta.url), 'utf8'));
 const maxTime = 8640000000000000;
 
 test.each(['ary-num', 'obj-num'])('%s reloads raised-budget exports at and beyond the old cap', type => {
-  const rules = defineRuneSet('collectionRules', [{entry: {fields: {
-    values: type === 'ary-num' ? {type, maxItems: 5000} : {type, maxProperties: 5000}
-  }}}]);
+  const rules = canonicalRuneSet('collectionRules', [{id: 2, key: 'values', type, required: true,
+    constraint: type === 'ary-num' ? {maxItems: 5000} : {maxProperties: 5000}}], [{id: 1, name: 'entry', fields: [2]}]);
   for (const count of [4096, 4097, 5000]) {
     const tree = new RuneTree(rules, {limits: {maxCollectionEntries: 5000}});
     const values = type === 'ary-num' ? Array(count).fill(1)
       : Object.fromEntries(Array.from({length: count}, (_, i) => ['key' + i, i]));
-    tree.addData('/', {rune: 'entry', stave: 'entry', values}).unwrap();
+    tree.addBranch('/', {rune: 'entry', stave: 'entry', values}).unwrap();
     const input = tree.toRTJ();
     expect(tryParsePortableRuneTree(JSON.stringify(input), {limits: {maxCollectionEntries: 5000}}).unwrap().toRTJ()).toEqual(input);
     if (count > 4096) {
@@ -81,9 +81,34 @@ test.each([false, true])('record metadata policy validates before persistence (d
   doc.data[0].rtInfo = {...info, uniqId: UUID.GetEmpty(true)};
   expect(tryCreatePortableRuneTree(doc).ok).toBe(false);
   delete doc.data[0].rtInfo;
+  // Stored files must carry metadata for tracked runes; readers never generate it.
+  const omitted = tryCreatePortableRuneTree(doc);
+  expect(omitted.ok).toBe(!dataInfo);
+  if (dataInfo) {
+    expect(omitted.error.context.rule).toBe('record.info.required');
+    doc.data[0].rtInfo = info;
+  }
   const output = tryCreatePortableRuneTree(doc).unwrap().toRTJ();
   expect(Boolean(output.data[0].rtInfo)).toBe(dataInfo);
   expect(tryCreatePortableRuneTree(output).unwrap().toRTJ()).toEqual(output);
+});
+
+test('system-oriented rune and stave fields take no constraint', () => {
+  for (const [type, constraint] of [['rune', {minimum: 0}], ['rune', {enum: [1]}], ['stave', {maxLength: 8}],
+    ['stave', {const: 'ab'}]]) {
+    const doc = fresh(); doc.runeSet.fields = [{id: 2, key: 'system', type, constraint}];
+    const result = tryCreatePortableRuneTree(doc);
+    expect(result.ok).toBe(false);
+  }
+});
+
+test('rune fields may list the implicit system fields 0 and 1 once; they are never emitted', () => {
+  const doc = fresh(); doc.runeSet.runes[0].fields = [0, 1, ...(doc.runeSet.runes[0].fields ?? [])];
+  const output = tryCreatePortableRuneTree(doc).unwrap().toRTJ();
+  expect(output.runeSet.runes[0].fields ?? []).not.toContain(0);
+  expect(output.runeSet.runes[0].fields ?? []).not.toContain(1);
+  doc.runeSet.runes[0].fields = [0, 0];
+  expect(tryCreatePortableRuneTree(doc).ok).toBe(false);
 });
 
 test('system-oriented types remain usable on user fields without reference semantics', () => {
@@ -99,10 +124,10 @@ test('repeated ancestry stays illegal and property precedence is independent of 
   ];
   for (const bases of [[1, 2], [2, 1]]) {
     doc.runeSet.runes[2].extendIds = bases;
-    expect(tryCreateRuneSet(doc.runeSet).unwrap().getRuneRefById(3).props.color).toBe('two');
+    expect(tryCreateRuneSet(doc.runeSet).unwrap().getRune(3).props.color).toBe('two');
   }
   doc.runeSet.runes[2].props = {color: 'own'};
-  expect(tryCreateRuneSet(doc.runeSet).unwrap().getRuneRefById(3).props.color).toBe('own');
+  expect(tryCreateRuneSet(doc.runeSet).unwrap().getRune(3).props.color).toBe('own');
   doc.runeSet.runes[1].extendIds = [1];
   expect(tryCreateRuneSet(doc.runeSet).ok).toBe(false);
 });

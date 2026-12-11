@@ -14,7 +14,7 @@ const validateDescription = ajv.compile(descriptionSchema);
 const validateDocument = ajv.compile(documentSchema);
 
 const fresh = () => ({
-  $id: RUNETREE_SCHEMA[0],
+  $id: RUNETREE_SCHEMA,
   rtInfo: createInfoJD("null-policy.rtj"),
   runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
     rtInfo: createInfoJD("null_policy_description"),

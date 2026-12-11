@@ -9,7 +9,7 @@ import type {RuneTree} from "../classes/runetree.js";
 import type {MetadataChange, NodeLocation, StoredMutationDetails} from "./mutations.js";
 import type {RuneDataJD, RuneTreeJD} from "../core/interfaces.js";
 import type {RestorationBinding} from "./restoration.js";
-import {isStave} from "../core/field-types.js";
+import {isRecordStave} from "../core/field-types.js";
 import {makeIndexedStave} from "../util/std-funcs.js";
 
 import {RuneTreeErrorCode, ruleError, ruleMessage} from "../util/error.js";
@@ -19,9 +19,9 @@ type DiagnosticOperation = Operation | "reorderBranch";
 interface Entry { node: RuneData; data: RuneDataJD; before: NodeLocation; }
 interface Position { data: RuneDataJD; location: NodeLocation; }
 
-function positions(nodes: readonly RuneDataJD[], parentPath = "", output: Position[] = []): Position[] {
+function positions(nodes: readonly RuneDataJD[], parentPath = "/", output: Position[] = []): Position[] {
   nodes.forEach((data, index) => {
-    const path = parentPath ? parentPath + "/" + data.stave : data.stave;
+    const path = parentPath === "/" ? "/" + data.stave : parentPath + "/" + data.stave;
     output.push({data, location: {path, parentPath, key: data.stave, index}});
     positions(data.branches ?? [], path, output);
   });
@@ -58,7 +58,7 @@ function reindex(children: RuneDataJD[], parent?: RuneData): void {
 }
 
 function locate(entries: readonly Entry[], path: string, operation: DiagnosticOperation): Entry {
-  if (typeof path !== "string" || !path) {
+  if (typeof path !== "string" || !path || path === "/") {
     throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "path.required", undefined, {operation});
   }
   const entry = entries.find((candidate) => candidate.before.path === path);
@@ -73,11 +73,11 @@ function relocate(target: RuneTreeJD, entries: Entry[], source: Entry,
   if (typeof parentPath !== "string") {
     throw new Error(ruleMessage("path.destination.type"));
   }
-  const parent = parentPath ? locate(entries, parentPath, operation) : undefined;
+  const parent = parentPath !== "/" ? locate(entries, parentPath, operation) : undefined;
   if (parentPath === source.before.path || parentPath.startsWith(source.before.path + "/")) {
     throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.move.descendant", undefined, {operation, path: [parentPath]});
   }
-  const previous = source.before.parentPath ? locate(entries, source.before.parentPath, operation) : undefined,
+  const previous = source.before.parentPath !== "/" ? locate(entries, source.before.parentPath, operation) : undefined,
     from = collection(target, previous?.data), to = collection(target, parent?.data),
     limit = to.length - (from === to ? 1 : 0), destination = index === undefined ? limit : index;
   if (!Number.isSafeInteger(destination) || destination < 0 || destination > limit) {
@@ -97,11 +97,11 @@ function relocate(target: RuneTreeJD, entries: Entry[], source: Entry,
 }
 
 function rename(entries: Entry[], source: Entry, key: string): void {
-  if (typeof key !== "string" || !isStave(key)) {
+  if (!isRecordStave(key)) {
     throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.rename.key", undefined,
       {operation: "renameBranch", path: [source.before.path]});
   }
-  const parent = source.before.parentPath ? locate(entries, source.before.parentPath, "renameBranch") : undefined;
+  const parent = source.before.parentPath !== "/" ? locate(entries, source.before.parentPath, "renameBranch") : undefined;
   if (parent?.node.runeDefinition.childKeys === "indexed") {
     throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.rename.indexed", undefined,
       {operation: "renameBranch", path: [source.before.path]});
@@ -117,17 +117,21 @@ function metadataChanges(entries: Entry[], final: Map<RuneDataJD, NodeLocation>,
   source: Entry, parentPath: string, operation: DiagnosticOperation): MetadataChange[] {
   const touched = new Set<RuneData>([source.node]), timestamp = Date.now();
   for (const path of [source.before.parentPath, parentPath]) {
-    for (let node = path ? locate(entries, path, operation).node : undefined; node; node = node[INTERNAL_PARENT_REF]) {
+    for (let node = path !== "/" ? locate(entries, path, operation).node : undefined; node; node = node[INTERNAL_PARENT_REF]) {
       touched.add(node);
     }
   }
   return entries.flatMap((entry) => {
-    const after = final.get(entry.data), info = entry.data.rtInfo, keyChanged = after?.key !== entry.before.key;
-    if (!info || (!keyChanged && (!touched.has(entry.node) || !entry.node.runeDefinition.dataInfo))) {
+    const after = final.get(entry.data), info = entry.data.rtInfo, keyChanged = after?.key !== entry.before.key,
+      edited = touched.has(entry.node) && entry.node.runeDefinition.dataInfo === true;
+    if (!info || (!keyChanged && !edited)) {
       return [];
     }
     const before = structuredClone(info);
-    info.modified = timestamp;
+    // Contract re-indexing of a shifted sibling is not an edit of it: only its name follows the new stave.
+    if (edited) {
+      info.modified = timestamp;
+    }
     if (keyChanged && after) {
       info.name = after.key;
     }
@@ -142,16 +146,16 @@ export function structuralCandidate(document: RuneTree, operation: Operation,
   bindings: RestorationBinding[];
   effect: StoredMutationDetails<boolean>;
 } {
-  const canonicalPath = (address: string): string => {
+  const resolveAddress = (address: string): string => {
       if (!getRegEx("numericPathSegment").test(address)) {
         return address;
       }
-      const result = document.getBranch("/" + address);
+      const result = document.getBranch(address);
       return result.ok && !isArray(result.value) ? result.value.path : address;
     },
-    destination = operation === "moveBranch" ? canonicalPath(keyOrParent) : keyOrParent,
+    destination = operation === "moveBranch" ? resolveAddress(keyOrParent) : keyOrParent,
     target = document[STORAGE_SNAPSHOT](), entries = entriesFor(document, target),
-    source = locate(entries, canonicalPath(path), diagnosticOperation), before = structuredClone(source.data);
+    source = locate(entries, resolveAddress(path), diagnosticOperation), before = structuredClone(source.data);
   if (operation === "renameBranch") {
     rename(entries, source, keyOrParent);
   } else {

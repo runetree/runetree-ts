@@ -14,21 +14,23 @@ afterEach(() => {
 const createDescription = () => new RuneSet(structuredClone(fixture.runeSet));
 
 describe("RuneSet public operations", () => {
-  test("normalizes valid languages and rejects invalid changes on an unlocked description", () => {
-    const description = createDescription();
-    description.lang = "FR";
+  test("normalizes valid languages at construction and rejects runtime mutation", () => {
+    const input = structuredClone(fixture.runeSet);
+    input.lang = "FR";
+    const description = new RuneSet(input);
     expect(description.lang).toBe("fr");
-    expect(() => { description.lang = "en_US"; }).toThrow(expect.objectContaining({code: RuneTreeErrorCode.INVALID_JD}));
     expect(description[STORAGE_SNAPSHOT]().lang).toBe("fr");
-    description.name = "renamed_description";
-    expect(description.name).toBe("renamed_description");
-    expect(description[STORAGE_SNAPSHOT]().rtInfo.name).toBe("renamed_description");
+    expect(() => { description.lang = "en"; }).toThrow(TypeError);
+    expect(() => { description.name = "renamed_description"; }).toThrow(TypeError);
+    const bad = structuredClone(fixture.runeSet);
+    bad.lang = "en_US";
+    expect(() => new RuneSet(bad)).toThrow(expect.objectContaining({code: RuneTreeErrorCode.INVALID_JD}));
   });
 
   test("resolves verified graph IDs while excluding system and missing references", () => {
     const description = createDescription();
-    expect(description.getRuneRefById(1)).toBe(description.getRune("folder"));
-    for (const id of [0, -1, 999]) expect(description.getRuneRefById(id)).toBeUndefined();
+    expect(description.getRune(1)).toBe(description.getRune("folder"));
+    for (const id of [0, -1, 999]) expect(description.getRune(id)).toBeUndefined();
     expect(description.getRuneRefs([0, 1, 999])).toEqual([description.getRune(1)]);
     expect(description.getFieldRefs(["missing", "title"])).toEqual([description.getField(2)]);
   });

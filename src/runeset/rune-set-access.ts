@@ -8,6 +8,7 @@ import {createValidError} from "../util/error.js";
 import type {IFieldValidator, RuneSetJD} from "../core/interfaces.js";
 import {DATAJD_WORDS} from "../core/statics.js";
 import {isContainerPrototype} from "../core/value-checks.js";
+import {registerStructuralSurface} from "../tree/structural-trust.js";
 
 interface Access {
   readonly prototype: WeakKey;
@@ -22,7 +23,22 @@ interface FieldAccess extends Access {
 }
 
 // Private lookup tables are an optimization, never validator trust provenance.
-const runes = new WeakMap<IRune, RuneAccess>(), items = new WeakMap<IRuneField, FieldAccess>();
+const runes = new WeakMap<IRune, RuneAccess>(), items = new WeakMap<IRuneField, FieldAccess>(),
+  runeRefRefreshers = new WeakMap<IRune, () => void>(),
+  runeStructureCheckers = new WeakMap<IRune, () => unknown>();
+
+export function registerRuneInternalHooks(target: IRune, refreshRefs: () => void, incrementalStructure: () => unknown): void {
+  runeRefRefreshers.set(target, refreshRefs);
+  runeStructureCheckers.set(target, incrementalStructure);
+}
+
+export function refreshRuneRefs(target: IRune): void {
+  runeRefRefreshers.get(target)?.();
+}
+
+export function runeIncrementalStructure<T>(target: IRune | undefined): T | undefined {
+  return target ? <T | undefined>runeStructureCheckers.get(target)?.() : undefined;
+}
 
 function unchanged(target: IRune | IRuneField, property: string, access: Access): boolean {
   return getPrototypeOf(target) === access.prototype && !hasOwn(target, property)
@@ -89,6 +105,7 @@ const definitionSurfaces = new WeakMap<WeakKey, ReadonlyArray<readonly [Property
 /** Captured by each built-in class at module initialization, before application overrides. */
 // eslint-disable-next-line @typescript-eslint/no-restricted-types
 export function registerRuneSetSurface(prototype: object): void {
+  registerStructuralSurface(prototype);
   const entries: Array<readonly [PropertyKey, PropertyDescriptor]> = [];
   for (const key of Reflect.ownKeys(prototype)) {
     const descriptor = getOwnPropertyDescriptor(prototype, key);

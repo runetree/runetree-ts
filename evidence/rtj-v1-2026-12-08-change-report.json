@@ -1,0 +1,91 @@
+{
+  "contractRevision": "rtj-v1-2026-12-08",
+  "scope": "Files touched by this implementation task. Several already contained unrelated working-tree changes; those were preserved. Ignored build outputs and temporary test reports are not listed.",
+  "multipleOf": {
+    "behavior": "unchanged adopted binary64 Scale-to-Integer policy",
+    "verification": "fractionalDigits and isMultipleOf source matches Git HEAD exactly; adopted boundary regressions pass",
+    "evaluatorSha256": "49212787e39cad162640803e4a25d074b93485b75f9b01540cb8718aface022d"
+  },
+  "runtime": [
+    "runetree-ts/src/core/constraint-consistency.ts",
+    "runetree-ts/src/core/constraint-output.ts",
+    "runetree-ts/src/core/constraints.ts",
+    "runetree-ts/src/runeset/definition-validation.ts",
+    "runetree-ts/src/runeset/rune-set-expect.ts",
+    "runetree-ts/src/classes/rune-field.ts",
+    "runetree-ts/src/classes/rune-set.ts",
+    "runetree-ts/src/classes/rune.ts",
+    "runetree-ts/src/io/portable-representation.ts",
+    "runetree-ts/src/io/schema-document.ts"
+  ],
+  "schemas": [
+    "public-schemas/rtj/v1/rune-set-schema.json",
+    "public-schemas/rtj/v1/runetree-schema.json",
+    "runetree-ts/src/schema/rune-set-schema.json",
+    "runetree-ts/src/schema/runetree-schema.json",
+    "runetree-ts/src/schema/SHA256SUMS"
+  ],
+  "contractResources": [
+    "public-schemas/spec/rtj/v1/candidate.md",
+    "public-schemas/spec/rtj/v1/specification.md",
+    "public-schemas/spec/rtj/v1/maintenance.md",
+    "public-schemas/spec/rtj/v1/conformance.md",
+    "public-schemas/rtj/v1/contract.json",
+    "public-schemas/rtj/v1/revision.json",
+    "public-schemas/rtj/v1/CONTRACT_SHA256SUMS",
+    "public-schemas/rtj/v1/SHA256SUMS"
+  ],
+  "publicToolingAndDocumentation": [
+    "public-schemas/scripts/check-public.py",
+    "public-schemas/scripts/update-contract.py",
+    "public-schemas/scripts/assemble-public.py",
+    "public-schemas/test/test_public.py",
+    "public-schemas/README.md",
+    "public-schemas/index.html"
+  ],
+  "coreDocumentationAndGeneratedCatalog": [
+    "runetree-ts/README.md",
+    "runetree-ts/CHANGELOG.md",
+    "runetree-ts/docs/README.md",
+    "runetree-ts/docs/reference/compatibility.md",
+    "runetree-ts/docs/reference/errors.md",
+    "runetree-ts/docs/runesets/fields.md",
+    "runetree-ts/docs/trees/rtj-format.md",
+    "runetree-ts/src/errors/error-rules.json"
+  ],
+  "testsAndFixtures": [
+    "runetree-ts/test/core/rtj-v1-2026-12-08.test.mjs",
+    "runetree-ts/test/classes/default-field-constraint-matrix.test.mjs",
+    "runetree-ts/test/classes/container-constraints.enforcement.test.mjs",
+    "runetree-ts/test/classes/field-constraints.enforcement.test.mjs",
+    "runetree-ts/test/classes/field-constraint-consistency.test.mjs",
+    "runetree-ts/test/classes/rune-set-input-and-guards.test.mjs",
+    "runetree-ts/test/core/acceptance-audit.contract.test.mjs",
+    "runetree-ts/test/core/item-constraints.regression.test.mjs",
+    "runetree-ts/test/core/description-limits.regression.test.mjs",
+    "runetree-ts/test/core/processing-limits.test.mjs",
+    "runetree-ts/test/core/builder-golden.test.mjs",
+    "runetree-ts/test/core/collection-choice-schema.test.mjs",
+    "runetree-ts/test/core/portable-representation.test.mjs",
+    "runetree-ts/test/core/schema-contract.regression.test.mjs",
+    "runetree-ts/test/schema-only/schema-document.test.mjs",
+    "runetree-ts/test/core/public-boundaries.test.mjs",
+    "runetree-ts/test/fixtures/builder-golden.json"
+  ],
+  "removed": [
+    "public-schemas/rtj/v1/freeze.json",
+    "public-schemas/rtj/v1/FROZEN_SHA256SUMS"
+  ],
+  "report": "runetree-ts/evidence/rtj-v1-2026-12-08-change-report.json",
+  "validation": {
+    "nonCorpusTests": {"passed": 3370, "failed": 0, "suites": 297},
+    "finalFocusedTests": {"passed": 78, "failed": 0},
+    "typecheck": "passed",
+    "build": "passed",
+    "schemaIntegrityAndMirror": "passed",
+    "publicToolingTests": {"passed": 6, "failed": 0},
+    "errorRuleGenerationCheck": "passed",
+    "corpusExecution": "not run; requires separate explicit invocation",
+    "publication": "not performed"
+  }
+}

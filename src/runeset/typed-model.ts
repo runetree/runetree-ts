@@ -18,10 +18,12 @@ import {freeze, hasOwn, isFrozen} from "../core/aliases.js";
   - Field types must be canonical RuneFieldType names; aliases are not inferred.
 */
 
-import type {Info, JDPrimitive, JDValue, Result, RuneSetJD} from "../core/interfaces.js";
+import type {Info, JDPrimitive, JDValue, Result, RuneSetJD, WalkContext} from "../core/interfaces.js";
 import {assertSchemaIdentity} from "../io/schema-identity.js";
 import {RUNE_SET_SCHEMA, type RuneFieldType, type ChildKeys} from "../core/statics.js";
-import type {IRuneData, IRuneTree} from "../classes/class-interfaces.js";
+import type {IRuneData, IRuneSet, IRuneTree} from "../classes/class-interfaces.js";
+import type {RuneTreeDraft} from "../tree/draft.js";
+import type {RuneTreeCommitBatch, RuneTreeCommitEffect} from "../tree/observation.js";
 import type {FieldConstraint, FieldConstraintKeyword} from "../core/constraints.js";
 import {tryCreateRuneSet, tryCreateStoredRuneSet} from "../classes/rune-set.js";
 import {cloneJsonExact} from "../util/verify.js";
@@ -171,11 +173,19 @@ export interface RuneModelOf<D extends RuneSetLiteral> {
 
 declare const runeModelBrand: unique symbol;
 
-/** A validated, frozen RuneSet carrying its inferred model (compile time only). */
-export type TypedRuneSet<M extends RuneModel> = RuneSetJD & {readonly [runeModelBrand]: M};
+/** Compile-time brand carrying a RuneSet's inferred model. */
+export interface RuneModelCarrier<M extends RuneModel> {
+  readonly [runeModelBrand]: M;
+}
+
+/** A validated, frozen RuneSet JSON carrying its inferred model (compile time only). */
+export type TypedRuneSetJD<M extends RuneModel> = RuneSetJD & RuneModelCarrier<M>;
+
+/** A validated RuneSet (runtime instance or frozen JSON) carrying its inferred model. */
+export type TypedRuneSet<M extends RuneModel> = (IRuneSet | RuneSetJD) & RuneModelCarrier<M>;
 
 /** Model carried by a TypedRuneSet. */
-export type ModelOfRuneSet<T> = T extends TypedRuneSet<infer M> ? M : never;
+export type ModelOfRuneSet<T> = T extends RuneModelCarrier<infer M> ? M : never;
 
 // ---------------------------------------------------------------------------------------------
 // Model helpers
@@ -210,16 +220,16 @@ export type OptionalRuneFieldKey<M extends RuneModel, E extends RuneKey<M>> =
 /** A new record for Rune E (a discriminated union by rune when E is a union). */
 export type RuneRecordInput<M extends RuneModel, E extends RuneKey<M>> = E extends RuneKey<M>
   ? {
-    readonly rune: RuneId<M, E>;
+    readonly rune: E | (number extends RuneId<M, E> ? never : RuneId<M, E>);
     readonly stave: string;
     readonly rtInfo?: Info;
     readonly branches?: ReadonlyArray<RuneRecordInput<M, BranchRuneKey<M, E>>>;
   } & RuneFields<M, E>
   : never;
 
-/** A patch identifying a child by rune and stave. */
+/** A patch identifying a record by rune (stave is optional for path-addressed tree.updateBranch). */
 export type RuneRecordPatch<M extends RuneModel, E extends RuneKey<M>> = E extends RuneKey<M>
-  ? {readonly rune: RuneId<M, E>; readonly stave: string} & Partial<RuneFields<M, E>>
+  ? {readonly rune: E | (number extends RuneId<M, E> ? never : RuneId<M, E>); readonly stave?: string} & Partial<RuneFields<M, E>>
   : never;
 
 /** A record snapshot (node.data) or export (node[STORAGE_SNAPSHOT]()). */
@@ -235,46 +245,91 @@ export type RuneRecordData<M extends RuneModel, E extends RuneKey<M>> = E extend
 // ---------------------------------------------------------------------------------------------
 // Typed views of the runtime classes
 
-type DataOverrides = "runeId" | "data" | "branches" | "parent" | "getKey" | "setKey" | "deleteKey"
-  | "updateKeys" | "getBranch" | "addBranch" | "updateBranch" | "deleteBranch" | "isRune" | "toRTJ";
-
 /** Typed view of an RuneData node whose Rune is one of E. Narrow unions with isRune(). */
 export interface TypedRuneData<M extends RuneModel, E extends RuneKey<M> = RuneKey<M>>
-  extends Omit<IRuneData, DataOverrides> {
+  extends Omit<IRuneData, "rune" | "runeId" | "data" | "branches" | "parent" | "getKey" | "setKey" | "deleteKey"
+  | "updateKeys" | "getBranch" | "addBranch" | "updateBranch" | "deleteBranch" | "isRune" | "toRTJ"
+  | "root" | "ancestors" | "siblings" | "walk" | "find" | "filter" | "findAll"> {
+  readonly rune: E;
   readonly runeId: RuneId<M, E>;
   readonly data: RuneRecordData<M, E>;
   readonly parent: TypedRuneData<M> | null;
+  readonly root: TypedRuneData<M>;
   readonly branches: Array<TypedRuneData<M, BranchRuneKey<M, E>>>;
+  ancestors(): IterableIterator<TypedRuneData<M>>;
+  siblings(includeSelf?: boolean): Array<TypedRuneData<M>>;
+  walk(visitor: (node: TypedRuneData<M>, context: WalkContext) => void | false, order?: "pre" | "post"): void;
+  find(predicate: (node: TypedRuneData<M>) => boolean): TypedRuneData<M> | undefined;
+  filter(predicate: (node: TypedRuneData<M>) => boolean): Array<TypedRuneData<M>>;
+  findAll<T extends RuneKey<M>>(rune: T): Array<TypedRuneData<M, T>>;
+  findAll(rune: number | string): Array<TypedRuneData<M>>;
   getKey<K extends RuneFieldKey<M, E>>(dataKey: K): Result<RuneFieldRead<M, E, K>>;
   setKey<K extends RuneFieldKey<M, E>>(dataKey: K, value: RuneFieldWrite<M, E, K>): Result<boolean>;
   deleteKey(dataKey: OptionalRuneFieldKey<M, E>): Result<boolean>;
   updateKeys(patch: {[K in RuneFieldKey<M, E>]?: RuneFieldWrite<M, E, K>}, overwrite?: boolean): Result<boolean>;
   getBranch(childRef: string | number): Result<TypedRuneData<M, BranchRuneKey<M, E>>>;
-  addBranch(record: RuneRecordInput<M, BranchRuneKey<M, E>>): Result<boolean>;
-  updateBranch(record: RuneRecordPatch<M, BranchRuneKey<M, E>>, overwrite?: boolean): Result<boolean>;
-  deleteBranch(childRef: string): Result<TypedRuneData<M, BranchRuneKey<M, E>>>;
+  addBranch<const R extends RuneRecordInput<M, BranchRuneKey<M, E>>>(record: R & ExactRuneInput<M, R>):
+  Result<TypedRuneData<M, InputRuneKey<M, R>>>;
+  updateBranch(childRef: string | number, record: RuneRecordPatch<M, BranchRuneKey<M, E>>, overwrite?: boolean): Result<boolean>;
+  deleteBranch(childRef: string | number): Result<TypedRuneData<M, BranchRuneKey<M, E>>>;
   isRune<T extends RuneKey<M>>(runeKey: T): this is TypedRuneData<M, T>;
+  isRune(runeKey: string | number): boolean;
   toRTJ(withBranches?: boolean): RuneRecordData<M, E>;
 }
 
-type DocumentOverrides = "data" | "getBranch" | "addData" | "updateBranch" | "deleteBranch";
-
-/** Root path accepted by document-level addData. */
+/** Root path accepted by document-level addBranch. */
 export type RootRunePath = "." | "/";
 
 /** Typed view of an RuneTree created from, or checked against, a TypedRuneSet. */
-export interface TypedRuneTree<M extends RuneModel> extends Omit<IRuneTree, DocumentOverrides> {
+export interface TypedRuneTree<M extends RuneModel>
+  extends Omit<IRuneTree, "data" | "getBranch" | "addBranch" | "updateBranch" | "deleteBranch" | "manage"
+  | "walk" | "find" | "filter" | "findAll" | "subscribe"> {
   readonly data: Array<TypedRuneData<M, RootRuneKey<M>>>;
   getBranch(dataPath: string): Result<TypedRuneData<M> | Array<TypedRuneData<M, RootRuneKey<M>>>>;
   /** A root path accepts root Entities only; other paths accept any Rune (checked at runtime). */
-  addData<P extends string>(dataPath: P,
-    record: RuneRecordInput<M, P extends RootRunePath ? RootRuneKey<M> : RuneKey<M>>): Result<boolean>;
+  addBranch<P extends string, const R extends RuneRecordInput<M, P extends RootRunePath ? RootRuneKey<M> : RuneKey<M>>>(dataPath: P,
+    record: R & ExactRuneInput<M, R>): Result<TypedRuneData<M, InputRuneKey<M, R>>>;
   updateBranch(dataPath: string, record: RuneRecordPatch<M, RuneKey<M>>, overwrite?: boolean): Result<boolean>;
   deleteBranch(dataPath: string): Result<TypedRuneData<M>>;
+  walk(visitor: (node: TypedRuneData<M>, context: WalkContext) => void | false, order?: "pre" | "post"): void;
+  find(predicate: (node: TypedRuneData<M>) => boolean): TypedRuneData<M> | undefined;
+  filter(predicate: (node: TypedRuneData<M>) => boolean): Array<TypedRuneData<M>>;
+  findAll<T extends RuneKey<M>>(rune: T): Array<TypedRuneData<M, T>>;
+  findAll(rune: number | string): Array<TypedRuneData<M>>;
+  manage<T>(callback: (draft: TypedRuneTreeDraft<M>) => T): Result<T>;
+  subscribe(listener: (batch: TypedRuneTreeCommitBatch<M>) => void): () => void;
 }
 
-export type RuneOf<M extends RuneModel, E extends RuneKey<M>> = RuneFields<M, E>;
-export type FieldOf<M extends RuneModel, E extends RuneKey<M>, K extends RuneFieldKey<M, E>> = RuneFieldRead<M, E, K>;
+export type TypedCommitEffect<M extends RuneModel, E = RuneTreeCommitEffect> = E extends RuneTreeCommitEffect
+  ? Omit<E, "nodes" | "node"> & {readonly nodes: ReadonlyArray<TypedRuneData<M>>; readonly node?: TypedRuneData<M>}
+  : never;
+
+/** Commit references retain the model; paths and serialized effect payloads remain runtime data. */
+export type TypedRuneTreeCommitBatch<M extends RuneModel> = Omit<RuneTreeCommitBatch, "effects"> & {
+  readonly effects: ReadonlyArray<TypedCommitEffect<M>>;
+};
+
+/** A synchronous draft retains the same checked model as its tree. Dynamic paths require narrowing. */
+export interface TypedRuneTreeDraft<M extends RuneModel>
+  extends Omit<RuneTreeDraft, "tree" | "addBranch" | "get" | "deleteBranch" | "set" | "update"> {
+  readonly tree: TypedRuneTree<M>;
+  addBranch<P extends string, const R extends RuneRecordInput<M, P extends RootRunePath ? RootRuneKey<M> : RuneKey<M>>>(
+    path: P, record: R & ExactRuneInput<M, R>): TypedRuneData<M, InputRuneKey<M, R>>;
+  get(path: string): TypedRuneData<M>;
+  deleteBranch(path: string): TypedRuneData<M>;
+  set<K extends RuneFieldKey<M, RuneKey<M>>>(path: string, key: K, value: RuneFieldWrite<M, RuneKey<M>, K>): boolean;
+  update(path: string, patch: {[K in RuneFieldKey<M, RuneKey<M>>]?: RuneFieldWrite<M, RuneKey<M>, K>}, overwrite?: boolean): boolean;
+}
+
+/** Infer a live input's semantic rune, retaining literal numeric IDs only when known. */
+export type InputRuneKey<M extends RuneModel, R> = {
+  [E in RuneKey<M>]: R extends {readonly rune: E | (number extends RuneId<M, E> ? never : RuneId<M, E>)} ? E : never
+}[RuneKey<M>];
+
+/** Keep generic insertion inference without allowing extra fields, including nested input. */
+export type ExactRuneInput<M extends RuneModel, R> = Record<Exclude<keyof R, keyof RuneRecordInput<M, InputRuneKey<M, R>>>, never>
+  & (R extends {readonly branches: infer B extends readonly unknown[]}
+    ? {readonly branches: {[I in keyof B]: B[I] & ExactRuneInput<M, B[I]>}} : unknown);
 
 // ---------------------------------------------------------------------------------------------
 // Runtime
@@ -310,7 +365,7 @@ export function typedStoredRuneSet(description: unknown): RuneSetJD {
 
 
 /** Validate and freeze a RuneSet literal while preserving its inferred Rune and field types. */
-export function typedRuneSet<const D extends RuneSetLiteral>(input: D): TypedRuneSet<RuneModelOf<D>> {
+export function typedRuneSet<const D extends RuneSetLiteral>(input: D): TypedRuneSetJD<RuneModelOf<D>> {
   const copy = cloneJsonExact(<RuneSetJD><unknown>input, "RuneSetJD");
   if (copy.$id !== undefined && copy.$id !== RUNE_SET_SCHEMA) {
     throw createValidError("runeset.schema.unknown", undefined, "typedRuneSet");
@@ -319,5 +374,5 @@ export function typedRuneSet<const D extends RuneSetLiteral>(input: D): TypedRun
   if (!checked.ok) {
     throw checked.error;
   }
-  return <TypedRuneSet<RuneModelOf<D>>>deepFreeze(checked.value.toRTJ());
+  return <TypedRuneSetJD<RuneModelOf<D>>>deepFreeze(checked.value.toRTJ());
 }

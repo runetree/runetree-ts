@@ -23,7 +23,7 @@ test.each(cases)("%s schema rejects const and restricts enum", (type, enumAllowe
   expect(validate(input)).toBe(true);
   field.constraint = {const: 1};
   expect(validate(input)).toBe(false);
-  field.constraint = {enum: [1]};
+  field.constraint = {enum: [type.endsWith("str") ? "one" : 1]};
   expect(validate(input)).toBe(enumAllowed);
 });
 
@@ -36,8 +36,10 @@ test("scalar choice constraints remain allowed by the schema", () => {
 test.each(["vec2", "vec3", "vec4"])("%s rejects every constraint keyword in schema and typed definitions", type => {
   const input = structuredClone(fixture.runeSet);
   input.fields.push({id: 4, key: "checked", type, constraint: {}});
+  expect(validate(input)).toBe(false);
+  expect(isConstraintObj({}, type)).toBe(false);
+  delete input.fields.at(-1).constraint;
   expect(validate(input)).toBe(true);
-  expect(isConstraintObj({}, type)).toBe(true);
   for (const keyword of AllowedFieldConstraints) {
     const rule = keyword === "enum" ? [0] : keyword === "uniqueItems" ? false : 1;
     input.fields.at(-1).constraint = {[keyword]: rule};

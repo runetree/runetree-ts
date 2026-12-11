@@ -36,7 +36,7 @@ test("measurement and submitted copying preserve refusal order at tight budgets"
   expect(getter).not.toHaveBeenCalled();
   expect(() => measureProcessing([1], {...defaults, maxValueNodes: 1, maxCollectionEntries: 0}))
     .toThrow("limit.values");
-  expect(() => snapshotSubmitted([1], defaults)).toThrow("limit.submitted.collection");
+  expect(() => snapshotSubmitted([1], defaults)).toThrow("value.submitted.record");
 });
 
 test("array measurement refuses oversized length before reflecting its keys", () => {

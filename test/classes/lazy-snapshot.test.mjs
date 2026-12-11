@@ -8,7 +8,7 @@ import {commitMutation} from "../../src/tree/mutations.ts";
 
 function createDoc() {
   return new RuneTree({
-    $id: RUNETREE_SCHEMA[0],
+    $id: RUNETREE_SCHEMA,
     rtInfo: createInfoJD("test.json"),
     runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
       rtInfo: createInfoJD("test_description"),

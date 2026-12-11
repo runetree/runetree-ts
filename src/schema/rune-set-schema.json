@@ -10,9 +10,21 @@
       "const": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json"
     },
     "rtInfo": {
-      "type": "object",
-      "$ref": "#/definitions/info",
-      "title": "Name, uniqId, created/modified for RuneSet"
+      "allOf": [
+        {
+          "$ref": "#/definitions/info"
+        },
+        {
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 64,
+              "pattern": "^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_$][A-Za-z0-9_$-]*[A-Za-z0-9_$](?![\\s\\S])"
+            }
+          }
+        }
+      ]
     },
     "fields": {
       "type": "array",
@@ -37,7 +49,8 @@
       "minimum": 1,
       "default": 1,
       "title": "Author version number of RuneSet",
-      "description": "Author-assigned revision of this RuneSet. Independent of the RTJ format, JSON Schema specification, and library package versions."
+      "description": "Author-assigned revision of this RuneSet. Independent of the RTJ format, JSON Schema specification, and library package versions.",
+      "maximum": 9007199254740991
     },
     "lang": {
       "type": "string",
@@ -61,19 +74,25 @@
       "properties": {
         "name": {
           "type": "string",
-          "title": "Name of descriptor"
+          "title": "Name of descriptor",
+          "minLength": 1
         },
         "uniqId": {
           "title": "Unique id for tracking, initialized on plan/data creation",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-4[0-9A-Fa-f]{3}-[89AaBb][0-9A-Fa-f]{3}-[0-9A-Fa-f]{12}(?![\\s\\S])"
         },
         "created": {
           "title": "UTC Time descriptor was created",
-          "type": "integer"
+          "type": "integer",
+          "minimum": -8640000000000000,
+          "maximum": 8640000000000000
         },
         "modified": {
           "title": "UTC Time descriptor was last modified",
-          "type": "integer"
+          "type": "integer",
+          "minimum": -8640000000000000,
+          "maximum": 8640000000000000
         }
       },
       "required": [
@@ -96,8 +115,24 @@
         },
         "key": {
           "type": "string",
-          "title": "property key found in data",
-          "maxLength": 64
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_$][A-Za-z0-9_$-]*[A-Za-z0-9_$](?![\\s\\S])",
+          "not": {
+            "enum": [
+              "__proto__",
+              "constructor",
+              "prototype",
+              "$id",
+              "rtIdx",
+              "rtRootBase",
+              "stave",
+              "rune",
+              "branches",
+              "rtInfo",
+              "toJSON"
+            ]
+          }
         },
         "type": {
           "type": "string",
@@ -122,7 +157,7 @@
             "obj-num",
             "date",
             "uuid",
-              "uuid-v7",
+            "uuid-v7",
             "vec2",
             "timestamp-ms",
             "int32",
@@ -181,19 +216,442 @@
           "if": {
             "properties": {
               "type": {
-                "enum": [
-                  "ary-bool",
-                  "ary-num",
-                  "ary-str",
-                  "ary-safe-int",
-                  "obj-bool",
-                  "obj-num",
-                  "obj-str",
-                  "obj-safe-int",
-                  "vec2",
-                  "vec3",
-                  "vec4"
-                ]
+                "not": {
+                  "enum": [
+                    "numb",
+                    "int32",
+                    "uint32",
+                    "safe-int",
+                    "enum-int",
+                    "timestamp-ms"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "minimum"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "numb",
+                    "int32",
+                    "uint32",
+                    "safe-int",
+                    "enum-int",
+                    "timestamp-ms"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "maximum"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "numb",
+                    "int32",
+                    "uint32",
+                    "safe-int",
+                    "enum-int",
+                    "timestamp-ms"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "exclusiveMinimum"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "numb",
+                    "int32",
+                    "uint32",
+                    "safe-int",
+                    "enum-int",
+                    "timestamp-ms"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "exclusiveMaximum"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "numb",
+                    "int32",
+                    "uint32",
+                    "safe-int",
+                    "enum-int",
+                    "timestamp-ms"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "multipleOf"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "str",
+                    "date",
+                    "uuid",
+                    "uuid-v7",
+                    "hex",
+                    "base64url"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "minLength"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "str",
+                    "date",
+                    "uuid",
+                    "uuid-v7",
+                    "hex",
+                    "base64url"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "maxLength"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "ary-bool",
+                    "ary-num",
+                    "ary-safe-int",
+                    "ary-str"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "minItems"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "ary-bool",
+                    "ary-num",
+                    "ary-safe-int",
+                    "ary-str"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "maxItems"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "ary-bool",
+                    "ary-num",
+                    "ary-safe-int",
+                    "ary-str"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "uniqueItems"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "obj-bool",
+                    "obj-num",
+                    "obj-safe-int",
+                    "obj-str"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "minProperties"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "obj-bool",
+                    "obj-num",
+                    "obj-safe-int",
+                    "obj-str"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "maxProperties"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "numb",
+                    "int32",
+                    "uint32",
+                    "safe-int",
+                    "enum-int",
+                    "timestamp-ms",
+                    "str",
+                    "date",
+                    "uuid",
+                    "uuid-v7",
+                    "hex",
+                    "base64url",
+                    "bool",
+                    "ary-num",
+                    "ary-safe-int",
+                    "ary-str",
+                    "obj-num",
+                    "obj-safe-int",
+                    "obj-str"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "not": {
+                  "required": [
+                    "enum"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "numb",
+                    "int32",
+                    "uint32",
+                    "safe-int",
+                    "enum-int",
+                    "timestamp-ms",
+                    "str",
+                    "date",
+                    "uuid",
+                    "uuid-v7",
+                    "hex",
+                    "base64url",
+                    "bool"
+                  ]
+                }
               }
             },
             "required": [
@@ -217,11 +675,14 @@
             "properties": {
               "type": {
                 "enum": [
-                  "ary-bool",
-                  "obj-bool",
-                  "vec2",
-                  "vec3",
-                  "vec4"
+                  "numb",
+                  "int32",
+                  "uint32",
+                  "safe-int",
+                  "enum-int",
+                  "timestamp-ms",
+                  "ary-num",
+                  "obj-num"
                 ]
               }
             },
@@ -232,10 +693,15 @@
           "then": {
             "properties": {
               "constraint": {
-                "not": {
-                  "required": [
-                    "enum"
-                  ]
+                "properties": {
+                  "enum": {
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "const": {
+                    "type": "number"
+                  }
                 }
               }
             }
@@ -246,9 +712,14 @@
             "properties": {
               "type": {
                 "enum": [
-                  "vec2",
-                  "vec3",
-                  "vec4"
+                  "str",
+                  "date",
+                  "uuid",
+                  "uuid-v7",
+                  "hex",
+                  "base64url",
+                  "ary-str",
+                  "obj-str"
                 ]
               }
             },
@@ -259,7 +730,77 @@
           "then": {
             "properties": {
               "constraint": {
-                "maxProperties": 0
+                "properties": {
+                  "enum": {
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "const": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "bool"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "properties": {
+                  "enum": {
+                    "items": {
+                      "type": "boolean"
+                    }
+                  },
+                  "const": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "ary-safe-int",
+                  "obj-safe-int"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "constraint": {
+                "properties": {
+                  "enum": {
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "const": {
+                    "type": "integer"
+                  }
+                }
               }
             }
           }
@@ -268,7 +809,8 @@
     },
     "constraint": {
       "type": "object",
-      "description": "Field value rules. Vectors allow no constraint keywords. Scalar enum compares the whole value; numeric/string collection enum checks every member value. Collection const and boolean collection enum are forbidden. Choices are ordinary primitives.",
+      "minProperties": 1,
+      "description": "Field value rules. At least one keyword is required; omit constraint when unconstrained. Vector, rune and stave fields must omit constraint. Scalar enum compares the whole value; numeric/string collection enum checks every member value. Collection const and boolean collection enum are forbidden. Choices are ordinary primitives.",
       "additionalProperties": false,
       "properties": {
         "minimum": {
@@ -351,8 +893,23 @@
         },
         "name": {
           "type": "string",
-          "title": "name for Rune",
-          "maxLength": 64
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_$][A-Za-z0-9_$-]*[A-Za-z0-9_$](?![\\s\\S])",
+          "not": {
+            "enum": [
+              "__proto__",
+              "constructor",
+              "prototype",
+              "$id",
+              "rtIdx",
+              "rtRootBase",
+              "stave",
+              "rune",
+              "branches",
+              "rtInfo"
+            ]
+          }
         },
         "fields": {
           "type": "array",
@@ -414,12 +971,27 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 64,
-            "pattern": "^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_$][A-Za-z0-9_$-]*[A-Za-z0-9_$]$"
+            "pattern": "^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_$][A-Za-z0-9_$-]*[A-Za-z0-9_$](?![\\s\\S])",
+            "not": {
+              "enum": [
+                "__proto__",
+                "constructor",
+                "prototype",
+                "$id",
+                "rtIdx",
+                "rtRootBase",
+                "stave",
+                "rune",
+                "branches",
+                "rtInfo",
+                "toJSON"
+              ]
+            }
           }
         },
         "dataInfo": {
           "type": "boolean",
-          "title": "Controls record metadata: uniqId, created, and modified. When true, records carry rtInfo."
+          "title": "Require stored record metadata (rtInfo) on every record of this rune; readers reject records without it and never generate it. False or omitted: supplied metadata is validated and discarded."
         },
         "childKeys": {
           "type": "string",
@@ -476,5 +1048,5 @@
       ]
     }
   },
-  "$comment": "Initial release contract, version 1. The RTJ format version belongs to this schema resource. The RuneSet version property is an independent author-assigned revision."
+  "$comment": "Editable alpha RTJ v1 contract rtj-v1-2026-12-10; pending freeze. Shape/declaration validation does not replace semantic validation."
 }

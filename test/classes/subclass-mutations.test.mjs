@@ -57,8 +57,8 @@ test('factories preserve subclasses at load time and throughout root and nested 
   expect(delivered).toEqual([]);
   const subtree = {rune: 2, stave: 'new_page', title: 'New', branches: [
     {rune: 3, stave: 'new_article', title: 'Article'}]};
-  expect(doc.addData('/home', subtree).ok).toBe(true);
-  expect(doc.addData('/', {rune: 1, stave: 'other_root', title: 'Other', branches: [subtree]}).ok).toBe(true);
+  expect(doc.addBranch('/home', subtree).ok).toBe(true);
+  expect(doc.addBranch('/', {rune: 1, stave: 'other_root', title: 'Other', branches: [subtree]}).ok).toBe(true);
   walk(doc.data);
   expect(delivered.map(entry => entry.operation)).toEqual(['addChild', 'addChild']);
 });
@@ -111,8 +111,8 @@ test('detaching a root invalidates a descendant plan', () => {
 });
 
 test.each([
-  doc => doc.updateBranch('/home/home_page1', {rune: 3, stave: 'article1', title: 'Updated'}),
-  doc => doc.getBranch('/home/home_page1').value.updateBranch({rune: 3, stave: 'article1', title: 'Updated'}),
+  doc => doc.updateBranch('/home/home_page1/article1', {rune: 3, stave: 'article1', title: 'Updated'}),
+  doc => doc.getBranch('/home/home_page1').value.updateBranch('article1', {rune: 3, stave: 'article1', title: 'Updated'}),
   doc => node(doc).setKey('htmlText', undefined),
   doc => doc.deleteBranch('/home/home_page1/article1')
 ])('delegated public edits cross one complete mutation boundary', edit => {
@@ -186,7 +186,7 @@ test('competing child additions cannot reuse the same prepared insertion positio
 test('prepared child updates target the child and capture its normalized batch', () => {
   const doc = makeDocument(), parent = doc.getBranch('/home/home_page1').value;
   const input = {rune: 3, stave: 'article1', title: 'Prepared batch'};
-  const before = doc[STORAGE_SNAPSHOT](), plan = unwrap(parent.prepareEdit('updateBranch', input));
+  const before = doc[STORAGE_SNAPSHOT](), plan = unwrap(parent.prepareEdit('updateBranch', 'article1', input));
   input.title = 'Caller changed input';
   expect(plan.operation).toBe('updateKeys');
   expect(plan.path).toBe(node(doc).path);
@@ -202,8 +202,8 @@ test.each([
   ['updateKeys', [{rune: 999, stave: 'article1', title: 'Invalid'}]],
   ['addBranch', [{rune: 3, stave: 'article1', title: 'Duplicate'}]],
   ['deleteBranch', ['missing']],
-  ['updateBranch', [{rune: 3, stave: 'missing', title: 'Invalid'}]],
-  ['updateBranch', [undefined]]
+  ['updateBranch', ['missing', {rune: 3, stave: 'missing', title: 'Invalid'}]],
+  ['updateBranch', ['article1', undefined]]
 ])('%s failed preparation leaves data, metadata, and pending plans unchanged', (operation, args) => {
   const doc = makeDocument(), target = node(doc), parent = doc.getBranch('/home/home_page1').value;
   const pending = unwrap(target.prepareEdit('setKey', 'title', 'Still valid'));
@@ -238,7 +238,7 @@ test('document rename consumes competing document plans', () => {
 
 test('child update without a key and invalid root identity return preparation failures', () => {
   const doc = makeDocument(), before = doc[STORAGE_SNAPSHOT](), parent = doc.getBranch('/home/home_page1').value;
-  expect(parent.prepareEdit('updateBranch', {title: 'Missing identity'}).ok).toBe(false);
+  expect(parent.prepareEdit('updateBranch', undefined, {title: 'Missing identity'}).ok).toBe(false);
   expect(doc.prepareRoot({rune: 'invalid', stave: 'bad_root', title: 'Invalid'}).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
 });

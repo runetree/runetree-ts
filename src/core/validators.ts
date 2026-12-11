@@ -12,7 +12,7 @@ import type {
 } from "./interfaces.js";
 import {isArrayIndex, isContainerPrototype, isDataDescriptor, isOrdinaryPrimitive} from "./value-checks.js";
 import {isNil, UUID} from "../util/std-funcs.js";
-import type {__ANY, IntAny, IntObject} from "./internal.js";
+import type {IntAny, IntObject} from "./internal.js";
 import {TIMESTAMP_MS_MAX, MIN_NAME_CHAR, PROTOTYPE_NAMES} from "./statics.js";
 import {RuneTreeErrorCode, ruleError, ruleMessage} from "../util/error.js";
 import {getRegEx} from "../util/regex.js";
@@ -69,7 +69,7 @@ export const builtinInput: FuncValueInput = (value) => {
     preInputValidator(value);
     return value;
   } catch (cause: unknown) {
-    throw ruleError(RuneTreeErrorCode.INT_VALIDATOR, "value.builtin", undefined, {operation: "builtinInput"}, cause);
+    throw new TypeError(ruleMessage("value.builtin"), {cause});
   }
 };
 
@@ -172,7 +172,7 @@ export const isRecordInfoName: FuncJsonValueValidator = (checkVal: JDValue): boo
 
 
 // Manual validation of any JavaScript array, confirms just isArray and length
-export function isArrayWithLen<Type extends __ANY[]>(arrayLike: Type | undefined): boolean {
+export function isArrayWithLen<Type extends readonly unknown[]>(arrayLike: Type | undefined): boolean {
   const rtnBool = (!isNil(arrayLike) && isArray(arrayLike));
   return (rtnBool) ? arrayLike.length > 0 : false;
 }

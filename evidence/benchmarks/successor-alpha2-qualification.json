@@ -1,0 +1,2319 @@
+{
+  "status": "qualified for recorded local scope",
+  "generatedAt": "2026-12-08T13:54:02.730Z",
+  "work": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\successor-qualification\\run-IQR78k",
+  "archive": "C:\\_work\\code\\_github_runetree\\_tarballs\\run-NmiBCH\\runetree-0.9.4-alpha.2.tgz",
+  "sha256": "a38126468234cb3141168965afef8d3cdcf66c27188d31cb82134a31fc703faf",
+  "integrity": "sha512-SeqVzc6bi66RM1EUtAfAXgqmHEwkDZXO1ZYi6G/fxurNquNqVMd05c0gkVRU2jgAFNBRwzRksl0B1u2TWLQCmw==",
+  "version": "0.9.4-alpha.2",
+  "packageReport": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\package-qualification\\run-NmiBCH\\report.json",
+  "installation": "verified archive extraction; development tools reused through isolated dependency links",
+  "corpus": "not run; explicitly excluded",
+  "publication": "none; no registry or Git tag changes",
+  "checks": [
+    {
+      "name": "archive identity, version and unchanged source snapshot",
+      "ok": true,
+      "details": {
+        "node": "v24.16.0",
+        "typescript": "6.0.3"
+      }
+    },
+    {
+      "name": "installed strict declarations and exact-optional contracts",
+      "ok": true,
+      "details": {
+        "fixtures": [
+          "consumer.mts",
+          "typed-model.mts",
+          "resolved-rules-freeze-views.mts",
+          "inferred-adds.mts",
+          "editor-document.ts",
+          "migration.mts"
+        ],
+        "modes": [
+          "strict",
+          "strict + exactOptionalPropertyTypes"
+        ],
+        "skipLibCheck": false
+      }
+    },
+    {
+      "name": "schema and error-rule bytes unchanged from published alpha",
+      "ok": true,
+      "details": "two schemas, schema inventory and compact error-rule catalog"
+    },
+    {
+      "name": "packed successor guide compiles and executes",
+      "ok": true,
+      "details": "false undefined task 1"
+    },
+    {
+      "name": "exact-archive runtime entry and bundle smokes",
+      "ok": true,
+      "details": [
+        {
+          "executable": "C:\\Program Files\\nodejs\\node.exe",
+          "node": "v24.16.0",
+          "targets": [
+            {
+              "target": "node-v24.16.0 (dist/index.js ESM)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 9,
+              "failed": 0,
+              "total": 9,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 3.802
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 22.586
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 25.774
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 4.133
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 9.91
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 12.683
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 23.257
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 0.448
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 13.636
+                }
+              ]
+            },
+            {
+              "target": "node-v24.16.0 (require(ESM) dist/index.js)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 10,
+              "failed": 0,
+              "total": 10,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 0.17
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 4.038
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 6.703
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 0.91
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 1.573
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 7.034
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 14.37
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 0.254
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 11.419
+                },
+                {
+                  "name": "single-instance-import-require-extend-identity",
+                  "ok": true,
+                  "durationMs": 2.179
+                }
+              ]
+            },
+            {
+              "target": "node-v24.16.0 (dist/runetree.esm.js)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 9,
+              "failed": 0,
+              "total": 9,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 0.171
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 18.513
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 21.217
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 3.113
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 7.827
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 12.206
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 19.734
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 0.292
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 14.73
+                }
+              ]
+            },
+            {
+              "target": "web-only-vm-isolate (dist/runetree.umd.js)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 9,
+              "failed": 0,
+              "total": 9,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 0.307
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 21.365
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 31.45
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 4.646
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 8.6
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 15.918
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 35.644
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 0.548
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 29.971
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "executable": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\successor-tools\\node_modules\\node\\bin\\node.exe",
+          "node": "v22.13.0",
+          "targets": [
+            {
+              "target": "node-v22.13.0 (dist/index.js ESM)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 9,
+              "failed": 0,
+              "total": 9,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 12.691
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 36.496
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 33.554
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 5.583
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 12.159
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 18.843
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 31.41
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 1.209
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 28.053
+                }
+              ]
+            },
+            {
+              "target": "node-v22.13.0 (require(ESM) dist/index.js)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 10,
+              "failed": 0,
+              "total": 10,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 0.183
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 4.481
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 10.663
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 1.163
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 2.435
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 8.832
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 21.012
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 0.352
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 17.311
+                },
+                {
+                  "name": "single-instance-import-require-extend-identity",
+                  "ok": true,
+                  "durationMs": 3.281
+                }
+              ]
+            },
+            {
+              "target": "node-v22.13.0 (dist/runetree.esm.js)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 9,
+              "failed": 0,
+              "total": 9,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 0.3
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 28.463
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 35.193
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 4.664
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 10.566
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 16.313
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 28.758
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 0.744
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 21.149
+                }
+              ]
+            },
+            {
+              "target": "web-only-vm-isolate (dist/runetree.umd.js)",
+              "version": "0.9.4-alpha.2",
+              "ok": true,
+              "passed": 9,
+              "failed": 0,
+              "total": 9,
+              "checks": [
+                {
+                  "name": "exports-and-crypto-info",
+                  "ok": true,
+                  "durationMs": 0.584
+                },
+                {
+                  "name": "define-and-typed-runeset",
+                  "ok": true,
+                  "durationMs": 37.814
+                },
+                {
+                  "name": "create-tree-and-domain-fields",
+                  "ok": true,
+                  "durationMs": 41.895
+                },
+                {
+                  "name": "live-validation-and-rollback-invariants",
+                  "ok": true,
+                  "durationMs": 4.302
+                },
+                {
+                  "name": "transactional-manage-commit-and-rollback",
+                  "ok": true,
+                  "durationMs": 9.754
+                },
+                {
+                  "name": "portable-rtj-utf8-roundtrip-with-expect",
+                  "ok": true,
+                  "durationMs": 22.176
+                },
+                {
+                  "name": "expect-mismatch-and-version-policy",
+                  "ok": true,
+                  "durationMs": 37.244
+                },
+                {
+                  "name": "untrusted-input-security-guards",
+                  "ok": true,
+                  "durationMs": 0.672
+                },
+                {
+                  "name": "schema-only-document-roundtrip",
+                  "ok": true,
+                  "durationMs": 29.24
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "packed adds, structural identity, rollback, metadata and actual EditorDocument",
+      "ok": true,
+      "details": "Node-valued adds, runtime identity, indexed moves, metadata, rollback, reload, custom factories and actual editor restoration passed."
+    },
+    {
+      "name": "documentation examples against candidate archive",
+      "ok": true,
+      "details": {
+        "package": "runetree",
+        "version": "0.9.4-alpha.2",
+        "identity": "unpublished local archive",
+        "archiveSha256": "a38126468234cb3141168965afef8d3cdcf66c27188d31cb82134a31fc703faf",
+        "integrity": "sha512-SeqVzc6bi66RM1EUtAfAXgqmHEwkDZXO1ZYi6G/fxurNquNqVMd05c0gkVRU2jgAFNBRwzRksl0B1u2TWLQCmw==",
+        "resolved": "file:///C:/_work/code/_github_runetree/_tarballs/run-NmiBCH/runetree-0.9.4-alpha.2.tgz",
+        "node": "v24.16.0",
+        "platform": "win32-x64",
+        "typescript": "6.0.3",
+        "nodeTypes": "24.19.4",
+        "typescriptOptions": {
+          "strict": true,
+          "module": "NodeNext",
+          "target": "ES2022",
+          "skipLibCheck": false
+        },
+        "sources": [
+          {
+            "file": "README.md",
+            "sha256": "a07071780b768d7910c5c0f9962c2b88a6f8f7802a7574c78e31ce2694a2089c"
+          },
+          {
+            "file": "CHANGELOG.md",
+            "sha256": "caca9b4a2ce1035e0585235c6701c9c02a3d71a4656cabea30f4e3e1c530f760"
+          },
+          {
+            "file": "docs/api.md",
+            "sha256": "d82c24cf567ad01284b7806158afb88e32da825c1335bbb812c74ef10eaddeb1"
+          },
+          {
+            "file": "docs/browser-integration.md",
+            "sha256": "143895bf510f1788bca29cd5deea6b6eebaf978637168e84587c89b9c7565c0b"
+          },
+          {
+            "file": "docs/compatibility.md",
+            "sha256": "bef1df44f3eb92e4d89d16864f096d4efe3813745098dad4f6e527c425769d2d"
+          },
+          {
+            "file": "docs/editing-trees.md",
+            "sha256": "f185f7a9e582af3c129fb851811d6c32decd07fbba04f83bd14e188f28a6bbb0"
+          },
+          {
+            "file": "docs/errors.md",
+            "sha256": "eae9562e995029ed2926384ed4c4b4ea8ff12b94de5f733343d471f25f628ec0"
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "sha256": "0dff7b7ebb90af0edfe5c3b996f3fa1feacee2146bf329795e32c91d33772399"
+          },
+          {
+            "file": "docs/limits.md",
+            "sha256": "3bdf0cae90ab2f23ccb13668cc8edded653d43947c766372c404d790f1a60f21"
+          },
+          {
+            "file": "docs/next-alpha-api.md",
+            "sha256": "978a5445688ee5aae6073b63ef996c2d64a7c2a72250bbf43bdca17f36b1f98b"
+          },
+          {
+            "file": "docs/performance.md",
+            "sha256": "4b110620d9925005b359d5ea29717539cb6109262c807373e7e75ade0a014482"
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "sha256": "51e3e92e13541d715085be970995fcd3b17b52f99e0cf58b6bf0d56e6c35a4d5"
+          },
+          {
+            "file": "docs/project-workspace.md",
+            "sha256": "17be80c5503da1e12a22fcbcd0ef5598889c65cce36b83b25f284a72060fcf28"
+          },
+          {
+            "file": "docs/publishing.md",
+            "sha256": "57dcc9781b5051f28ca07b8347b31f92245f739a534c914abd2eb1f287cb0fb9"
+          },
+          {
+            "file": "docs/README.md",
+            "sha256": "aae71a30b9317ee4690e9098e4fd9bc3aeb2584ae240c075777d9cbfc925bd86"
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "sha256": "3feda9a3509c7c79540680dbb07d5234f2d30707d61213316732ee588d9c7d04"
+          },
+          {
+            "file": "docs/rtj-v1-candidate.md",
+            "sha256": "89d54192b2feae3bfa1c1c33e24942ea1abbf2ff96ffb3d64855816ec54373bd"
+          },
+          {
+            "file": "docs/rune-rule-matrix.md",
+            "sha256": "adc0ac5f866592bf02fe4b1ad7fac864b7e03657131dfbd7eed78e0367ce0dcb"
+          },
+          {
+            "file": "docs/rune-structures.md",
+            "sha256": "e050556f918ccb6a2ea4a2293fcae6c924bb4a5359752649136cdf6219317eb9"
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "sha256": "549b7306aac16677bf4db4418f5c3a45cebdb907425cac6a59adab107085a175"
+          },
+          {
+            "file": "docs/runtime-support.md",
+            "sha256": "66d014d66295a0d29a3fdab9aa166b9ae3f95ff8c2ace355481610abab89c03f"
+          },
+          {
+            "file": "docs/schema-library-comparison.md",
+            "sha256": "2e15b89dc77380fc603ed11c7fc79a856fcf9a43329a88cb1afa6974b9c74ee1"
+          },
+          {
+            "file": "docs/structural-performance-evidence.md",
+            "sha256": "aad2be2095e7652610334c4b3300f3c98090ea21e678570f91771fc3b9f9f1f2"
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "sha256": "a6a0bc2560707108350b65a4d724105ba5fba1b2c7fd85b74ce41a1069736342"
+          }
+        ],
+        "outputs": [
+          {
+            "source": "README.md",
+            "filename": "workspace.mjs",
+            "output": "Rejected edit: field.value.invalid\nTask done: true\nReopened roots: weekend"
+          },
+          {
+            "source": "docs/project-workspace.md",
+            "filename": "workspace-next.mjs",
+            "output": "Rejected edit: field.value.invalid\nTask done: true\nReopened roots: weekend\nCannot add task at root: record.structure\nChoose a task list as the destination, then retry.\nRejected add preserved document: true\nNested task: Wash car\nReopened tasks: 2"
+          },
+          {
+            "source": "docs/runeset-authoring.md",
+            "filename": "runeset-authoring-0.mjs",
+            "output": "1"
+          },
+          {
+            "source": "docs/runeset-authoring.md",
+            "filename": "runeset-authoring-1.mts",
+            "output": "firstNote"
+          },
+          {
+            "source": "docs/editing-trees.md",
+            "filename": "editing-trees-0.mjs",
+            "output": "Rejected edit: field.value.invalid\nTask done: true\nReopened roots: weekend\nBuy groceries\nTransaction rejected: true\nRolled back: true\nCommitted batches: 1\nRemaining tasks: 2"
+          },
+          {
+            "source": "docs/portable-rtj.md",
+            "filename": "portable-rtj-0.mjs",
+            "output": "Rejected edit: field.value.invalid\nTask done: true\nReopened roots: weekend\nTrusted load: true\nlimit.bytes\nruneset_mismatch\nVersion accepted: false\nVersion ignored: true"
+          },
+          {
+            "source": "docs/rtj-format.md",
+            "filename": "schema-only.mjs",
+            "output": "Schema records: 0\ndata_structure: [runetree] schema.data.nonempty\nReopened home.rtj: Home repairs"
+          },
+          {
+            "source": "docs/rtj-format.md",
+            "filename": "rtj-format-1.mjs",
+            "output": ""
+          },
+          {
+            "source": "docs/rtj-format.md",
+            "filename": "check-workspace.mjs",
+            "output": "Opened with the expected RuneSet\nruneset_mismatch: [runetree] expect.mismatch at runes.task.fields.due: expected=\"field \\\"due\\\" (id 3)\" actual=\"field \\\"title\\\" (id 4)\"\nprocessing_limit: [runetree] limit.bytes: max=256\njson_conversion: [runetree] json.syntax"
+          },
+          {
+            "source": "docs/compatibility.md",
+            "filename": "compatibility-0.mjs",
+            "output": "rtIdx0, rtIdx1"
+          },
+          {
+            "source": "docs/compatibility.md",
+            "filename": "compatibility-1.mts",
+            "output": "true"
+          }
+        ],
+        "exportsOutput": "All exported subpaths resolve",
+        "linksChecked": 198,
+        "links": [
+          {
+            "file": "README.md",
+            "target": "docs/compatibility.md#portability-and-qualified-implementations",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/next-alpha-api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/publishing.md#installation-and-dist-tag-policy",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/project-workspace.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/runeset-authoring.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/editing-trees.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/portable-rtj.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/troubleshooting.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/performance.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/schema-library-comparison.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/field-types-and-constraints.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/rune-rule-matrix.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/rtj-format.md#data-documents-and-schema-only-documents",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/browser-integration.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/performance.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/compatibility.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/runtime-support.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "docs/compatibility.md#extend-through-the-maintained-protocol",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "examples/projectWorkspace.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "examples/indexedReadingQueue.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "examples/runeStructures.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "README.md",
+            "target": "LICENSE",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "CHANGELOG.md",
+            "target": "docs/compatibility.md#versions-deprecation-and-corrections",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "CHANGELOG.md",
+            "target": "docs/errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "CHANGELOG.md",
+            "target": "docs/next-alpha-api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "CHANGELOG.md",
+            "target": "docs/publishing.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "CHANGELOG.md",
+            "target": "docs/errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "compatibility.md#extend-through-the-maintained-protocol",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "next-alpha-api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "runeset-authoring.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "portable-rtj.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "editing-trees.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "compatibility.md#extend-through-the-maintained-protocol",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/api.md",
+            "target": "README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/browser-integration.md",
+            "target": "benchmarks/browser-vite-bundles.json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/browser-integration.md",
+            "target": "benchmarks/browser-vite-browser.json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/browser-integration.md",
+            "target": "benchmarks/browser-vite-fixture.json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "rtj-format.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "field-types-and-constraints.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "runtime-support.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "performance.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "../CHANGELOG.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "runtime-support.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "performance.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "runtime-support.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/compatibility.md",
+            "target": "../CHANGELOG.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/editing-trees.md",
+            "target": "../README.md#install-and-run",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/editing-trees.md",
+            "target": "../examples/indexedReadingQueue.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/editing-trees.md",
+            "target": "api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/editing-trees.md",
+            "target": "troubleshooting.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/editing-trees.md",
+            "target": "README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "../CHANGELOG.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-authority",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-builder",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-constraint",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-definition",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-doc",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-draft",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-expect",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-field",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-instance",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-limit",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-mutation",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-options",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-path",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-portable",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-record",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-resolved-rules",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-restore",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-rune",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-runeset",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-schema",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-structure",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-tree",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-uuid",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-validate",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-value",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-verify",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/errors.md",
+            "target": "#area-internal",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "errors.md#area-constraint",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "runeset-authoring.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "../src/core/statics.ts",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "../src/core/field-types.ts",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "../src/core/primitive-collections.ts",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "../src/core/restrict.ts",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "../src/core/constraints.ts",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "../src/core/constraint-consistency.ts",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/field-types-and-constraints.md",
+            "target": "../src/classes/rune-field.ts",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/limits.md",
+            "target": "compatibility.md#runtimes-budgets-and-practical-size",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/limits.md",
+            "target": "#1-runeset-schema-limits",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/limits.md",
+            "target": "#2-document-processing-limits",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/limits.md",
+            "target": "#3-names-keys-and-paths",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/limits.md",
+            "target": "rtj-format.md#trust-boundaries-and-api-selection",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/limits.md",
+            "target": "rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/next-alpha-api.md",
+            "target": "../README.md#install-and-run",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/next-alpha-api.md",
+            "target": "api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/next-alpha-api.md",
+            "target": "README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/performance.md",
+            "target": "structural-performance-evidence.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/performance.md",
+            "target": "structural-performance-evidence.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/performance.md",
+            "target": "limits.md#browser-cache-benchmark-at-the-record-boundaries",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/performance.md",
+            "target": "browser-integration.md#recorded-bundle-results",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "target": "../README.md#install-and-run",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "target": "compatibility.md#portability-and-qualified-implementations",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "target": "troubleshooting.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "target": "rtj-format.md#data-documents-and-schema-only-documents",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "target": "rtj-format.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/portable-rtj.md",
+            "target": "README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/project-workspace.md",
+            "target": "../README.md#install-and-run",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/project-workspace.md",
+            "target": "../examples/projectWorkspace.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/project-workspace.md",
+            "target": "runeset-authoring.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/project-workspace.md",
+            "target": "editing-trees.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/project-workspace.md",
+            "target": "portable-rtj.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/project-workspace.md",
+            "target": "README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/publishing.md",
+            "target": "next-alpha-api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/publishing.md",
+            "target": "performance.md#unreleased-structural-edit-improvement",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "../README.md#install-and-run",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "next-alpha-api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "publishing.md#installation-and-dist-tag-policy",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "compatibility.md#portability-and-qualified-implementations",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "browser-integration.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "project-workspace.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "runeset-authoring.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "editing-trees.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "portable-rtj.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "troubleshooting.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "field-types-and-constraints.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "rune-rule-matrix.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "rtj-format.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "compatibility.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "runtime-support.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "performance.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "../examples/projectWorkspace.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "../examples/indexedReadingQueue.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "../examples/runeStructures.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/README.md",
+            "target": "publishing.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "compatibility.md#portability-and-qualified-implementations",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "../README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "compatibility.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "rtj-v1-candidate.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "../src/schema/runetree-schema.json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "../src/schema/rune-set-schema.json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "field-types-and-constraints.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "limits.md#2-document-processing-limits",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "field-types-and-constraints.md#contradictory-definitions",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "limits.md#raw-input-size-portable-parsing",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "portable-rtj.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rtj-format.md",
+            "target": "#how-defineruneset-assigns-ids",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rune-rule-matrix.md",
+            "target": "rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rune-rule-matrix.md",
+            "target": "../examples/runeStructures.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rune-structures.md",
+            "target": "rune-rule-matrix.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rune-structures.md",
+            "target": "../examples/runeStructures.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rune-structures.md",
+            "target": "../examples/projectWorkspace.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/rune-structures.md",
+            "target": "../examples/indexedReadingQueue.rtj",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "target": "../README.md#install-and-run",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "target": "field-types-and-constraints.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "target": "rune-structures.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "target": "api.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "target": "portable-rtj.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "target": "rtj-format.md#application-schema-policy",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runeset-authoring.md",
+            "target": "README.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runtime-support.md",
+            "target": "compatibility.md#extend-through-the-maintained-protocol",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runtime-support.md",
+            "target": "publishing.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runtime-support.md",
+            "target": "browser-integration.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/runtime-support.md",
+            "target": "publishing.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/structural-performance-evidence.md",
+            "target": "benchmarks/structural-published-baseline.json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/structural-performance-evidence.md",
+            "target": "benchmarks/structural-candidate.json",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "errors.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "project-workspace.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "field-types-and-constraints.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "editing-trees.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "limits.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "../README.md#install-and-run",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "portable-rtj.md",
+            "availableInPublishedPackage": true
+          },
+          {
+            "file": "docs/troubleshooting.md",
+            "target": "README.md",
+            "availableInPublishedPackage": true
+          }
+        ],
+        "corpus": "not run; not requested",
+        "browser": "not run; no new browser examples",
+        "readerReview": "pending actual unfamiliar reader"
+      }
+    },
+    {
+      "name": "packed compatibility guide",
+      "ok": true,
+      "details": {
+        "passed": true,
+        "version": "0.9.4-alpha.2",
+        "examples": 2,
+        "links": 200,
+        "report": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\compatibility-doc-Ny4m8M\\report.json"
+      }
+    },
+    {
+      "name": "unchanged downstream utils source builds and representative helpers run",
+      "ok": true,
+      "details": {
+        "version": "0.9.4-alpha.1",
+        "sourceSha256": "b088016e922e37ce95a97003ef838ff212aa6a2a031159c6e4b027c23c984d52",
+        "sourceFiles": [
+          {
+            "path": "authoring/index.ts",
+            "sha256": "8efa17cb75a1aeb651f7b6eb5f9df08612e779259c3f8370d81e47b7f3993369"
+          },
+          {
+            "path": "authoring/placeholder-values.ts",
+            "sha256": "6861bc6d9eef6c5e887784772030a0a38c09f684dffe655d9fdc55b487fc9488"
+          },
+          {
+            "path": "authoring/placeholder.ts",
+            "sha256": "afbdbaa5813bfb3ac91ef18d07c1ae764fbb585fb452538c6214086c86533494"
+          },
+          {
+            "path": "authoring/type-name.ts",
+            "sha256": "14b1352159163ef74ec423f598f34e534ce86a41240fe3999179fe5a44dfe04a"
+          },
+          {
+            "path": "codegen/index.ts",
+            "sha256": "d0dd0cf0ce98e244fe797781df2d48cb3dcade152bec1ccf464645d3fd4d2206"
+          },
+          {
+            "path": "codegen/typescript.ts",
+            "sha256": "da1aa64d5b809b1ec5671d1c22bea1183d67710ac7a600b0adc4146e6a6357b4"
+          },
+          {
+            "path": "conversion/json/index.ts",
+            "sha256": "ef683e425035d012b4abf236586a5aeff7b7ec46d46d923dc0f22d7bea91e946"
+          },
+          {
+            "path": "conversion/json-schema/index.ts",
+            "sha256": "bd89cefd0a2f95a6deb7c49dc7dd94cc10adcd4ffd5c5e5300e91cf61cc6717f"
+          },
+          {
+            "path": "conversion/shared/convert.ts",
+            "sha256": "079f4cfbd21998b20be6fd907d3cd9c24c804089832469b86970e31c3558b23f"
+          },
+          {
+            "path": "conversion/shared/strict-json.ts",
+            "sha256": "b855630c90e2ce3937d398ac748afd5e140d6de99a879fc239b8fa0df2665bb6"
+          },
+          {
+            "path": "conversion/to-json-schema/fields.ts",
+            "sha256": "8de01103c37347d714e075c42ed6e3ff3c9d4cfdfbf78eb223b2b32a52831135"
+          },
+          {
+            "path": "conversion/to-json-schema/index.ts",
+            "sha256": "adbfab2a26001289bda3c1a4ed072329bc33c878b553802cc15dab3ec3126602"
+          },
+          {
+            "path": "conversion/to-json-schema/patterns.ts",
+            "sha256": "a3b1fdbdd19f449de873ae0097e9c65e76587bf14d6ab2c483f0aeef9afdfa87"
+          },
+          {
+            "path": "conversion/to-json-schema/types.ts",
+            "sha256": "e95623111a0effc5d1b75f5e00046960868ac363dc7c5f3c467e75c45f6aa56a"
+          },
+          {
+            "path": "errors/index.ts",
+            "sha256": "4f026745821b45fa825c0718f18b387828e9a34eea92f447397f867befe365d0"
+          },
+          {
+            "path": "filter-facade/compiler.ts",
+            "sha256": "dae0ffabba68aabae2c8e47bb8c930eda38e965bc6075daf08087157b4d921f6"
+          },
+          {
+            "path": "filter-facade/errors.ts",
+            "sha256": "c54c3b53f4d3f61cfd69e419eac9775ca5c00b1088a52cd279b90d70a0b2698d"
+          },
+          {
+            "path": "filter-facade/index.ts",
+            "sha256": "87fb7f1c2eaebb576fd954e3bbace1435518e8b3967a2d0298300b8b36f9369a"
+          },
+          {
+            "path": "filter-facade/node.ts",
+            "sha256": "11c29163984423d18993ec2d5af501299aa3e581778745fa2c309807e1c48f65"
+          },
+          {
+            "path": "filter-facade/types.ts",
+            "sha256": "a825b727f5788d2e774e4dcd1d9a074ad2e3ea6df85969315a51b1c58b2668a3"
+          },
+          {
+            "path": "filter-facade/validate.ts",
+            "sha256": "cc9a7f4f4cd2a621171a05b26c9e5fc7ce07342fef887729d4e47995f3fd3c1f"
+          },
+          {
+            "path": "react/commit-effect.ts",
+            "sha256": "1edf360b8eea56ccec8432868d28378777799f304811a2dd5db4a2969e121be6"
+          },
+          {
+            "path": "react/context.ts",
+            "sha256": "c7823eb0b55c715babe2fd168f814b6995b19f592a570d16852a809b7b2c466a"
+          },
+          {
+            "path": "react/index.ts",
+            "sha256": "26ab4a4971b26ab2eb1eeaebf88ca4dc517f7101fca20c8697ae25b3980f996a"
+          },
+          {
+            "path": "react/selectors.ts",
+            "sha256": "b376ebcfb360e91a601ea7f6be8010fe679ee8a263bcc71bd10d16b86a7ca596"
+          },
+          {
+            "path": "runesets/canonical.ts",
+            "sha256": "3b2b08b927b0073066fa7fd65ed977f1c898e3c3b09f2650eb8f3a1dbc42fa6d"
+          },
+          {
+            "path": "runesets/contract.generated.ts",
+            "sha256": "782531d75461116f9a580dca1115ee8e3f101970ecbd807d3b561720ad2d2d08"
+          },
+          {
+            "path": "runesets/definition-codec.ts",
+            "sha256": "34e3b4900b5d23b14afd98cda4837f7ebef0360cf2ef6f781cc31268295044a2"
+          },
+          {
+            "path": "runesets/definition-resource.ts",
+            "sha256": "9bed8532988986f3bd840cba5cce04c0ae24d28f751f8361127745d73c03e7a2"
+          },
+          {
+            "path": "runesets/definition-values.ts",
+            "sha256": "753379a88524b507552bc835bdb4f340a5ede98b1f497bf609bd99a42fa91927"
+          },
+          {
+            "path": "runesets/index.ts",
+            "sha256": "367eafef2e0429c96c37957bf0475659d405c3f3b448ee46c973c00197a0c6a9"
+          },
+          {
+            "path": "runesets/resource-hash.ts",
+            "sha256": "f6d227c214fe66ff5a3aaa2e092b9728b8b2b6a0137ba42a7961031529483e36"
+          },
+          {
+            "path": "runesets/rules-digest.ts",
+            "sha256": "b60fec79293c0d172a4d165929200e9e2de853c54bf69a61c776ee6852bab855"
+          },
+          {
+            "path": "runesets/sha256.ts",
+            "sha256": "0cbc2b8fb1333ab9d9fda4f5171ac938b3c9c7d7bfc6c60d89b8dec034d962a9"
+          },
+          {
+            "path": "runesets/vocabulary.ts",
+            "sha256": "f75691f6fe669459c092e2adf7ea0ae5e885a809d13561ae4c145a53cf02b464"
+          },
+          {
+            "path": "search/index.ts",
+            "sha256": "86a66ad1108fa5df14f9b1ce492e84077329567ede2519fc8d009ee400da097d"
+          },
+          {
+            "path": "shared/error-catalog.ts",
+            "sha256": "10a79f445fae99324ebe9cea9500b76398aeb23b44ac47b95d94a5c87a98d6c5"
+          },
+          {
+            "path": "shared/error-format.ts",
+            "sha256": "ec60c1746873708ec3fc80749d532a76754054703aaa9c5f676f6e35d54d352d"
+          },
+          {
+            "path": "shared/error.ts",
+            "sha256": "f191c2e481843cef408ff9520b7555d2f13184bef65b2dc0793a7553dd384758"
+          },
+          {
+            "path": "shared/rune-rules.ts",
+            "sha256": "22d1812f8a515b929eba16edd8696881178d496b39d2a51cce8f345731be15c4"
+          },
+          {
+            "path": "shared/runeset-factory.ts",
+            "sha256": "1fc2c52d4502e14516863635511fc8c92589ea7ba4e1065577450424e1757ab6"
+          }
+        ],
+        "output": "{\"placeholderRune\":1,\"formattedError\":\"The value of field 'done' is not a valid bool. [field.value.invalid at entry]\"}",
+        "scope": "source compatibility only; published utils peer range remains pinned to alpha.1; no downstream package publication or peer migration"
+      }
+    },
+    {
+      "name": "real Chromium integration and all three exact-archive consumer bundles",
+      "ok": true,
+      "details": {
+        "browser": "148.0.7778.96",
+        "checks": 13,
+        "browserReportSha256": "db48c69cf58b17111467acfc93a8bf450fd3ad205dac40c277145c2c6f66d657",
+        "bundleReportSha256": "744cce87ab1ab1140ce4e737fd8954f64fc161497bb7694293837cf04629ab2a",
+        "variants": [
+          {
+            "mode": "small",
+            "totals": {
+              "rawBytes": 130524,
+              "gzipBytes": 39683,
+              "brotliBytes": 35214
+            }
+          },
+          {
+            "mode": "editor",
+            "totals": {
+              "rawBytes": 139895,
+              "gzipBytes": 42770,
+              "brotliBytes": 37817
+            }
+          },
+          {
+            "mode": "full",
+            "totals": {
+              "rawBytes": 141162,
+              "gzipBytes": 42702,
+              "brotliBytes": 37684
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "sourceSha256": "7778a2f83b6564db7f3bb62d7f770669b50b7614355790081f3338d520dd99f2",
+  "sourceFiles": [
+    {
+      "path": "classes/class-interfaces.ts",
+      "sha256": "092ef15db80c1bae6f56c4532f2d373b48b34d7aa0ef23bcff6b236e4efb6ee1"
+    },
+    {
+      "path": "classes/data-branches.ts",
+      "sha256": "1d418ee9feb7e49faff4a23ee9ff4248b845ba9176a6af195e389cda309f1b20"
+    },
+    {
+      "path": "classes/data-fields.ts",
+      "sha256": "0b79157c87b9eeb7d0ca9ef3f6330b0aa06b9008cde59ddaec6c9ac26d85dfe7"
+    },
+    {
+      "path": "classes/data.ts",
+      "sha256": "8ffd3f5c8d5d3b15f53018108b0f34fd306821a98bfc9a81a6165a619e4aa423"
+    },
+    {
+      "path": "classes/rune-field.ts",
+      "sha256": "469e0454df23b8701b2166352cbaae84afafad6816f1c81b32dfec709fa4ecb4"
+    },
+    {
+      "path": "classes/rune-set.ts",
+      "sha256": "e4c93f45784c75a06a828d5e48a7b77075e6aa92c617e2b970140c51c6ae0052"
+    },
+    {
+      "path": "classes/rune.ts",
+      "sha256": "da180504e4297ed81bab8a1a8bec289c1bae2ab93308cad3efb39ee0adfd4450"
+    },
+    {
+      "path": "classes/runetree.ts",
+      "sha256": "7a5ac2ab6f7673ea324aa45275d39bb111eb490f72c95a7ca101ea10ae5a8c59"
+    },
+    {
+      "path": "conformance/conformance-digests.ts",
+      "sha256": "dc54521e6a62d4aba65039c55b1c499ec5a6c12732cc883089275a15fea8a826"
+    },
+    {
+      "path": "core/aliases.ts",
+      "sha256": "7f7cae472900cf454d7081e7b92d4357f94aa4dec091bfa1d5b2e9e34eb4b93b"
+    },
+    {
+      "path": "core/builder-constraints.ts",
+      "sha256": "7e1f44fdaa383ca89c059d61287b8fba15809e489646c253e52b738f211d1991"
+    },
+    {
+      "path": "core/builder-declarations.ts",
+      "sha256": "5eb49d17a9ec44692d648818f74df4e0ede5e4f16237535b86cae8d664084b21"
+    },
+    {
+      "path": "core/builder-interfaces.ts",
+      "sha256": "dcd3560b6a00cef97717288891711e81783238a71923c95093c68882e6fe47b9"
+    },
+    {
+      "path": "core/builder-rules.ts",
+      "sha256": "d9bb27fe27475c694f17f63807547cfab4703350151034f55451676db8424e13"
+    },
+    {
+      "path": "core/builder.ts",
+      "sha256": "be0328b68dfbd8b5ea870dc61a7d09302b2017d53632ebb38c873d910513b0a2"
+    },
+    {
+      "path": "core/builtin-types.ts",
+      "sha256": "03d15201fa10daaf166bb52fe518987e50e49c7f9339ce39c70ac83645451df7"
+    },
+    {
+      "path": "core/class-checks.ts",
+      "sha256": "0416856a8ff418a25a13ae9eb4ccf54e1b39c46ced3771dd08a0ead229da3484"
+    },
+    {
+      "path": "core/constraint-consistency.ts",
+      "sha256": "0ce3e2ec77b11c02ff94042433fd7fe1a2c84f27e3dbe4f72e9ee363d148ceff"
+    },
+    {
+      "path": "core/constraints.ts",
+      "sha256": "baaa219549a9d83160f3263efcb75ea10f6e4bb3f7185f60b4e599972b3482dd"
+    },
+    {
+      "path": "core/data-definition.ts",
+      "sha256": "3c88b731428a6a706a6723c02421c455c648d9029bffaac03eb0f1021a70999e"
+    },
+    {
+      "path": "core/definition-rules.ts",
+      "sha256": "923e2e78ee6b2897d787a127af3aea79d4b9a6b396b01008ded8b6cca29ff31e"
+    },
+    {
+      "path": "core/field-types.ts",
+      "sha256": "4128d44393bbaafefc9a10af36326ad07748766f719a2c72b12c621cd25d8399"
+    },
+    {
+      "path": "core/instance-checks.ts",
+      "sha256": "54e75c5021996947856d40127a7b711869ee083c7e9166d1b49328f75491fe2a"
+    },
+    {
+      "path": "core/interfaces.ts",
+      "sha256": "de7811f9e60753337e42be833be031a4bcf9ad2c41311329e768722cc1d09350"
+    },
+    {
+      "path": "core/internal.ts",
+      "sha256": "6daaa42c73431b24ec9e6cc70eb86a285a4b22bc3fdbc612b49caba7a60d2f37"
+    },
+    {
+      "path": "core/primitive-collections.ts",
+      "sha256": "1cca04b19a7d947ff0c480310c8aca91e2272c19e6bc14ad05fd4790918dacbe"
+    },
+    {
+      "path": "core/restrict.ts",
+      "sha256": "962efe4b141b4949fe4291b4b98e6fdf3ee39044fd76ae411e4c148a7fb7f6f7"
+    },
+    {
+      "path": "core/statics.ts",
+      "sha256": "22e1a66f6c5c871d75119dc81ec09c5c11593fd94db5b83c135858ce553e5754"
+    },
+    {
+      "path": "core/structural-authority.ts",
+      "sha256": "074f8e747a7edb96ecb4283c0146822605705d8fc3b3471f35fc5e50db584ef8"
+    },
+    {
+      "path": "core/validators.ts",
+      "sha256": "40bb57b7035c3110f0e5c3cf293157bb9b60a4b5f12add371329a73e0eb53815"
+    },
+    {
+      "path": "core/value-checks.ts",
+      "sha256": "2d4078f261f2fff354def3f1671d4bac15895ba18c7d6343f391387aef776c05"
+    },
+    {
+      "path": "errors/error-rules.json",
+      "sha256": "2bd8c49fe9eadcdcdb61c839538941ce483e30b0a940d10931a3e406a12cc999"
+    },
+    {
+      "path": "extend.ts",
+      "sha256": "f75d4e457e78621e16014554b64f2f26bbd5e1eff616078d1b016b5840bba88e"
+    },
+    {
+      "path": "global/global-interfaces.ts",
+      "sha256": "67b10ff25e56be50f4c73580c6be5b6325f0966c141c5b4a69cc7e9b82039b40"
+    },
+    {
+      "path": "global/native.ts",
+      "sha256": "90e463e1f47caf55d109ab2a6bc5aa0e1d2aa13913012202a6caee1e2198be16"
+    },
+    {
+      "path": "index.ts",
+      "sha256": "948cb1bd3a239d97022b0739dbdc8203fe9bf9fc441bfc587ae67d2a1c7696b9"
+    },
+    {
+      "path": "internal.ts",
+      "sha256": "2d522412cb8934fb5e53c7c9410781822ebc5fa6230d1f066db3a7fabf0e73bd"
+    },
+    {
+      "path": "io/portable-file.ts",
+      "sha256": "7085daadb7db56a38f37a46988099c8869c323cd6fc7940cf92552c37f6b9027"
+    },
+    {
+      "path": "io/portable-representation.ts",
+      "sha256": "a0d79e628010f8008f7de7257872458d599f5511397d6c8752a4c3d025d07703"
+    },
+    {
+      "path": "io/processing-limits.ts",
+      "sha256": "403dc47a6bba3ee08a2c9cee78d08a99797079f2b143fb07f3349b86db265e76"
+    },
+    {
+      "path": "io/processing-policy.ts",
+      "sha256": "4dc75537891ccb64b717bd821b03067bda1f43e6d52a7001db31d880646e219c"
+    },
+    {
+      "path": "io/processing-submitted.ts",
+      "sha256": "6151e3ad2a32471d4cd08e7ac2f6a014db59394eda1197bd663288b6759d1984"
+    },
+    {
+      "path": "io/processing-traversal.ts",
+      "sha256": "88fbb6d6b9751f58c88b5d48924e9188de4289ef351d387120043e86dd923052"
+    },
+    {
+      "path": "io/rtj-data.ts",
+      "sha256": "ce950d72e078af9c4c0537f5df80ab7eac35542a59b8eaca27016812d7444054"
+    },
+    {
+      "path": "io/rtj-rune-set.ts",
+      "sha256": "394e6f0974c8cf599d83ceb55cb06a210221401122782c376b3f4b38dcfd1cf3"
+    },
+    {
+      "path": "io/schema-document.ts",
+      "sha256": "6ca3f6a8d1fc76027935e243c5f4131362c6a630209188123f892a087dc68661"
+    },
+    {
+      "path": "io/schema-identity.ts",
+      "sha256": "192f43c13ddda1285f1e1e94a1eb4e76b0f6aebae5f7cf35d1334eb08a57ef23"
+    },
+    {
+      "path": "io/strict-json.ts",
+      "sha256": "b1177b9a3c9440ffbfea4ae95824748676f3147f79db3fe5bccf31a8fcff111f"
+    },
+    {
+      "path": "runeset/definition-validation.ts",
+      "sha256": "46ec3cb4d40a73ba0911c524fd7d2489e7312e39467046b281e614b165ba84a0"
+    },
+    {
+      "path": "runeset/resolved-rules.ts",
+      "sha256": "a663eecf3f4e379d9a571e651d66074cc3c0f9e0c594aac2c6cc0178079e2ad7"
+    },
+    {
+      "path": "runeset/rune-set-access.ts",
+      "sha256": "5aca8c46ef8197866bf7c518fcf46509327bdd3278605a303b39cb1d350be9ff"
+    },
+    {
+      "path": "runeset/rune-set-expect.ts",
+      "sha256": "e7ce83eda74ef68221d8dad7dce8445a6dea824b6b323eff71b8fa14232319c7"
+    },
+    {
+      "path": "runeset/rune-set-graph.ts",
+      "sha256": "6b05d2c640978baa7dc9463c2bf96eb14574d2a945d843e554176880df2499f8"
+    },
+    {
+      "path": "runeset/rune-set-identity.ts",
+      "sha256": "af55187ab7e90eff607fdcdb33945fe223525e32b0f44292831904200d29f19a"
+    },
+    {
+      "path": "runeset/rune-set-limits.ts",
+      "sha256": "6a06a262d5739bebe81b4bc8e518d3ee182e8c325535a77f2d263bb061082b0a"
+    },
+    {
+      "path": "runeset/rune-set-normalization.ts",
+      "sha256": "72eb354466b523b803e2558f9ea60da10dc3532fee41dbe47c8691f40fa6fdf9"
+    },
+    {
+      "path": "runeset/typed-model.ts",
+      "sha256": "24a494c2ba34d2af1a1829ac9a8a24375aada9c14341eb6da31995cee6158393"
+    },
+    {
+      "path": "schema/rune-set-schema.json",
+      "sha256": "b1adac5117461751520d78abe2fd1a2074bf8a23db4e63507a802954737d072c"
+    },
+    {
+      "path": "schema/runetree-schema.json",
+      "sha256": "26f5d0ef54db1b80a55312bf4e0ff6a25dc9d3c77c1232ac973b8b6658bebc57"
+    },
+    {
+      "path": "schema/SHA256SUMS",
+      "sha256": "8f7ce8944e7809f592d15d0fd9197cf6bf1f120725fe724043e394c3aa938815"
+    },
+    {
+      "path": "tree/document-path.ts",
+      "sha256": "2fa0a6d0944d6acb2cb64e7cb2cc09fa2f4b210ba993f840d294f66ec266cfdb"
+    },
+    {
+      "path": "tree/draft.ts",
+      "sha256": "f4da634d91ae07ec3392b36df581a3d27d2c2918509c561e986d9886e4020a72"
+    },
+    {
+      "path": "tree/field-candidate.ts",
+      "sha256": "5804ea23c0d782c6927c0b0415675820b6ebd5dfa353ada5eaeabd5a6d38ed52"
+    },
+    {
+      "path": "tree/mutation-snapshot.ts",
+      "sha256": "898cdfe90414ae371af65b5f2e469d7689b7ff43dd100ac61a10427cbc5c5e8b"
+    },
+    {
+      "path": "tree/mutations.ts",
+      "sha256": "1b3fdb5b4ca3f917841fd02dce37ed2362723e431fc62f3d39c2f914f76d840e"
+    },
+    {
+      "path": "tree/node-factory.ts",
+      "sha256": "0a6dbd41ab191a87fcd87d9dc61081f695ce311bfbabe74247344f9fe29ce2d4"
+    },
+    {
+      "path": "tree/node-relocation.ts",
+      "sha256": "70a96557ac66bd6d5d7f352263f21999636df5976702b4698c0105d861235eaa"
+    },
+    {
+      "path": "tree/observation-delivery.ts",
+      "sha256": "f37345d61d09fb8c5d71fee0934eb7c518fa3f10670c215c4ddf7b6419490fff"
+    },
+    {
+      "path": "tree/observation-mutation.ts",
+      "sha256": "16a5fadb3cb83505c21b1a967098fe98e2563b20dfb0abe562544f7eb9144cb5"
+    },
+    {
+      "path": "tree/observation-restoration.ts",
+      "sha256": "edc27c47bd35c55d7811d96e8107fb4497c375561f37ba1ec48fcc844e37c029"
+    },
+    {
+      "path": "tree/observation-state.ts",
+      "sha256": "525e64dbe214eae98cf6801027a28c8c5e93472ba0d50bb0ba269bb44c8ad734"
+    },
+    {
+      "path": "tree/observation.ts",
+      "sha256": "be6f0c0770eab0a509ccadf53b2d8b1fb6c002500527d3f7bc8774fccfd91e61"
+    },
+    {
+      "path": "tree/query.ts",
+      "sha256": "0da958ebe9b86b0904dbc59a68878abbec4a7bcb72ecfc1558227b24788fb207"
+    },
+    {
+      "path": "tree/restoration-state.ts",
+      "sha256": "462d58fb1fef75f4d61ba193c0d7881df609652ccc50ab261e75516736248352"
+    },
+    {
+      "path": "tree/restoration.ts",
+      "sha256": "74b90f01b456c58cd3fb4070d89fe86f40f546866a70be7d7b546d0f0dd9f5bd"
+    },
+    {
+      "path": "tree/storage-commit.ts",
+      "sha256": "b5b92a8d8e0bb7ba4fe655becda9ac714a06a363c845dd06e6b9e0a1d5407993"
+    },
+    {
+      "path": "tree/structural-trust.ts",
+      "sha256": "84825e1951c76bbfc0c0e30e6e9496e8177f310bf6d38151df313752e5c6d789"
+    },
+    {
+      "path": "tree/structural-validation.ts",
+      "sha256": "04f38488ed868ea3b0d05246f359e180e29701f8ec8d0a18dbbe1833bc2f8109"
+    },
+    {
+      "path": "tree/structure.ts",
+      "sha256": "3c050df4769ae85f66f5190e3c3034d8372c8815cd505cd2209334c003a3bd21"
+    },
+    {
+      "path": "util/error.ts",
+      "sha256": "3fd31e4cdfa8a8b016cb26eb6711b871e3f28d2e84c61ef12852d71172dc42c2"
+    },
+    {
+      "path": "util/immutables.ts",
+      "sha256": "a17e7d874e48eb8ef46a41d8abbf114898184608a8bcfe336c40ef78cab7934f"
+    },
+    {
+      "path": "util/regex.ts",
+      "sha256": "46dac3b10140a1073b607db47ade61b3d2333876316aa6eaef2aaab8ab3d6c8d"
+    },
+    {
+      "path": "util/std-funcs.ts",
+      "sha256": "1bc636419a5d88ecb5a110ea9d3b9142c8d57c579c9af3a9ffca97423e6a7c46"
+    },
+    {
+      "path": "util/verify.ts",
+      "sha256": "2244dd900276f94e9c6b46013c4396f4e2bd4150fe4f57a3b2b34849d4e3312d"
+    }
+  ],
+  "packageDistSha256": "5b84bd44871afb82c102ad2639210b1f63c336bc1f8840cd3942900853bb3d48",
+  "browserWork": "C:\\_work\\code\\_github_runetree\\runetree-ts\\tmp\\successor-qualification\\run-IQR78k\\browser",
+  "harnessFiles": [
+    {
+      "file": "scripts/qualify-package.mjs",
+      "sha256": "e88a3d1388022811413446fd6b06f416ee6f7cfe2057610d916c649050015800"
+    },
+    {
+      "file": "scripts/qualify-successor.mjs",
+      "sha256": "9e111ea9087b01f98b4b6e5166accc7c8238fa4946af6657d45022496d1bf88b"
+    },
+    {
+      "file": "scripts/finalize-successor.mjs",
+      "sha256": "cc79c94d6dc84e632559ea099aa5bb42c38b806d5d389ce56a9bd6817ed25754"
+    },
+    {
+      "file": "scripts/check-documentation.mjs",
+      "sha256": "19930ccb51671e5e7c4ee321134eeabaf6f443c04eb91735ef081ccec4cc6f6b"
+    },
+    {
+      "file": "scripts/check-compatibility-doc.mjs",
+      "sha256": "1e158efb2712d80f14acdc87e5d843d222ec7b679d31b5ee76271fd80ef4e371"
+    },
+    {
+      "file": "test/qualification/successor-runtime.mjs",
+      "sha256": "363b5b5280891a7a9a03e1443ce159e200a5e4411bd82516be23130074ad1391"
+    },
+    {
+      "file": "test/types/consumer.mts",
+      "sha256": "f6fcc0db486ba3356d131e66556a7d78b573c087f089efd863edbb8a1f17e3eb"
+    },
+    {
+      "file": "test/types/typed-model.mts",
+      "sha256": "3947ee601373562166f7f2a178b0aa372db5b7001bbc541ec42e6dfef47d8651"
+    },
+    {
+      "file": "test/types/resolved-rules-freeze-views.mts",
+      "sha256": "98e1ac3c80ded832d823e99359d4d6d1469dd6d6e9ad2b5b6a451bb1bf3260b7"
+    },
+    {
+      "file": "test/types/inferred-adds.mts",
+      "sha256": "95ff8e64107d1c2481e4d5f2c9ed14da95d22dc9e6a78bfc9730f3d29db88ba8"
+    }
+  ],
+  "downstreamEditorSource": {
+    "file": "../runetree-dual-edit/projects/data-editor/src/services/editor.document.ts",
+    "sha256": "4932e035d19ee2c6785472821b89b6be703b4851c21c9b642cf6bfcb76a8cc37"
+  },
+  "compatibilityNotes": [
+    "addData/addBranch and protected add preparations return live nodes; boolean-result consumers/overrides must migrate.",
+    "Keep inferred schema-specific node types; unrestricted mutable IRuneData annotations are not a universal widening target.",
+    "Utils source compiled and representative helpers ran; its published peer range still selects alpha.1 and was not changed.",
+    "The actual EditorDocument restoration subclass passed; the complete editor application and its boolean command wrappers are not qualified unchanged.",
+    "Browser evidence is one small-fixture Chromium integration, not large-document performance or other browsers.",
+    "No corpus, independent-language exchange, publication, npm tag change or deployment is claimed.",
+    "This is a staged production build/archive qualification; ordinary prepack lifecycle variants were not rerun in this step."
+  ],
+  "completedAt": "2026-12-08T14:06:35.600Z"
+}

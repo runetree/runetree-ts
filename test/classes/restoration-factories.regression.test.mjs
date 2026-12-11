@@ -35,8 +35,8 @@ const input = () => {
   return value;
 };
 const createBindings = target => {
-  const output = [], walk = (nodes, prefix = '') => nodes.forEach(node => {
-    const path = prefix ? `${prefix}/${node.stave}` : node.stave;
+  const output = [], walk = (nodes, prefix = '/') => nodes.forEach(node => {
+    const path = prefix === '/' ? `/${node.stave}` : `${prefix}/${node.stave}`;
     output.push({path, create: true}); walk(node.branches ?? [], path);
   });
   walk(target.data); return output;
@@ -158,8 +158,8 @@ test('mixed restoration moves a retained child under a created parent and suppor
   const doc = new Document(input()), before = doc[STORAGE_SNAPSHOT](), original = doc.bindings(), root = doc.data[0],
     oldPage = root[INTERNAL_CHILDREN][0], article = oldPage[INTERNAL_CHILDREN][0], target = structuredClone(before);
   target.data[0].branches = [{rune: 2, stave: 'new_page', title: 'New page', branches: [article[STORAGE_SNAPSHOT](true)]}];
-  const requests = [{path: 'home', node: root}, {path: 'home/new_page', create: true},
-    {path: 'home/new_page/article1', node: article}], prepared = unwrap(doc.mixed(target, requests));
+  const requests = [{path: '/home', node: root}, {path: '/home/new_page', create: true},
+    {path: '/home/new_page/article1', node: article}], prepared = unwrap(doc.mixed(target, requests));
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   const expected = structuredClone(target); target.data[0].title = 'External edit';
   const factory = vi.spyOn(doc, 'createDataNode'), validate = vi.spyOn(builtinStructure, 'assertData');
@@ -182,13 +182,13 @@ test.each(['missing', 'duplicate', 'unused', 'both', 'neither', 'false create', 
     pending = unwrap(doc.data[0].prepareTitle('Pending'));
   if (kind === 'missing') requests.pop();
   if (kind === 'duplicate') requests.push(requests[0]);
-  if (kind === 'unused') requests.push({path: 'absent', create: true});
+  if (kind === 'unused') requests.push({path: '/absent', create: true});
   if (kind === 'both') requests[0].node = doc.data[0];
   if (kind === 'neither') delete requests[0].create;
   if (kind === 'false create') requests[0].create = false;
   if (kind === 'bad path') requests[0].path = 0;
-  if (kind === 'foreign') requests[0] = {path: 'home', node: new Document(input()).data[0]};
-  if (kind === 'wrong entity') requests[0] = {path: 'home', node: doc.data[0][INTERNAL_CHILDREN][0]};
+  if (kind === 'foreign') requests[0] = {path: '/home', node: new Document(input()).data[0]};
+  if (kind === 'wrong entity') requests[0] = {path: '/home', node: doc.data[0][INTERNAL_CHILDREN][0]};
   expect(doc.mixed(before, requests).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   expect(doc.restore(before, bindings).ok).toBe(true);
@@ -217,13 +217,13 @@ test('mixed restoration creates a root around retained descendants without chang
   const doc = new Document(input()), before = doc[STORAGE_SNAPSHOT](), page = doc.data[0][INTERNAL_CHILDREN][0],
     article = page[INTERNAL_CHILDREN][0], target = structuredClone(before);
   target.data[0].stave = 'new_root';
-  const prepared = unwrap(doc.mixed(target, [{path: 'new_root', create: true},
-    {path: 'new_root/home_page1', node: page}, {path: 'new_root/home_page1/article1', node: article}]));
+  const prepared = unwrap(doc.mixed(target, [{path: '/new_root', create: true},
+    {path: '/new_root/home_page1', node: page}, {path: '/new_root/home_page1/article1', node: article}]));
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before); expect(page.parent).toBe(doc.data[0]);
   unwrap(doc.commit(prepared.plan));
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(target);
   expect(doc.data[0][INTERNAL_CHILDREN][0]).toBe(page);
-  expect(page.parent).toBe(doc.data[0]); expect(article.path).toBe('new_root/home_page1/article1');
+  expect(page.parent).toBe(doc.data[0]); expect(article.path).toBe('/new_root/home_page1/article1');
 });
 
 test.each(['replacement', 'mixed'])('%s preserves recorded indexed metadata and timestamps', mode => {
@@ -235,8 +235,8 @@ test.each(['replacement', 'mixed'])('%s preserves recorded indexed metadata and 
     root = doc.data[0], page = root[INTERNAL_CHILDREN][0], original = page[INTERNAL_CHILDREN][0];
   target.data[0].branches[0].branches.push({rune: 3, stave: 'rtIdx1', title: 'Second',
     rtInfo: createInfoJD("rtIdx1", true)});
-  const requests = [{path: 'home', node: root}, {path: 'home/home_page1', node: page},
-    {path: 'home/home_page1/rtIdx0', node: original}, {path: 'home/home_page1/rtIdx1', create: true}];
+  const requests = [{path: '/home', node: root}, {path: '/home/home_page1', node: page},
+    {path: '/home/home_page1/rtIdx0', node: original}, {path: '/home/home_page1/rtIdx1', create: true}];
   const prepared = unwrap(mode === 'replacement' ? doc.replace(target) : doc.mixed(target, requests));
   vi.advanceTimersByTime(1000); unwrap(doc.commit(prepared.plan));
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(target);

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {defineProperty, getOwnPropertyDescriptor, getPrototypeOf, hasOwn, objectKeys} from "../core/aliases.js";
+import {defineProperty, getOwnPropertyDescriptor, getPrototypeOf, hasOwn, isArray, objectKeys} from "../core/aliases.js";
 import {
   hasOwnInputKeys,
   INTERNAL_ADD_CHILD,
@@ -15,7 +15,7 @@ import {
   storageConstructor,
   STORED_INPUT
 } from "../core/internal.js";
-import {assertRTData, normalizeDataInput, dataToRTJD} from "../io/rtj-data.js";
+import {assertRTData, normalizeDataInput, dataToRTJD, resolveSymbolicRuneInput} from "../io/rtj-data.js";
 import {
   DEFAULT_PROCESSING_LIMITS,
   detachPreflighted,
@@ -66,11 +66,12 @@ import {DATAJD_WORDS, INDEXED_STAVE_PREFIX} from "../core/statics.js";
 import {isInfo, isRuneStoreValue} from "../core/validators.js";
 import {asStoredRuneValidator, type IRune, type IRuneData} from "./class-interfaces.js";
 import {incrementalStructure} from "../tree/structure.js";
-import {isNil, jsonEqual} from "../util/std-funcs.js";
+import {UUID, isNil, jsonEqual} from "../util/std-funcs.js";
 import {createValidError, resultError, resultErrorOrThrow, resultOk, RuneTreeError, RuneTreeErrorCode, ruleError,
   type ErrorArgs} from "../util/error.js";
 import {assertDataJD, cloneFieldValue, type NodeErrorFactory, snapshotBatch, validateFields} from "./data-fields.js";
 import {filterNodes, findNode} from "../tree/query.js";
+import {registerStructuralSurface} from "../tree/structural-trust.js";
 import {
   buildChildIndex,
   type ChildIndex,
@@ -148,8 +149,8 @@ export class RuneData implements IRuneData {
     }
     if (this.#runeRef.dataInfo) {
       this.#rtInfo = (workData.rtInfo && isInfo(workData.rtInfo, true))
-          ? initInfo(copyInfoJD(workData.rtInfo), true)
-          : createInfoJD(workData.stave, true);
+        ? initInfo(copyInfoJD(workData.rtInfo), true)
+        : createInfoJD(workData.stave, true);
     }
     this.#data = copyFieldsJD(workData);
     this.assertInitialFields(this.#data);
@@ -161,9 +162,10 @@ export class RuneData implements IRuneData {
     }
     grantCurrentScope(this);
     nodeRestorers.set(this, (state) => {
-      const data = structuredClone(state.data), info = data.rtInfo ? copyInfoJD(data.rtInfo) : undefined;
+      // Children have their own restoration entries: never clone an entire descendant tree per node.
+      const {branches: _branches, ...local} = state.data,
+        data = <RuneDataJD>structuredClone(local), info = data.rtInfo ? copyInfoJD(data.rtInfo) : undefined;
       delete data.rtInfo;
-      delete data.branches;
       const {parent, children, depth, index} = state;
       return () => {
         // A restored key, rune or parent changes what the old and new parents' indexes describe.
@@ -232,10 +234,6 @@ export class RuneData implements IRuneData {
 
   get isLeaf(): boolean {
     return !this.#branches || this.#branches.length === 0;
-  }
-
-  get canonicalPath(): string {
-    return "/" + this.path;
   }
 
   subscribe(listener: () => void, options?: {children?: boolean}): () => void {
@@ -321,13 +319,11 @@ export class RuneData implements IRuneData {
   get path(): string {
     let rtnStr = this.#stave,
       parentRef: RuneData | undefined = <RuneData>this.#parentRef;
-    if (parentRef) {
-      while(parentRef) {
-        rtnStr = parentRef.stave + "/" + rtnStr;
-        parentRef = parentRef[INTERNAL_PARENT_REF];
-      }
+    while (parentRef) {
+      rtnStr = parentRef.stave + "/" + rtnStr;
+      parentRef = parentRef[INTERNAL_PARENT_REF];
     }
-    return rtnStr;
+    return "/" + rtnStr;
   }
 
   get depth() {
@@ -402,8 +398,8 @@ export class RuneData implements IRuneData {
   }
 
   // Child addition: Build and validate a detached subtree before inserting it into the live parent.
-  addBranch(data: RuneDataInput): Result<boolean>;
-  addBranch(dataJD: RuneDataJD | RuneDataInput): Result<boolean> {
+  addBranch(data: RuneDataInput): Result<IRuneData>;
+  addBranch(dataJD: RuneDataJD | RuneDataInput): Result<IRuneData> {
     return this.executeMutation("addChild", () => {
       try {
         measureProcessing(dataJD, limitsFor(this), "record", this.depth + 2);
@@ -412,10 +408,15 @@ export class RuneData implements IRuneData {
         }
         const normalized = normalizeDataInput(detachPreflighted(dataJD)), owner = restorationOwners.get(this);
         if (this.#runeRef.childKeys === "indexed" && normalized.stave === "rtIdxN") {
+          // The append convenience assigns the stave, so a caller cannot supply metadata naming it.
+          if (hasOwn(normalized, "rtInfo")) {
+            throw this.#operationError(RuneTreeErrorCode.OPERATION_ILLEGAL, "record.child.append-info", undefined,
+              "addChild", [this.path]);
+          }
           normalized.stave = INDEXED_STAVE_PREFIX + (this.#branches?.length ?? 0);
         }
         if (owner && typeof normalized?.rune === "string") {
-          owner.resolveSymbolicRuneInput(normalized);
+          resolveSymbolicRuneInput(owner.runeSet, normalized);
         }
         return this.prepareAddBranch(normalized);
       } catch (cause: unknown) {
@@ -426,17 +427,13 @@ export class RuneData implements IRuneData {
   }
 
   // Edit delegation: Prepare child fields inside one enclosing public update operation.
-  updateBranch(data: RuneDataPatch, overwrite?: boolean): Result<boolean>;
-  updateBranch(dataJD: RuneDataJD | RuneDataPatchJD, overwrite = false): Result<boolean> {
-    return this.executeMutation("updateChild", () => this.prepareUpdateBranch(dataJD, overwrite));
+  updateBranch(childRef: string | number, data: RuneDataPatch, overwrite?: boolean): Result<boolean>;
+  updateBranch(childRef: string | number, dataJD: RuneDataJD | RuneDataPatchJD, overwrite = false): Result<boolean> {
+    return this.executeMutation("updateChild", () => this.prepareUpdateBranch(childRef, dataJD, overwrite));
   }
   // Child deletion: Preserve removed subtree and position for undo, then detach and reindex remaining siblings.
-  deleteBranch(childRef: string): Result<IRuneData> {
+  deleteBranch(childRef: string | number): Result<IRuneData> {
     return this.executeMutation("deleteChild", () => this.prepareDeleteBranch(childRef));
-  }
-
-  remove(childRef: string): Result<IRuneData> {
-    return this.deleteBranch(childRef);
   }
 
   getBranchStaves(): string[] {
@@ -681,15 +678,16 @@ export class RuneData implements IRuneData {
     }
   }
 
-  protected prepareUpdateKeys(inDataJD: RuneDataJD | RuneDataPatchJD, overwrite = false): Result<PreparedMutation<boolean>> {
+  protected prepareUpdateKeys(inDataJD: RuneDataJD | RuneDataPatch, overwrite = false): Result<PreparedMutation<boolean>> {
     try {
-      const updateKeys: string[] = [], updateResult = this.#normalizeUpdate(inDataJD, overwrite, updateKeys);
+      const updateKeys: string[] = [], infoPlan: {next?: Info | undefined} = {},
+        updateResult = this.#normalizeUpdate(inDataJD, overwrite, updateKeys, infoPlan);
       if (!updateResult.ok) {
         return resultError(updateResult.error);
       }
-
-      // Establish ownership before a custom getter can retain a snapshot and replace itself.
-      const ownedSnapshots = this.#ownsDataView(),
+      const nextInfo = infoPlan.next,
+        // Establish ownership before a custom getter can retain a snapshot and replace itself.
+        ownedSnapshots = this.#ownsDataView(),
         before = this.#storageDataView(), privateAfter = overwrite || this.#ownsDataView(), after = overwrite
           ? structuredClone(updateResult.value) : this.#storageDataView();
       if (!overwrite) {
@@ -706,15 +704,19 @@ export class RuneData implements IRuneData {
       return resultOk(this.#prepareChange(RuneMutation.UPDATE_KEYS, before, after, () => {
       // State commit: Apply the complete normalized batch without rerunning callbacks.
         this.#data = privateAfter ? after : structuredClone(after);
+        if (nextInfo) {
+          // Replacement identity; applyMetadata then sets modified to the edit time.
+          this.#rtInfo = copyInfoJD(nextInfo);
+        }
         return resultOk(true);
-      }, true, {}, [], undefined, ownedSnapshots));
+      }, true, {}, [], undefined, ownedSnapshots, undefined, undefined, undefined, nextInfo));
 
     } catch (cause: unknown) {
       return resultErrorOrThrow(cause);
     }
   }
 
-  protected prepareAddBranch(dataJD: RuneDataJD): Result<PreparedMutation<boolean>> {
+  protected prepareAddBranch(dataJD: RuneDataJD): Result<PreparedMutation<IRuneData>> {
     try {
       measureProcessing(dataJD, limitsFor(this), "record", this.depth + 2);
       const identityResult = validateRecordIdentity(dataJD, "RuneDataJD");
@@ -755,7 +757,7 @@ export class RuneData implements IRuneData {
           scope.grant(child);
           this.#attachChild(child);
         });
-        return resultOk(true);
+        return resultOk(child);
       }, true, {index: this.#branches?.length ?? 0}, [], guard, false, () => child[STORAGE_SNAPSHOT](true)));
 
     } catch (cause: unknown) {
@@ -763,17 +765,20 @@ export class RuneData implements IRuneData {
     }
   }
 
-  protected prepareUpdateBranch(dataJD: RuneDataJD | RuneDataPatchJD, overwrite = false): Result<PreparedMutation<boolean>> {
+  protected prepareUpdateBranch(childRef: string | number, dataJD: RuneDataJD | RuneDataPatch,
+    overwrite = false): Result<PreparedMutation<boolean>> {
     try {
       const snapshot = snapshotBatch(dataJD, RuneMutation.UPDATE_CHILD, this.#errorFactory(), this);
       if (!snapshot.ok) {
         return snapshot;
       }
       const input = snapshot.value,
-        child = input.stave ? this.#findChild(input.stave) : undefined;
+        childKey = this.#resolveChildKey(childRef),
+        child = childKey !== undefined ? this.#findChild(childKey) : undefined;
 
       if (!child) {
-        return resultError(this.#operationError(RuneTreeErrorCode.MISSING_REFERENCE, "record.child.missing", {key: String(input.stave)},
+        const key = typeof childRef === "string" || typeof childRef === "number" ? childRef : String(childRef);
+        return resultError(this.#operationError(RuneTreeErrorCode.MISSING_REFERENCE, "record.child.missing", {key},
           "updateChild", [this.path]
         ));
       }
@@ -786,15 +791,17 @@ export class RuneData implements IRuneData {
     }
   }
 
-  protected prepareDeleteBranch(childRef: string): Result<PreparedMutation<IRuneData>> {
+  protected prepareDeleteBranch(childRef: string | number): Result<PreparedMutation<IRuneData>> {
     try {
       const children = this.#branches,
         index = children ? this.#childIndex() : undefined,
-        rtnChild = index?.byKey.get(childRef),
+        childKey = this.#resolveChildKey(childRef),
+        rtnChild = childKey !== undefined ? index?.byKey.get(childKey) : undefined,
         locIdx = rtnChild ? this.#positionOf(rtnChild) : -1;
       if (!rtnChild || !children || !index || locIdx === -1) {
+        const key = typeof childRef === "string" || typeof childRef === "number" ? childRef : String(childRef);
         return resultError(this.#operationError(RuneTreeErrorCode.MISSING_REFERENCE,
-          "record.child.missing", {key: childRef}, "deleteChild", ["branches", childRef]));
+          "record.child.missing", {key}, "deleteChild", ["branches", key]));
       }
 
       const restrictResult = validateDelete(rtnChild, children, index.counts.get(rtnChild.runeId) ?? 0);
@@ -924,12 +931,9 @@ export class RuneData implements IRuneData {
       snapshot.rtInfo = copyInfoJD(this.#rtInfo);
     }
     const children = this[INTERNAL_CHILDREN];
-    if (children && withBranches) {
-      // Portable exports preserve an empty branch array; internal snapshots omit it.
-      if (!storage || children.length > 0) {
-        snapshot.branches = children.map((child) => (storage
-          ? child[STORAGE_SNAPSHOT](withBranches) : child.toRTJ(withBranches)));
-      }
+    if (children && withBranches && children.length > 0) {
+      snapshot.branches = children.map((child) => (storage
+        ? child[STORAGE_SNAPSHOT](withBranches) : child.toRTJ(withBranches)));
     }
     return snapshot;
   }
@@ -944,25 +948,26 @@ export class RuneData implements IRuneData {
     return stored;
   }
 
-  #normalizeUpdate(inDataJD: RuneDataJD | RuneDataPatchJD, overwrite: boolean,
-    updateKeys: string[]): Result<RuneDataJD> {
+  #normalizeUpdate(inDataJD: RuneDataJD | RuneDataPatch | RuneDataPatchJD, overwrite: boolean,
+    updateKeys: string[], infoPlan: {next?: Info | undefined}): Result<RuneDataJD> {
     const snapshot = snapshotBatch(inDataJD, RuneMutation.UPDATE_KEYS, this.#errorFactory(), this);
     if (!snapshot.ok) {
       return snapshot;
     }
 
     // Identity and metadata are managed separately from item values.
-    const input = snapshot.value;
-    for (const key of editableRuneKeys(this.fieldValidationRune)) {
-      if (overwrite || hasOwn(input, key)) {
-        updateKeys.push(key);
+    // Any other key is a field write: an undeclared name fails the whole batch.
+    const input = snapshot.value,
+      editable = editableRuneKeys(this.fieldValidationRune),
+      editableKeys = new Set(editable);
+    for (const key of objectKeys(input)) {
+      if (!DATAJD_WORDS.includes(key) && !editableKeys.has(key)) {
+        return resultError(this.#operationError(RuneTreeErrorCode.MISSING_REFERENCE,
+          "field.undeclared", {key}, "updateKeys", [this.path]));
       }
     }
-
-    // Explicit deletion may remove an existing field whose declaration was removed.
-    for (const key of objectKeys(input)) {
-      if (input[key] === undefined && hasOwn(this.#data, key) &&
-        !DATAJD_WORDS.includes(key) && !updateKeys.includes(key)) {
+    for (const key of editable) {
+      if (overwrite || hasOwn(input, key)) {
         updateKeys.push(key);
       }
     }
@@ -982,6 +987,11 @@ export class RuneData implements IRuneData {
         "record.update.rune-mismatch", {rune: String(runeInput), expected: this.rune, expectedId: this.runeId},
         "updateKeys", [this.path]));
     }
+    const info = this.#planUpdateInfo(input);
+    if (!info.ok) {
+      return info;
+    }
+    infoPlan.next = info.value;
     for (const key of updateKeys) {
       if (hasOwn(input, key)) {
         modObj[key] = input[key];
@@ -989,6 +999,37 @@ export class RuneData implements IRuneData {
     }
 
     return validateFields(this.fieldValidationRune, updateKeys, modObj, this.#errorFactory());
+  }
+
+  /**
+   * Record metadata policy for updates (RTJ v1 "Record metadata in editors"). Returns replacement metadata, or
+   * undefined when the identity is kept and only `modified` advances. Supplied metadata is validated as stored
+   * metadata, except that the all-zero identity requests new metadata; a supplied `modified` is never stored.
+   */
+  #planUpdateInfo(input: RuneDataPatchJD): Result<Info | undefined> {
+    const tracked = Boolean(this.#runeRef.dataInfo), supplied = <unknown>input["rtInfo"];
+    if (supplied === undefined) {
+      return resultOk(tracked && !this.#rtInfo ? createInfoJD(this.#stave, true) : undefined);
+    }
+    if (!supplied || typeof supplied !== "object" || isArray(supplied) || !isInfo(<Info>supplied, true)) {
+      return resultError(this.#operationError(RuneTreeErrorCode.INVALID_JD,
+        "record.update.info-invalid", {stave: this.#stave}, "updateKeys", [this.path, "rtInfo"]));
+    }
+    const info = <Info>supplied;
+    if (info.name !== this.#stave) {
+      return resultError(this.#operationError(RuneTreeErrorCode.INVALID_JD,
+        "record.update.info-name", {name: info.name, expected: this.#stave}, "updateKeys", [this.path, "rtInfo", "name"]));
+    }
+    if (!tracked) {
+      return resultOk(undefined);
+    }
+    if (info.uniqId === UUID.GetEmpty(true)) {
+      return resultOk(createInfoJD(this.#stave, true));
+    }
+    if (this.#rtInfo && info.uniqId === this.#rtInfo.uniqId) {
+      return resultOk(undefined);
+    }
+    return resultOk({name: this.#stave, uniqId: info.uniqId, created: info.created, modified: this.#rtInfo?.modified ?? info.created});
   }
 
 
@@ -1005,20 +1046,20 @@ export class RuneData implements IRuneData {
     details: {key?: string; index?: number; reindexed?: readonly ReindexedChild[]} = {},
     additionalMetadata: readonly MetadataChange[] = [], candidateUnchanged?: () => boolean,
     ownedSnapshots = false, lazyAfter?: () => RuneDataJD, lazyBefore?: () => RuneDataJD,
-    precomputedUsage?: {before?: ProcessingUsage; after?: ProcessingUsage}): PreparedMutation<Value> {
+    precomputedUsage?: {before?: ProcessingUsage; after?: ProcessingUsage}, infoAfter?: Info): PreparedMutation<Value> {
     // Single-field preparation clones its values directly; batches require proven native snapshots.
     // Structural operations and unproven snapshots retain generic effect detachment.
     const lineage = this.#metadataLineage(),
       timestamp = Date.now(),
       metadata: MetadataChange[] = updatesMetadata ? lineage
         .flatMap((node) => {
-          const info = node.#rtInfo;
+          const info = node.#rtInfo, replacement = node === this ? infoAfter : undefined;
           if (!node.#runeRef.dataInfo || !info) {
             return [];
           }
           return [{path: node.path,
             before: copyInfoJD(info),
-            after: {...copyInfoJD(info), modified: timestamp}}];
+            after: {...copyInfoJD(replacement ?? info), modified: timestamp}}];
         }) : [],
       unchanged = mutationGuard(lineage),
       prepare = ownedSnapshots || operation === RuneMutation.SET_KEY || operation === RuneMutation.DELETE_KEY
@@ -1246,6 +1287,18 @@ export class RuneData implements IRuneData {
     this.#countByRune = undefined;
   }
 
+  /** Resolve a direct child reference; numeric indexes apply only to indexed parents. */
+  #resolveChildKey(childRef: string | number): string | undefined {
+    if (typeof childRef === "string") {
+      return childRef;
+    }
+    if (typeof childRef === "number" && this.#runeRef.childKeys === "indexed"
+        && Number.isInteger(childRef) && childRef >= 0) {
+      return `${INDEXED_STAVE_PREFIX}${childRef}`;
+    }
+    return undefined;
+  }
+
   /** Read-only lookup by key: scan short lists, index longer ones. */
   #findChild(key: string): RuneData | undefined {
     const children = this.#branches;
@@ -1332,6 +1385,8 @@ export class RuneData implements IRuneData {
 dataViewGetter = getOwnPropertyDescriptor(RuneData.prototype, "data")?.get;
 
 const nativeDataFactory = getOwnPropertyDescriptor(RuneData.prototype, "createDataNode")?.value;
+
+registerStructuralSurface(RuneData.prototype);
 
 type StoredRuneDataConstructor = typeof RuneData & (new(input: RuneDataJD, rune: IRune, parent?: RuneData) => RuneData);
 

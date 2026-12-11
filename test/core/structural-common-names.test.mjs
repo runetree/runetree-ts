@@ -4,7 +4,7 @@
 import {readFileSync} from 'node:fs';
 import Ajv from 'ajv';
 import {expect, test} from 'vitest';
-import {defineRuneSet, RuneTree, tryCreatePortableRuneTree, tryParsePortableRuneTree} from '../../src/index.ts';
+import {tryCreatePortableRuneTree, tryInstantiateDataDocument, tryParsePortableRuneTree, tryParseSchemaDocument} from '../../src/index.ts';
 import {structuralPresets, structuralOptions} from '../fixtures/structural-presets.mjs';
 import runeSetSchema from '../../src/schema/rune-set-schema.json';
 import documentSchema from '../../src/schema/runetree-schema.json';
@@ -18,7 +18,7 @@ test.each(structuralPresets.map((preset,i)=>[preset.name,preset,i+1]))('%s examp
  expect(doc.runeSet.getRune(id).toRTJ()).not.toHaveProperty('rule');
 });
 test('common-name guide and sample-data guide agree with all eight presets',()=>{
- for(const path of ['../../docs/rune-structures.md','../../examples/sample-data.md']){
+ for(const path of ['../../docs/runesets/runes.md','../../examples/sample-data.md']){
   const text=readFileSync(new URL(path,import.meta.url),'utf8');
   for(const p of structuralPresets)expect(text).toContain(`| ${p.name} | ${p.minCount} | ${p.maxCount} | ${p.childKeys} |`);
  }
@@ -38,22 +38,24 @@ test.each(['projectWorkspace.rtj','indexedReadingQueue.rtj'])('%s uses structura
  expect(doc.toRTJ()).not.toHaveProperty('formatVersion');expect(doc.toRTJ().runeSet).not.toHaveProperty('formatVersion');
 });
 
-// Expected to fail until README.md has a new js quickstart example with a text output block.
-// test.fails passes while the README has no example; switch back to test() when one is added.
-test.fails('README quickstart executes with its documented output and saved document',()=>{
+test('README quickstart executes with its documented output and saved document',()=>{
  const readme=readFileSync(new URL('../../README.md',import.meta.url),'utf8');
  const fence=String.fromCharCode(96).repeat(3);
- const code=readme.match(new RegExp(fence+'js\\r?\\n([\\s\\S]*?)'+fence))[1].replace(/^import .*;\r?$/gm,'');
- const files=new Map(),logs=[];
- new Function('defineRuneSet','RuneTree','tryParsePortableRuneTree','readFileSync','writeFileSync','console',code)(
-  defineRuneSet,RuneTree,tryParsePortableRuneTree,name=>files.get(name),(name,value)=>files.set(name,value),{log:line=>logs.push(line)});
+ const schemaText=readFileSync(new URL('../../examples/taskRunes.rtj',import.meta.url),'utf8');
+ // The README shows the quickstart schema verbatim.
+ expect(readme.match(new RegExp(fence+'json\\r?\\n([\\s\\S]*?)'+fence))[1]).toBe(schemaText.replaceAll('\r',''));
+ const code=readme.match(new RegExp(fence+'js\\r?\\n([\\s\\S]*?)'+fence))[1].replace(/^import [\s\S]*?;\r?$/gm,'');
+ const files=new Map([['taskRunes.rtj',schemaText]]),logs=[];
+ new Function('tryInstantiateDataDocument','tryParsePortableRuneTree','tryParseSchemaDocument','readFileSync','writeFileSync','console',code)(
+  tryInstantiateDataDocument,tryParsePortableRuneTree,tryParseSchemaDocument,name=>files.get(name),(name,value)=>files.set(name,value),
+  {log:line=>logs.push(line)});
  const documentedOutput=readme.match(new RegExp(fence+'text\\r?\\n([\\s\\S]*?)'+fence))[1].trim().split(/\r?\n/);
  expect(logs).toEqual(documentedOutput);
  expect(tryParsePortableRuneTree(files.get('workspace.rtj')).ok).toBe(true);
 });
-test('package includes the structural guide and its referenced examples',()=>{
+test('package excludes docs and includes its referenced examples',()=>{
  const pkg=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8'));
- expect(pkg.files).toContain('docs');
+ expect(pkg.files).not.toContain('docs');
  for(const file of ['runeStructures.rtj','projectWorkspace.rtj','indexedReadingQueue.rtj'])expect(pkg.files).toContain('examples/'+file);
 });
 

@@ -22,27 +22,6 @@ export function assertRunesIdentity(runeSet: RuneJD[], name: string): void {
   }
 }
 
-/** Normalize already shape-checked, privately owned definitions in their existing order. */
-export function normalizeRuneReferences(graph: RuneJD[]): RuneJD[] {
-  for (const rune of graph) {
-    if (rune.fields) {
-      rune.fields = rune.fields.filter((id) => id !== 0 && id !== 1);
-    }
-  }
-  for (const rune of graph) {
-    for (const base of rune.extendIds ?? []) {
-      const parent = graph.find((entry) => entry.id === base);
-      if (parent?.fields && rune.fields) {
-        rune.fields = rune.fields.filter((id) => !parent.fields?.includes(id));
-      } else if (!parent) {
-        throw ruleError(RuneTreeErrorCode.INVALID_JD, "rune.extend.missing", {rune: base, base: rune.name},
-          {jdType: "RuneSet", operation: "normalizeRuneReferences"});
-      }
-    }
-  }
-  return graph.filter((rune) => rune.id !== 0);
-}
-
 /** Every rune and item id a graph mentions must be defined. */
 export function normalizeRuneFieldReferences(inDescJD: RuneSetJD) {
   const graph: RuneJD[] = (inDescJD.runes) ? inDescJD.runes : [],
@@ -197,6 +176,64 @@ export function sortUniqueRuneReferences(runeJD: RuneJD): RuneJD {
     runeJD.parentIds.sort((a, b) => a - b);
   }
   return runeJD;
+}
+
+/** Normalize already shape-checked, privately owned definitions against the full ancestry. */
+export function normalizeRuneReferences(definition: RuneSetJD): RuneJD[] {
+  const graph = definition.runes,
+    byId = new Map(graph.map((rune) => [rune.id, rune]));
+  for (const rune of graph) {
+    if (rune.fields) {
+      rune.fields = rune.fields.filter((id) => id !== 0 && id !== 1);
+    }
+    sortUniqueRuneReferences(rune);
+  }
+  for (const rune of graph) {
+    for (const base of rune.extendIds ?? []) {
+      if (!byId.has(base)) {
+        throw ruleError(RuneTreeErrorCode.INVALID_JD, "rune.extend.missing", {rune: base, base: rune.name},
+          {jdType: "RuneSet", operation: "normalizeRuneReferences"});
+      }
+    }
+  }
+  // Validate before filtering can erase references, and before recursively resolving ancestry.
+  normalizeRuneFieldReferences(definition);
+  assertNoCycles(graph);
+  const effective = new Map<number, Set<number>>(),
+    resolve = (id: number): Set<number> => {
+      const cached = effective.get(id);
+      if (cached) {
+        return cached;
+      }
+      const rune = byId.get(id);
+      if (!rune) {
+        throw createValidError("rune.extend.unresolved", {id}, "normalizeRuneReferences");
+      }
+      const fields = new Set(rune.fields ?? []);
+      for (const base of rune.extendIds ?? []) {
+        for (const field of resolve(base)) {
+          fields.add(field);
+        }
+      }
+      effective.set(id, fields);
+      return fields;
+    };
+  // Resolve every union before changing any own field lists; input order must not matter.
+  for (const rune of graph) {
+    resolve(rune.id);
+  }
+  for (const rune of graph) {
+    const inherited = new Set<number>();
+    for (const base of rune.extendIds ?? []) {
+      for (const field of resolve(base)) {
+        inherited.add(field);
+      }
+    }
+    if (rune.fields) {
+      rune.fields = rune.fields.filter((id) => !inherited.has(id));
+    }
+  }
+  return graph.filter((rune) => rune.id !== 0);
 }
 
 /** Final normalization follows raw definition validation and reference filtering. */

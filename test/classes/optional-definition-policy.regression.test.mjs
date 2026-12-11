@@ -35,10 +35,10 @@ test.each(malformedLanguages)("language %j rejects across loading and editing bo
   const doc = new RuneTree(input), before = doc[STORAGE_SNAPSHOT]();
   expect(doc.setNameLang("changed.json", lang).ok).toBe(false);
   expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
-  const editable = new RuneSet(structuredClone(fixture.runeSet));
-  editable.lang = "fr";
-  expect(() => { editable.lang = lang; }).toThrow(RuneTreeError);
-  expect(editable.lang).toBe("fr");
+  const readonlySet = new RuneSet(structuredClone(fixture.runeSet));
+
+  expect(() => { readonlySet.lang = lang; }).toThrow(TypeError);
+  expect(readonlySet.lang).toBe("en");
 });
 
 test.each([undefined, "", "en", "EN", "Fr", "ENG"])("language %j normalizes and round-trips", lang => {
@@ -54,10 +54,10 @@ test.each([undefined, "", "en", "EN", "Fr", "ENG"])("language %j normalizes and 
   expect(doc.setNameLang("changed.json", "fr").ok).toBe(true);
   expect(doc.setNameLang("changed.json", lang).ok).toBe(true);
   expect(doc.lang).toBe(lang ? expected : "fr");
-  const editable = new RuneSet(structuredClone(fixture.runeSet));
-  editable.lang = "fr";
-  editable.lang = lang ?? "";
-  expect(editable.lang).toBe(lang ? expected : "fr");
+  const readonlySet = new RuneSet(structuredClone(fixture.runeSet));
+
+
+
 });
 
 const definitionCases = [

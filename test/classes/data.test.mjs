@@ -161,7 +161,7 @@ describe("Data Base Testing", () => {
     const dataObj = new RuneData(goodDataA, sampleEntity);
     expect(dataObj).toBeTruthy();
 
-    expect(dataObj.path).toBe(goodDataA.stave);
+    expect(dataObj.path).toBe("/" + goodDataA.stave);
     expect(dataObj.rune).toBe(goodDataA.rune);
     expect(dataObj.stave).toBe(goodDataA.stave);
     expect(dataObj.runeDefinition).toBe(sampleEntity);
@@ -266,11 +266,11 @@ describe("Data Test set 1", () => {
     const parentSdj = new RuneData(goodData, entYesDec, rootSdj);
     const dataSdj = new RuneData(goodDataA, entYesDec, parentSdj);
 
-    expect(rootSdj.path).toBe(goodData.stave);
+    expect(rootSdj.path).toBe("/" + goodData.stave);
     expect(rootSdj.depth).toBe(0);
-    expect(parentSdj.path).toBe(goodData.stave + "/" + goodData.stave);
+    expect(parentSdj.path).toBe("/" + goodData.stave + "/" + goodData.stave);
     expect(parentSdj.depth).toBe(1);
-    expect(dataSdj.path).toBe(rootSdj.stave + "/" + parentSdj.stave + "/" + dataSdj.stave);
+    expect(dataSdj.path).toBe("/" + rootSdj.stave + "/" + parentSdj.stave + "/" + dataSdj.stave);
     expect(dataSdj.depth).toBe(2);
 
     expect(dataSdj[STORAGE_SNAPSHOT]()).toMatchObject(goodDataA);

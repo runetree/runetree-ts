@@ -43,7 +43,7 @@ function createCapture(tree: RuneTree | undefined, attached: boolean, owner: Wea
   const record = attached && hasTreeListeners(tree),
     source = owner === tree ? undefined : <RuneData>owner,
     structural = plan.structural,
-    parent = source ?? lookup(tree, structural?.before.parentPath ?? ""),
+    parent = source ?? lookup(tree, structural?.before.parentPath ?? "/"),
     childOp = plan.operation === "addChild" || plan.operation === "deleteChild",
     collection = () => (source ? source[INTERNAL_CHILDREN] : tree?.data),
     currentChild = childOp ? <RuneData | undefined>collection()?.[plan.index ?? 0] : source,

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-// Refresh docs/runtime-support.md from smoke evidence.
+// Refresh docs/releases/runtime-support.md from smoke evidence.
 //
 //   node scripts/publish-runtime-smoke.mjs --ingest tmp/runtime-smoke/report.json --check-self
 //   node scripts/publish-runtime-smoke.mjs --evidence-dir tmp/runtime-evidence --require 22.13 --require 24
@@ -16,12 +16,12 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 import {nodeSmokeGaps} from "../test/runtime-smoke/report.mjs";
 
 const rootDir = fileURLToPath(new URL("../", import.meta.url));
-const pagePath = join(rootDir, "docs/runtime-support.md");
+const pagePath = join(rootDir, "docs/releases/runtime-support.md");
 
 function parseArgs(argv) {
   const requireLines = [];
   let ingest = null;
-  let evidenceDir = join(rootDir, "docs/runtime-evidence");
+  let evidenceDir = join(rootDir, "evidence/runtime-evidence");
   let outPath = pagePath;
   let checkSelf = false;
   for (let index = 0; index < argv.length; index += 1) {
@@ -145,13 +145,20 @@ export function renderSupportPage(reports) {
       ...rows.map((row) => `| ${row.target} | ${row.checks} | ${row.node} | ${row.platform} | ${row.packageVersion} | ${row.recorded} |`),
     ].join("\n");
 
-  return `# Supported runtimes
+  return `---
+title: Supported runtimes and smoke evidence
+description: Node.js 22.13+ runtime floor and passed smoke test entries across platforms and bundles.
+section: releases
+keywords: [runtime, node, esm, require, smoke, ci, platform, linux, windows]
+---
+
+# Supported runtimes
 
 Node.js 22.13 is the minimum for \`runetree\` (\`engines.node\` is \`>=22.13\`). Node 22.12 can load this package with \`require()\`, and it still prints Node's experimental \`require(esm)\` warning. This package does not claim 22.12.
 
 \`runetree/extend\` is supported. On Node, the \`require(ESM)\` smoke entry checks that \`require()\` and \`import()\` of \`runetree\` are the same module instance as \`runetree/extend\`.
 
-See [Compatibility and maintenance](compatibility.md#extend-through-the-maintained-protocol) for the maintained extension contract.
+See [Extending RuneTree](../trees/extending.md) and [Compatibility](../reference/compatibility.md) for the maintained extension contract.
 
 A row below is a passed smoke entry. Skipped runtimes are left out. A skip is not a pass.
 
@@ -171,7 +178,7 @@ ${entryTable}
 
 ## How this page is produced
 
-\`pnpm run test:smoke\` builds \`dist\`, runs the Node smoke, and refreshes this page from \`docs/runtime-evidence/\`. \`pnpm run test:smoke:all\` does the same after the full smoke, so installed browsers, Bun, and Deno are recorded when they pass.
+\`pnpm run test:smoke\` builds \`dist\`, runs the Node smoke, and refreshes this page from \`evidence/runtime-evidence/\`. \`pnpm run test:smoke:all\` does the same after the full smoke, so installed browsers, Bun, and Deno are recorded when they pass.
 
 The repository contains a CI definition in \`.github/workflows/library.yml\`. It is configured to type-check and run repository tests (excluding corpus suites), staged package qualification and lifecycle packing on Linux and Windows with Node 24 and pinned pnpm. Runtime jobs consume the same digest-identified Linux archive on Linux Node 22.13.0, Linux Node 24 and Windows Node 24 without rebuilding it. The runtime evidence gate rejects missing targets and mixed archive/version/commit identities. The workflow definition alone is not a passing hosted run.
 `;

@@ -4,6 +4,7 @@
 // Deterministic failure-path & adversarial upload fixtures for the Typical Workload Profile.
 
 import {buildSettingsWorkload, buildWorkspaceWorkload} from "./generators.mjs";
+import {canonicalRuneSet} from "./schemas.mjs";
 
 export function buildAdversarialCases(api) {
   const t1 = buildSettingsWorkload(api);
@@ -22,76 +23,43 @@ export function buildAdversarialCases(api) {
   const depthBombBytes = new TextEncoder().encode("[".repeat(depth) + "0" + "]".repeat(depth));
 
   // 4. Schema mismatch under `expect` (evolved settings RuneSet adds a field)
-  const evolvedSettings = api.defineRuneSet("appSettingsRunes", [
-    {
-      settings: {
-        rule: "req_single",
-        branches: ["profile", "section"],
-        fields: {
-          appName: {type: "str", minLength: 1, maxLength: 64},
-          themeMode: {type: "enum-int", enum: [0, 1, 2]},
-          uiScale: {type: "numb", minimum: 0.5, maximum: 2.0, multipleOf: 0.25},
-          locale: {type: "str", minLength: 2, maxLength: 16},
-          shortcuts: {type: "obj-str", maxProperties: 32, required: false},
-          experimentalFlag: {type: "bool", required: false},
-        },
-      },
-    },
-    {
-      profile: {
-        rule: "single",
-        parents: ["settings"],
-        fields: {
-          displayName: {type: "str", minLength: 1, maxLength: 64},
-          profileId: "uuid",
-          updatedOn: "date",
-          telemetry: "bool",
-        },
-      },
-    },
-    {
-      section: {
-        rule: "list",
-        parents: ["settings"],
-        branches: ["preset"],
-        fields: {
-          title: {type: "str", minLength: 1, maxLength: 64},
-          enabled: "bool",
-          sectionTags: {
-            type: "ary-str",
-            uniqueItems: true,
-            enum: ["core", "editor", "theme", "sync", "a11y", "perf"],
-            required: false,
-          },
-        },
-      },
-    },
-    {
-      preset: {
-        rule: "req",
-        parents: ["section"],
-        fields: {
-          label: {type: "str", minLength: 1, maxLength: 64},
-          active: "bool",
-          priority: {type: "int32", minimum: 0, maximum: 100},
-          params: {type: "obj-str", maxProperties: 16, required: false},
-        },
-      },
-    },
+  const evolvedSettings = canonicalRuneSet(api, "appSettingsRunes", [
+    {id: 2, key: "active", type: "bool", required: true},
+    {id: 3, key: "appName", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 4, key: "displayName", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 5, key: "enabled", type: "bool", required: true},
+    {id: 6, key: "experimentalFlag", type: "bool"},
+    {id: 7, key: "label", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 8, key: "locale", type: "str", required: true, constraint: {minLength: 2, maxLength: 16}},
+    {id: 9, key: "params", type: "obj-str", constraint: {maxProperties: 16}},
+    {id: 10, key: "priority", type: "int32", required: true, constraint: {minimum: 0, maximum: 100}},
+    {id: 11, key: "profileId", type: "uuid", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 12, key: "sectionTags", type: "ary-str", constraint: {enum: ["core", "editor", "theme", "sync", "a11y", "perf"], maxItems: 64, uniqueItems: true}},
+    {id: 13, key: "shortcuts", type: "obj-str", constraint: {maxProperties: 32}},
+    {id: 14, key: "telemetry", type: "bool", required: true},
+    {id: 15, key: "themeMode", type: "enum-int", required: true, constraint: {enum: [0, 1, 2]}},
+    {id: 16, key: "title", type: "str", required: true, constraint: {minLength: 1, maxLength: 64}},
+    {id: 17, key: "uiScale", type: "numb", required: true, constraint: {minimum: 0.5, maximum: 2, multipleOf: 0.25}},
+    {id: 18, key: "updatedOn", type: "date", required: true, constraint: {minLength: 1, maxLength: 64}}
+  ], [
+    {id: 1, name: "preset", parentIds: [3], fields: [2, 7, 9, 10], minCount: 1},
+    {id: 2, name: "profile", parentIds: [4], fields: [4, 11, 14, 18], maxCount: 1},
+    {id: 3, name: "section", parentIds: [4], fields: [5, 12, 16], childIds: [1], childKeys: "indexed"},
+    {id: 4, name: "settings", fields: [3, 6, 8, 13, 15, 17], childIds: [2, 3], minCount: 1, maxCount: 1}
   ]);
 
   return [
     {
       id: "ADV-1a",
       name: "Duplicate JSON key (top-level)",
-      expectedCode: "json_conversion",
+      expectedCode: "duplicate_key",
       bytes: dupTopBytes,
       run: () => api.tryParsePortableRuneTree(dupTopBytes),
     },
     {
       id: "ADV-1b",
       name: "Duplicate JSON key (nested in 500-record doc)",
-      expectedCode: "json_conversion",
+      expectedCode: "duplicate_key",
       bytes: dupNestedBytes,
       run: () => api.tryParsePortableRuneTree(dupNestedBytes),
     },

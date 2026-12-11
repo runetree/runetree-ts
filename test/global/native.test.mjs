@@ -21,7 +21,7 @@ const description = () => ({ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-
     {id: 2, name: "leaf", fields: [2], parentIds: [1]}
   ]
 });
-const document = () => new RuneTree({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("native.json"), runeSet: description(),
+const document = () => new RuneTree({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("native.json"), runeSet: description(),
   data: [{rune: 1, stave: "root_one", xpos: 1, branches: [{rune: 2, stave: "leaf_one", xpos: 2}]}]});
 const built = () => new RuneSet(description());
 
@@ -62,7 +62,7 @@ test("record construction checks only the factories and node classes", () => {
   expect(isNativeData(doc)).toBe(false);
   factory.mockRestore();
   class CustomDocument extends RuneTree {}
-  expect(isNativeData(new CustomDocument({ $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("custom.json"), runeSet: description(),
+  expect(isNativeData(new CustomDocument({ $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("custom.json"), runeSet: description(),
     data: []}))).toBe(false);
   expect(isNativeData(doc)).toBe(true);
 });

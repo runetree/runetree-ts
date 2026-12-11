@@ -45,7 +45,7 @@ test.each([
 
 test("enum-int requires integer choices at runtime and in both schema entry points", () => {
   const definition = fixedTypeDescription(createInfoJD, "preview"),
-    input = { $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("fixed.rtj"), runeSet: definition, data: []},
+    input = { $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("fixed.rtj"), runeSet: definition, data: []},
     item = definition.fields.find(({key}) => key === "kind");
   for (const constraint of [undefined, {}, {enum: []}, {enum: [1.5]}, {enum: ["1"]}, {enum: [true]}]) {
     item.constraint = constraint;
@@ -74,7 +74,7 @@ test("document reload and prepared normalization match current shape, presence r
   const definition = fixedTypeDescription(createInfoJD, "preview"),
     record = {rune: 1, stave: "arena_record", ...Object.fromEntries(
       fixedTypeExamples.filter(({key}) => key !== "event_code").map(({key, valid}) => [key, valid[0]]))},
-    input = { $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("fixed-preview.rtj"), runeSet: definition, data: [record]},
+    input = { $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("fixed-preview.rtj"), runeSet: definition, data: [record]},
     doc = new RuneTree(input),
     current = resolveRuneSetRules(new RuneSet(fixedTypeDescription(createInfoJD, "current"))),
     rules = resolveRuneSetRules(doc.runeSet), byKey = new Map(rules.items.map(item => [item.key, item]));

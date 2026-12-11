@@ -1,28 +1,29 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {freeze, getOwnPropertyDescriptor, getPrototypeOf, objectKeys} from "../core/aliases.js";
-import {preflightJsonText, resolveProcessingLimits, type RuneTreeProcessingLimits} from "./processing-limits.js";
+import {objectKeys} from "../core/aliases.js";
+import {resolveProcessingLimits, type RuneTreeProcessingLimits} from "./processing-limits.js";
 import type {Result, RuneSetJD, RuneTreeJD} from "../core/interfaces.js";
-import type {IRuneTree} from "../classes/class-interfaces.js";
+import type {IRuneSet, IRuneTree} from "../classes/class-interfaces.js";
 import {tryCreateRuneTree, tryCreateStoredRuneTree} from "../classes/runetree.js";
 import {resultOk, resultError, RuneTreeError, RuneTreeErrorCode, ruleError} from "../util/error.js";
 import {portableRepresentation} from "./portable-representation.js";
-import {parseStrictJson} from "./strict-json.js";
+import {hasInvalidPortableOptions, parsePortableJson} from "./portable-json.js";
+export {DEFAULT_RAW_MAX_BYTES, RAW_MAX_BYTES_CEILING} from "./portable-json.js";
 import type {RuneSetVersionPolicy, RuneTreeExpectMode, RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
 import type {RuneModel, TypedRuneSet, TypedRuneTree} from "../runeset/typed-model.js";
 
 /** Options for tryCreatePortableRuneTree; expect pins the RuneSet the file must follow. */
 export interface RuneTreePortableOptions {
   readonly limits?: Partial<RuneTreeProcessingLimits>;
-  readonly expect?: RuneSetJD;
+  readonly expect?: RuneSetJD | IRuneSet;
   readonly expectMode?: RuneTreeExpectMode;
   readonly versionPolicy?: RuneSetVersionPolicy;
 }
 
 type StoredPortableOptions = RuneTreePortableOptions;
 
-function expectSettings(options: StoredPortableOptions | undefined): Partial<RuneTreeExpectOptions<RuneSetJD>> {
+function expectSettings(options: StoredPortableOptions | undefined): Partial<RuneTreeExpectOptions> {
   return {
     ...(options?.expect !== undefined ? {expect: options.expect} : {}),
     ...(options?.expectMode !== undefined ? {expectMode: options.expectMode} : {}),
@@ -32,20 +33,11 @@ function expectSettings(options: StoredPortableOptions | undefined): Partial<Run
 const portableOptionKeys = ["limits", "expect", "expectMode", "versionPolicy"],
   portableParseOptionKeys = [...portableOptionKeys, "maxBytes"];
 
-function hasInvalidPortableOptions(options: unknown, allowedKeys: readonly PropertyKey[]): boolean {
-  return options !== undefined && (typeof options !== "object" || options === null
-    || getPrototypeOf(options) !== Object.prototype
-    || Reflect.ownKeys(options).some((key) => {
-      const descriptor = getOwnPropertyDescriptor(options, key);
-      return !allowedKeys.includes(key) || !descriptor?.enumerable || !("value" in descriptor);
-    }));
-}
-
 function createPortableTree(input: unknown, options: StoredPortableOptions | undefined,
   stored: boolean): Result<IRuneTree> {
   try {
     if (hasInvalidPortableOptions(options, portableOptionKeys)) {
-      throw ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "options.portable");
+      throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.portable");
     }
     const limits = resolveProcessingLimits(options?.limits),
       snapshot = portableRepresentation(input, limits),
@@ -53,7 +45,7 @@ function createPortableTree(input: unknown, options: StoredPortableOptions | und
       expected = expectSettings(options);
     if (!stored) {
       return expected.expect !== undefined
-        ? tryCreateRuneTree(snapshot, {limits, ...expected, expect: <RuneSetJD>expected.expect})
+        ? tryCreateRuneTree(snapshot, {limits, ...expected, expect: expected.expect})
         : tryCreateRuneTree(<RuneTreeJD>snapshot, {limits});
     }
     return expected.expect !== undefined
@@ -77,14 +69,6 @@ export interface RuneTreeParsePortableOptions extends RuneTreePortableOptions {
   readonly maxBytes?: number;
 }
 
-const RAW_BYTE_LIMITS = freeze(<const>{
-  defaultMaxBytes: 33_554_432, // 32 MiB
-  maxBytesCeiling: 134_217_728, // 128 MiB
-});
-
-export const DEFAULT_RAW_MAX_BYTES = RAW_BYTE_LIMITS.defaultMaxBytes;
-export const RAW_MAX_BYTES_CEILING = RAW_BYTE_LIMITS.maxBytesCeiling;
-
 type StoredParsePortableOptions = StoredPortableOptions & {readonly maxBytes?: number};
 
 function parsePortableTree(input: unknown, options: StoredParsePortableOptions | undefined, stored: boolean): Result<IRuneTree>;
@@ -94,54 +78,14 @@ function parsePortableTree(input: unknown, options: StoredParsePortableOptions |
   stored: boolean | "representation"): Result<IRuneTree | RuneTreeJD> {
   try {
     if (hasInvalidPortableOptions(options, stored === "representation" ? ["limits", "maxBytes"] : portableParseOptionKeys)) {
-      throw ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "options.portable-parse");
+      throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.portable-parse");
     }
 
-    const defaultBudget = options?.limits?.maxTotalStringCodeUnits !== undefined
-        ? Math.min(RAW_BYTE_LIMITS.defaultMaxBytes, options.limits.maxTotalStringCodeUnits * 4)
-        : RAW_BYTE_LIMITS.defaultMaxBytes,
-      maxBytes = options?.maxBytes ?? defaultBudget;
-    if (typeof maxBytes !== "number" || !Number.isSafeInteger(maxBytes) || maxBytes < 0 || maxBytes > RAW_BYTE_LIMITS.maxBytesCeiling) {
-      throw ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "limit.max-bytes.range");
-    }
-
-    let text: string;
-    if (typeof input === "string") {
-      if (input.length > maxBytes) {
-        throw ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "limit.bytes", {max: maxBytes});
-      }
-      const byteLength = new TextEncoder().encode(input).byteLength;
-      if (byteLength > maxBytes) {
-        throw ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "limit.bytes", {max: maxBytes});
-      }
-      text = input;
-    } else if (input instanceof Uint8Array) {
-      if (input.byteLength > maxBytes) {
-        throw ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "limit.bytes", {max: maxBytes});
-      }
-      try {
-        // Preserve the BOM here so byte and text inputs consume it in the same place.
-        text = new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(input);
-      } catch (cause: unknown) {
-        throw ruleError(RuneTreeErrorCode.INVALID_JD, "json.utf8", undefined, {operation: "tryParsePortableRuneTree"}, cause);
-      }
-    } else {
-      throw ruleError(RuneTreeErrorCode.INVALID_JD, "portable.input.type", undefined, {operation: "tryParsePortableRuneTree"});
-    }
-
-    if (text.charCodeAt(0) === 0xfeff) {
-      text = text.slice(1);
-    }
-    preflightJsonText(text, resolveProcessingLimits(options?.limits));
-    let parsed: unknown;
-    try {
-      parsed = parseStrictJson(text);
-    } catch (cause: unknown) {
-      throw ruleError(RuneTreeErrorCode.JSON_CONVERSION, "json.syntax", undefined, {operation: "tryParsePortableRuneTree"}, cause);
-    }
+    const limits = resolveProcessingLimits(options?.limits),
+      parsed = parsePortableJson(input, options?.maxBytes, limits, "tryParsePortableRuneTree");
 
     if (stored === "representation") {
-      return resultOk(portableRepresentation(parsed, resolveProcessingLimits(options?.limits)));
+      return resultOk(portableRepresentation(parsed, limits));
     }
     const portableOptions: StoredPortableOptions = {...(options?.limits ? {limits: options.limits} : {}),
       ...expectSettings(options)};
@@ -161,10 +105,14 @@ export function tryParsePortableStoredRuneTree(input: unknown,
   return parsePortableTree(input, options, true);
 }
 
-/** Representation policy only: runtime expectations and graph/field execution belong to loading. */
+/** Representation/declaration policy: runtime expectations and graph/stored-field execution belong to loading. */
 export type RuneTreeValidatePortableOptions = Pick<RuneTreeParsePortableOptions, "maxBytes" | "limits">;
 
-/** Validate raw portable RTJ and return owned JSON data without constructing a live tree. */
+/**
+ * Check raw JSON, portable shape and declarations (including constraint compatibility/contradictions).
+ * Returns owned JSON without graph resolution, placement/count checks or stored field execution.
+ * Use tryParsePortableRuneTree for full data-document validation or tryParseSchemaDocument for schema-only validation.
+ */
 export function tryValidatePortableRuneTree(input: unknown, options?: RuneTreeValidatePortableOptions): Result<RuneTreeJD> {
   return parsePortableTree(input, options, "representation");
 }

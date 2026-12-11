@@ -59,14 +59,14 @@ describe("RuneTree path operation results", () => {
     expect(result.value).toBe(doc.data[0][INTERNAL_CHILDREN][0]);
   });
 
-  test.each(["addData", "deleteBranch"])("%s preserves a failed path lookup and leaves data unchanged", method => {
+  test.each(["addBranch", "deleteBranch"])("%s preserves a failed path lookup and leaves data unchanged", method => {
     const doc = createDocument(), before = doc[STORAGE_SNAPSHOT]();
     const failure = doc.getBranch("/missing.path");
     expect(failure.ok).toBe(false);
     expect(failure.error).toBeInstanceOf(RuneTreeError);
     vi.spyOn(doc, "getBranch").mockReturnValue(failure);
-    const result = method === "addData"
-      ? doc.addData("/missing.path", {rune: 3, stave: "another", title: "Another"})
+    const result = method === "addBranch"
+      ? doc.addBranch("/missing.path", {rune: 3, stave: "another", title: "Another"})
       : doc.deleteBranch("/missing.path");
     expect(result).toBe(failure);
     expect(doc[STORAGE_SNAPSHOT]()).toEqual(before);
@@ -77,6 +77,6 @@ describe("RuneTree path operation results", () => {
     const result = doc.deleteBranch("/home");
     expect(result.ok).toBe(true);
     expect(result.value).toBe(root);
-    expect(doc.getRootKeys()).toEqual([]);
+    expect(doc.getRootStaves()).toEqual([]);
   });
 });

@@ -48,8 +48,16 @@
       "properties": {
         "stave": {
           "type": "string",
-          "title": "Key id/name/route of data node",
-          "maxLength": 64
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_$][A-Za-z0-9_$-]*[A-Za-z0-9_$](?![\\s\\S])",
+          "not": {
+            "enum": [
+              "$id",
+              "rtIdx",
+              "rtRootBase"
+            ]
+          }
         },
         "rune": {
           "title": "Rune archetype ID associated with data",
@@ -58,7 +66,7 @@
           "maximum": 63
         },
         "rtInfo": {
-          "$ref": "#/definitions/info",
+          "$ref": "#/definitions/recordInfo",
           "type": "object",
           "title": "Optional descriptor object for tracking data changes"
         },
@@ -75,7 +83,50 @@
         "rune"
       ],
       "additionalProperties": true
+    },
+    "recordInfo": {
+      "type": "object",
+      "description": "Metadata: name, uniqId, creation timestamp, and modification timestamp",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_$][A-Za-z0-9_$-]*[A-Za-z0-9_$](?![\\s\\S])",
+          "not": {
+            "enum": [
+              "$id",
+              "rtIdx",
+              "rtRootBase"
+            ]
+          }
+        },
+        "uniqId": {
+          "title": "Unique id for tracking, initialized on plan/data creation",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{8}[QRST][A-Za-z0-9_-][CGKOSWaeimquy26-][A-Za-z0-9_-]{10}[AQgw](?![\\s\\S])"
+        },
+        "created": {
+          "title": "UTC Time descriptor was created",
+          "type": "integer",
+          "minimum": -8640000000000000,
+          "maximum": 8640000000000000
+        },
+        "modified": {
+          "title": "UTC Time descriptor was last modified",
+          "type": "integer",
+          "minimum": -8640000000000000,
+          "maximum": 8640000000000000
+        }
+      },
+      "required": [
+        "name",
+        "uniqId",
+        "created",
+        "modified"
+      ],
+      "additionalProperties": false
     }
   },
-  "$comment": "Initial release contract, version 1. Version metadata belongs to this schema resource, not document instances."
+  "$comment": "Editable alpha RTJ v1 contract rtj-v1-2026-12-10; pending freeze. Shape/declaration validation does not replace semantic validation."
 }

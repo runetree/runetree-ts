@@ -2,19 +2,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {isArray} from "../core/aliases.js";
-import {getRegEx} from "../util/regex.js";
 import type {RuneData} from "../classes/data.js";
 import type {RuneTree} from "../classes/runetree.js";
-import type {JDValue, RuneDataInput, RuneDataPatchJD} from "../core/interfaces.js";
+import type {JDValue, RuneDataInput, RuneDataPatch} from "../core/interfaces.js";
 import {RuneTreeErrorCode, ruleError} from "../util/error.js";
 
-export const closeDraft = Symbol("closeDraft");
+const draftClosers = new WeakMap<RuneTreeDraft, () => void>();
+
+export function closeDraft(draft: RuneTreeDraft): void {
+  draftClosers.get(draft)?.();
+}
 
 export class RuneTreeDraft {
   #tree: RuneTree | undefined;
 
   constructor(tree: RuneTree) {
     this.#tree = tree;
+    draftClosers.set(this, () => {
+      this.#tree = undefined;
+    });
   }
 
   get tree(): RuneTree {
@@ -24,49 +30,19 @@ export class RuneTreeDraft {
     return this.#tree;
   }
 
-  [closeDraft](): void {
-    this.#tree = undefined;
-  }
-
-  addData(dataPath: string, data: RuneDataInput): RuneData {
-    const res = this.tree.addData(dataPath, data);
+  addBranch(dataPath: string, data: RuneDataInput): RuneData {
+    const res = this.tree.addBranch(dataPath, data);
     if (!res.ok) {
       throw res.error;
     }
-    const stave = data.stave;
-    if (stave === "rtIdxN" && dataPath !== "/" && dataPath !== ".") {
-      const parent = this.tree.getBranch(dataPath);
-      if (parent.ok && !isArray(parent.value) && parent.value.runeDefinition.childKeys === "indexed") {
-        const children = parent.value.branches;
-        return <RuneData>children[children.length - 1];
-      }
-    }
-    if (typeof stave === "string") {
-      const childPath = dataPath === "/" || dataPath === "."
-          ? `/${stave}`
-          : `${dataPath.replace(getRegEx("trailingSlashes"), "")}/${stave}`,
-        found = this.tree.getBranch(childPath);
-      if (found.ok && !isArray(found.value)) {
-        return <RuneData>found.value;
-      }
-    }
-    if (dataPath === "/" || dataPath === ".") {
-      const roots = this.tree.data;
-      if (roots.length > 0) {
-        return <RuneData>roots[roots.length - 1];
-      }
-    }
-    const parentNodeRes = this.tree.getBranch(dataPath);
-    if (parentNodeRes.ok && !isArray(parentNodeRes.value)) {
-      const kids = (<RuneData>parentNodeRes.value).branches;
-      if (kids.length > 0) {
-        return <RuneData>kids[kids.length - 1];
-      }
+    // Preserve the exact committed object, even when observers have moved or removed it.
+    if (res.value && typeof res.value === "object") {
+      return <RuneData>res.value;
     }
     throw ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "draft.add.lookup", {path: dataPath});
   }
 
-  remove(dataPath: string): RuneData {
+  deleteBranch(dataPath: string): RuneData {
     const res = this.tree.deleteBranch(dataPath);
     if (!res.ok) {
       throw res.error;
@@ -82,22 +58,15 @@ export class RuneTreeDraft {
     return res.value;
   }
 
-  update(dataPath: string, patch: Record<string, unknown>, overwrite = false): boolean {
-    const nodeRes = this.tree.getBranch(dataPath);
-    if (!nodeRes.ok) {
-      throw nodeRes.error;
-    }
-    if (isArray(nodeRes.value)) {
-      throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "draft.path.multiple", {path: dataPath});
-    }
-    const res = (<RuneData>nodeRes.value).updateKeys(<RuneDataPatchJD>patch, overwrite);
+  reorder(dataPath: string, index: number): boolean {
+    const res = this.tree.reorderBranch(dataPath, index);
     if (!res.ok) {
       throw res.error;
     }
     return res.value;
   }
 
-  set(dataPath: string, key: string, value: unknown): boolean {
+  update(dataPath: string, patch: RuneDataPatch, overwrite = false): boolean {
     const nodeRes = this.tree.getBranch(dataPath);
     if (!nodeRes.ok) {
       throw nodeRes.error;
@@ -105,7 +74,22 @@ export class RuneTreeDraft {
     if (isArray(nodeRes.value)) {
       throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "draft.path.multiple", {path: dataPath});
     }
-    const setRes = (<RuneData>nodeRes.value).setKey(key, <JDValue>value);
+    const res = (<RuneData>nodeRes.value).updateKeys(patch, overwrite);
+    if (!res.ok) {
+      throw res.error;
+    }
+    return res.value;
+  }
+
+  set(dataPath: string, key: string, value: JDValue | undefined): boolean {
+    const nodeRes = this.tree.getBranch(dataPath);
+    if (!nodeRes.ok) {
+      throw nodeRes.error;
+    }
+    if (isArray(nodeRes.value)) {
+      throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "draft.path.multiple", {path: dataPath});
+    }
+    const setRes = (<RuneData>nodeRes.value).setKey(key, value);
     if (!setRes.ok) {
       throw setRes.error;
     }

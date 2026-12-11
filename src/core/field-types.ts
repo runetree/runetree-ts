@@ -2,7 +2,7 @@ import {freeze, getOwnPropertyDescriptor, getPrototypeOf, isArray} from "./alias
 import {createObjCheck} from "./primitive-collections.js";
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
-import {RuneFieldType, TIMESTAMP_MS_MAX} from "./statics.js";
+import {RESTRICT_WORDS, RuneFieldType, TIMESTAMP_MS_MAX} from "./statics.js";
 import type {FuncJsonValueValidator, JDValue} from "./interfaces.js";
 import {getRegEx} from "../util/regex.js";
 import {hasCodePointLength, isDataDescriptor, isFiniteNumber} from "./value-checks.js";
@@ -117,6 +117,10 @@ export const isStave = (checkVal: JDValue) => {
   const regEx = getRegEx("key");
   return (typeof checkVal === "string") ? regEx.test(<string>checkVal) : false;
 };
+
+/** Actual record identities exclude structural sentinels; user stave fields retain the general key grammar. */
+export const isRecordStave = (value: unknown): value is string =>
+  typeof value === "string" && isStave(value) && !RESTRICT_WORDS.includes(value);
 
 export const isFieldKey = (checkVal: JDValue): boolean =>
   typeof checkVal === "string" && getRegEx("key").test(checkVal);

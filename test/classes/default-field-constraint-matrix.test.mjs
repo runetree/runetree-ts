@@ -6,6 +6,7 @@ import {afterEach, expect, test} from "vitest";
 import {RuneTree} from "../../src/internal.ts";
 import {RuneDefaultTypes} from "../../src/core/field-types.ts";
 import {AllowedFieldConstraints} from "../../src/core/constraints.ts";
+import {compileConstraints} from "../../src/core/constraints.ts";
 import fixture from "../json/rtj/test-file-a.json";
 
 /** Run `action`, expecting a throw; return every message in the error's cause chain. */
@@ -52,8 +53,10 @@ function setup(type, constraint, options = {}) {
 
   const input = structuredClone(fixture);
   input.runeSet.fields.push({id: 4, key: "checked", type,
-    // enum-int choices leave room for every numeric rule, so no rule here contradicts them.
-    ...(type === "enum-int" ? {constraint: {enum: [2, 12, -12], ...constraint}}
+    // Every enum-int alternative must satisfy the other declared rules.
+    ...(type === "enum-int" ? {constraint: {
+      enum: constraint?.const !== undefined ? [constraint.const]
+        : [2, 12, -12].filter(value => compileConstraints(constraint)(value) === undefined), ...constraint}}
       : constraint === undefined ? {} : {constraint}),
     ...(options.required ? {required: true} : {})});
   input.runeSet.runes[0].fields.push(4);
@@ -75,6 +78,7 @@ const otherValues = {"uuid-v7": "019535d9-3df7-79fb-b466-fa907fa17f9f", date: "2
 const contradictions = new Set(["date/minLength", "date/maxLength", "uuid/minLength", "uuid/maxLength",
   "uuid-v7/minLength", "uuid-v7/maxLength", "uint32/maximum"]);
 const ruleFor = (type, keyword, rule) => {
+  if (keyword === "enum" && ["ary-num", "ary-safe-int", "obj-num", "obj-safe-int"].includes(type)) return [-1];
   if (type === "enum-int" && keyword === "enum") return [-1];
   if (keyword === "minLength" && ["date", "uuid", "uuid-v7"].includes(type)) return 40;
   if (Object.hasOwn(otherValues, type) && keyword === "const") return otherValues[type];
@@ -83,7 +87,8 @@ const ruleFor = (type, keyword, rule) => {
 };
 const cells = types.flatMap(([type, value, kind]) => rules.map(([keyword, rule, appliesTo]) =>
   [type, keyword, value, ruleFor(type, keyword, rule),
-    ["vec2", "vec3", "vec4"].includes(type) ? false
+    // Vectors and the system types rune/stave accept no constraint keywords.
+    ["vec2", "vec3", "vec4", "rune", "stave"].includes(type) ? false
       : keyword === "const" ? !["array", "object"].includes(kind)
       : keyword === "enum" ? !["ary-bool", "obj-bool", "vec2", "vec3", "vec4"].includes(type)
         : kind === appliesTo]));
@@ -103,7 +108,7 @@ test.each(cells)("%s / %s follows the documented applicability", (type, keyword,
   expect(() => new RuneTree(candidate)).toThrow();
 });
 
-test.each(types.filter(([, , kind]) => kind !== "array" && kind !== "object"))(
+test.each(types.filter(([type, , kind]) => kind !== "array" && kind !== "object" && !["rune", "stave"].includes(type)))(
   "%s enum/const accept a matching primitive without weakening the type", (type, value) => {
     for (const constraint of [{enum: [value]}, {const: value}]) {
       const {item, target} = setup(type, constraint);
@@ -118,16 +123,15 @@ const collections = types.filter(([, , kind]) => kind === "array" || kind === "o
 
 test.each([["vec2", 2], ["vec3", 3], ["vec4", 4]])(
   "%s permits repeated components without constraints and preserves width/requiredness", (type, width) => {
-    for (const constraint of [undefined, {}]) {
-      const value = Array(width).fill(0);
-      const {doc, target} = setup(type, constraint, {required: true, initial: value});
-      expect(target.setKey("checked", Array(width).fill(1)).ok).toBe(true);
-      expect(target.setKey("checked", Array(width - 1).fill(1)).ok).toBe(false);
-      expect(target.setKey("checked", Array(width + 1).fill(1)).ok).toBe(false);
-      expect(target.deleteKey("checked").ok).toBe(false);
-      const snapshot = doc[STORAGE_SNAPSHOT]();
-      expect(new RuneTree(snapshot)[STORAGE_SNAPSHOT]()).toEqual(snapshot);
-    }
+    expect(() => setup(type, {})).toThrow();
+    const value = Array(width).fill(0);
+    const {doc, target} = setup(type, undefined, {required: true, initial: value});
+    expect(target.setKey("checked", Array(width).fill(1)).ok).toBe(true);
+    expect(target.setKey("checked", Array(width - 1).fill(1)).ok).toBe(false);
+    expect(target.setKey("checked", Array(width + 1).fill(1)).ok).toBe(false);
+    expect(target.deleteKey("checked").ok).toBe(false);
+    const snapshot = doc[STORAGE_SNAPSHOT]();
+    expect(new RuneTree(snapshot)[STORAGE_SNAPSHOT]()).toEqual(snapshot);
   }
 );
 const enumCollections = collections.filter(([type]) => !["ary-bool", "obj-bool", "vec2", "vec3", "vec4"].includes(type));
@@ -182,7 +186,7 @@ test.each(types)("%s rejects malformed definitions even for ignored keywords", (
   expect(() => setup(type, {uniqueItems: 1})).toThrow();
 });
 
-test.each(types.filter(([type]) => !["vec2", "vec3", "vec4"].includes(type)))("%s contradictory constraints are rejected at definition time", (type, value, kind) => {
+test.each(types.filter(([type]) => !["vec2", "vec3", "vec4", "rune", "stave"].includes(type)))("%s contradictory constraints are rejected at definition time", (type, value, kind) => {
   const constraint = kind === "number" ? {minimum: 3, maximum: 1}
     : kind === "string" ? {minLength: 5, maxLength: 3}
       : kind === "array" ? {minItems: 3, maxItems: 1}
@@ -194,7 +198,7 @@ test.each(types.filter(([type]) => !["vec2", "vec3", "vec4"].includes(type)))("%
   }
 });
 
-test.each(types.filter(([, , kind]) => kind !== "array" && kind !== "object"))(
+test.each(types.filter(([type, , kind]) => kind !== "array" && kind !== "object" && !["rune", "stave"].includes(type)))(
   "%s matching choices do not override optional/required presence", (type, value) => {
     for (const constraint of [{const: value}, {enum: [value]}]) {
       expect(() => setup(type, constraint, {required: true})).toThrow();

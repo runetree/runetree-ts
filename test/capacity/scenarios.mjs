@@ -18,7 +18,7 @@ export function capacityInput(api, options = {}) {
     if (metadata) record.rtInfo = api.createInfoJD(record.stave, true);
     return record;
   };
-  return { $id: api.RUNETREE_SCHEMA[0], rtInfo: api.createInfoJD("capacity.json"),
+  return { $id: api.RUNETREE_SCHEMA, rtInfo: api.createInfoJD("capacity.json"),
     runeSet: { $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: api.createInfoJD("capacity_description"),
       fields: [{id: 2, key: "title", type: "str", constraint: {maxLength: 63}, required: true},
         {id: 3, key: "text", type: "str", constraint: {maxLength: 299}}],

@@ -35,14 +35,14 @@ function expectReloadable(doc) {
 
 test("a root subtree at the depth limit can be inserted and reloaded", () => {
   const doc = documentWithDepth(0);
-  expect(doc.addData("/", chain(DEFAULT_PROCESSING_LIMITS.maxDepth)).ok).toBe(true);
+  expect(doc.addBranch("/", chain(DEFAULT_PROCESSING_LIMITS.maxDepth)).ok).toBe(true);
   expectReloadable(doc);
 });
 
 test("root insertion beyond the document depth limit is rejected atomically", () => {
   const doc = documentWithDepth(0), before = doc[STORAGE_SNAPSHOT]();
   vi.advanceTimersByTime(1000);
-  expect.soft(doc.addData("/", chain(DEFAULT_PROCESSING_LIMITS.maxDepth + 1)).ok).toBe(false);
+  expect.soft(doc.addBranch("/", chain(DEFAULT_PROCESSING_LIMITS.maxDepth + 1)).ok).toBe(false);
   expect.soft(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   expectReloadable(doc);
 });
@@ -54,7 +54,7 @@ test.each(["node", "document"])("%s insertion beyond the depth limit is rejected
   const before = doc[STORAGE_SNAPSHOT](), parentPath = parent.path, parentDepth = parent.depth;
   vi.advanceTimersByTime(1000);
   const child = {rune: 1, stave: "too_deep", title: "Too deep"};
-  const result = api === "node" ? parent.addBranch(child) : doc.addData("/" + parent.path, child);
+  const result = api === "node" ? parent.addBranch(child) : doc.addBranch("/" + parent.path, child);
   expect.soft(result.ok).toBe(false);
   expect.soft(doc[STORAGE_SNAPSHOT]()).toEqual(before);
   expect.soft(parent.path).toBe(parentPath);

@@ -30,6 +30,13 @@ export async function exportCiPackage(report, directory) {
   return identity;
 }
 
+// Declared runtime/platform matrix shared by the CI evidence gate and scripts/qualify-artifact.mjs.
+export const RUNTIME_MATRIX = Object.freeze([
+  {platform: "linux-x64", node: "^v22\\.13\\.0$"},
+  {platform: "linux-x64", node: "^v24\\."},
+  {platform: "win32-x64", node: "^v24\\."},
+]);
+
 export function validateRuntimeEvidence(reports, identity) {
   for (const report of reports) {
     assert.equal(report.packageVersion, identity.version, "Mixed package versions");
@@ -39,13 +46,8 @@ export function validateRuntimeEvidence(reports, identity) {
     assert.ok(report.results.every(row => row.status === "skipped" ||
       (row.ok && row.total > 0 && row.passed === row.total && !row.failed)), "Incomplete smoke checks");
   }
-  const required = [
-    ["linux-x64", /^v22\.13\.0$/],
-    ["linux-x64", /^v24\./],
-    ["win32-x64", /^v24\./],
-  ];
-  for (const [platform, node] of required)
-    assert.ok(reports.some(report => report.platform === platform && node.test(report.hostNode)),
+  for (const {platform, node} of RUNTIME_MATRIX)
+    assert.ok(reports.some(report => report.platform === platform && new RegExp(node).test(report.hostNode)),
       `Missing runtime evidence: ${platform} ${node}`);
 }
 

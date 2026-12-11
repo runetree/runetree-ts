@@ -3,7 +3,7 @@
 
 // Compile-time contract for typed Descriptions. Checked by test/typescript-consumer.test.mjs
 // against the built declarations: once with strict, once adding exactOptionalPropertyTypes.
-import {typedRuneSet, defineRuneSet, tryCreateRuneTree, tryParsePortableRuneTree, createInfoJD, RuneFieldType,
+import {typedRuneSet, tryCreateRuneTree, tryParsePortableRuneTree, createInfoJD, RuneFieldType,
   type TypedRuneTree, type TypedRuneData, type ModelOfRuneSet, type RuneFields,
   type RuneRecordInput, type IRuneTree, type Result} from 'runetree';
 
@@ -20,7 +20,8 @@ type Mixed = ModelOfRuneSet<typeof mixedSet>;
 declare const mixedList: TypedRuneData<Mixed, 'list'>;
 mixedList.addBranch({rune: 2, stave: 'rtIdxN', value: 'text'});
 mixedList.addBranch({rune: 3, stave: 'rtIdxN', value: 2, url: 'image'});
-mixedList.updateBranch({rune: 3, stave: 'rtIdx0', url: 'new'});
+mixedList.updateBranch(0, {rune: 3, stave: 'rtIdx0', url: 'new'});
+mixedList.updateBranch('rtIdx0', {rune: 3, url: 'new'});
 // @ts-expect-error image requires url
 mixedList.addBranch({rune: 3, stave: 'rtIdxN', value: 2});
 // @ts-expect-error wrong variant field type
@@ -81,21 +82,21 @@ assertType<Equal<Model['runes']['entry']['root'], false>>();
 const created = tryCreateRuneTree(catalog);
 if (created.ok) {
   const doc: TypedRuneTree<Model> = created.value;
-  doc.addData('.', {rune: 1, stave: 'office', title: 'Office'});
-  doc.addData('/', {rune: 4, stave: 'base_one', title: 'Base', flags: {}});
+  doc.addBranch('.', {rune: 1, stave: 'office', title: 'Office'});
+  doc.addBranch('/', {rune: 4, stave: 'base_one', title: 'Base', flags: {}});
   // @ts-expect-error entry is not a root Entity
-  doc.addData('.', {rune: 2, stave: 'desk', price: 1, title: 'Desk', flags: {}});
+  doc.addBranch('.', {rune: 2, stave: 'desk', price: 1, title: 'Desk', flags: {}});
   // @ts-expect-error required field missing
-  doc.addData('.', {rune: 1, stave: 'office'});
+  doc.addBranch('.', {rune: 1, stave: 'office'});
   // @ts-expect-error misspelled field
-  doc.addData('.', {rune: 1, stave: 'office', title: 'Office', titel: 'x'});
+  doc.addBranch('.', {rune: 1, stave: 'office', title: 'Office', titel: 'x'});
   // @ts-expect-error wrong value type
-  doc.addData('.', {rune: 1, stave: 'office', title: 3});
-  doc.addData('/office', {rune: 2, stave: 'desk', price: 10, title: 'Desk', flags: {a: true}, pos: [0, 1, 2]});
+  doc.addBranch('.', {rune: 1, stave: 'office', title: 3});
+  doc.addBranch('/office', {rune: 2, stave: 'desk', price: 10, title: 'Desk', flags: {a: true}, pos: [0, 1, 2]});
   // @ts-expect-error vec3 needs three numbers
-  doc.addData('/office', {rune: 2, stave: 'desk', price: 10, title: 'Desk', flags: {}, pos: [0, 1]});
+  doc.addBranch('/office', {rune: 2, stave: 'desk', price: 10, title: 'Desk', flags: {}, pos: [0, 1]});
   // @ts-expect-error unknown Entity id
-  doc.addData('/office', {rune: 9, stave: 'x'});
+  doc.addBranch('/office', {rune: 9, stave: 'x'});
   // Nested input is typed through the folder's children.
   const nested: RuneRecordInput<Model, 'folder'> = {rune: 1, stave: 'outer', title: 'Outer',
     branches: [{rune: 2, stave: 'inner', price: 1, title: 'Inner', flags: {}}]};
@@ -164,89 +165,9 @@ const ordinary: Result<IRuneTree> = tryCreateRuneTree(docInput);
 // @ts-expect-error item types must be canonical names
 typedRuneSet({ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json", rtInfo: createInfoJD('x'), fields: [{id: 2, key: 'a1', type: 'string'}], runes: []});
 
-// ModelOfDeclaration aligns with RuneFieldTypeMap, extends inheritance, and symmetric mustBeInside.
-const declared = defineRuneSet('DeclaredSchema', [
-  {BaseNode: {
-    fields: {
-      title: {type: 'string', required: true},
-      pos: {type: 'vec3', required: false},
-      flags: {type: 'obj-bool', required: true},
-      level: {type: 'enum-int', required: false}
-    },
-    mustBeInside: []
-  }},
-  {Folder: {
-    extends: ['BaseNode']
-  }},
-  {Task: {
-    extends: ['BaseNode'],
-    fields: {
-      done: {type: 'boolean', required: false}
-    },
-    mustBeInside: ['Folder']
-  }}
-]);
+// The builder (defineRuneSet / ModelOfDeclaration) contracts moved with it to runetree-utils
+// (test/builder/types/declared-model.mts).
 
-type DeclaredModel = ModelOfRuneSet<typeof declared>;
-assertType<Equal<RuneFields<DeclaredModel, 'Folder'>['title'], string>>();
-assertType<Equal<RuneFields<DeclaredModel, 'Folder'>['pos'], [number, number, number] | undefined>>();
-assertType<Equal<RuneFields<DeclaredModel, 'Folder'>['flags'], Record<string, boolean>>>();
-assertType<Equal<RuneFields<DeclaredModel, 'Folder'>['level'], number | undefined>>();
-assertType<Equal<RuneFields<DeclaredModel, 'Task'>['title'], string>>();
-assertType<Equal<RuneFields<DeclaredModel, 'Task'>['done'], boolean | undefined>>();
-assertType<Equal<DeclaredModel['runes']['Folder']['branches'], 'Task'>>();
-assertType<Equal<DeclaredModel['runes']['Task']['root'], false>>();
-
-const profileSet = defineRuneSet('newRuneSet', [
-  {userProfile: {fields: {displayName: 'str', email: {type: 'string', required: false}}}},
-  {preferences: {fields: {alerts: {type: 'boolean'}}}}
-]);
-type ProfileModel = ModelOfRuneSet<typeof profileSet>;
-assertType<Equal<keyof ProfileModel['runes'], 'userProfile' | 'preferences'>>();
-assertType<Equal<RuneFields<ProfileModel, 'userProfile'>['displayName'], string>>();
-assertType<Equal<RuneFields<ProfileModel, 'userProfile'>['email'], string | undefined>>();
-assertType<Equal<RuneFields<ProfileModel, 'preferences'>['alerts'], boolean>>();
-
-// @ts-expect-error The builder requires positional name and rune entries.
-defineRuneSet({name: 'oldStyle', runes: {item: {}}});
-
-const structural = defineRuneSet('structural', [
-  {queue: {minCount: 2, maxCount: 5, childKeys: 'indexed', canContain: ['entry', 'picture']}},
-  {entry: {mustBeInside: ['queue']}},
-  {picture: {mustBeInside: ['queue'], fields: {url: 'str'}}}
-]);
-type Structural = ModelOfRuneSet<typeof structural>;
-assertType<Equal<Structural['runes']['queue']['minCount'], 2>>();
-assertType<Equal<Structural['runes']['queue']['maxCount'], 5>>();
-assertType<Equal<Structural['runes']['queue']['childKeys'], 'indexed'>>();
-assertType<Equal<Structural['runes']['queue']['branches'], 'entry' | 'picture'>>();
-assertType<Equal<Structural['runes']['entry']['maxCount'], 0>>();
-assertType<Equal<Structural['runes']['entry']['childKeys'], 'named'>>();
 // @ts-expect-error childKeys is a closed enum
 const badLayout: import('runetree').ChildKeys = 'positional';
-
-const quickRules = defineRuneSet('quickRules', [
-  {summary: {rule: 'req_single'}},
-  {queue: {rule: 'req_single_list', canContain: ['entry']}},
-  {entry: {mustBeInside: ['queue']}}
-]);
-type QuickRules = ModelOfRuneSet<typeof quickRules>;
-assertType<Equal<QuickRules['runes']['summary']['minCount'], 1>>();
-assertType<Equal<QuickRules['runes']['summary']['maxCount'], 1>>();
-assertType<Equal<QuickRules['runes']['summary']['childKeys'], 'named'>>();
-assertType<Equal<QuickRules['runes']['queue']['childKeys'], 'indexed'>>();
-// @ts-expect-error shorthand names are a closed union
-defineRuneSet('badRules', [{entry: {rule: 'required_single'}}]);
-const quickRuleName: import('runetree').RuneRulesShorthand = 'req_single';
-
-const v7Set = defineRuneSet('v7', [{entry: {fields: {
-  eventId: {type: RuneFieldType.UUID_V7, min: 36, max: 36},
-  optionalId: {type: 'uuid-v7', required: false}
-}}}]);
-type V7Model = ModelOfRuneSet<typeof v7Set>;
-assertType<Equal<RuneFields<V7Model, 'entry'>['eventId'], string>>();
-assertType<Equal<RuneFields<V7Model, 'entry'>['optionalId'], string | undefined>>();
-declare const v7Entry: TypedRuneData<V7Model, 'entry'>;
-v7Entry.setKey('eventId', '017f22e2-79b0-7cc3-98c4-dc0c0c07398f');
-// @ts-expect-error uuid-v7 is a string
-v7Entry.setKey('eventId', 7);
+void badLayout;

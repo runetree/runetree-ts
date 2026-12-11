@@ -65,7 +65,7 @@ const container = (sdId, sdKey, extra = []) => ({...leaf(sdId, sdKey), branches:
 const listing = (sdKey, count) => ({...leaf(ENTITY.listing, sdKey),
   branches: Array.from({length: count}, (_, i) => leaf(ENTITY.entry, `rtIdx${i}`))});
 function input() {
-  return { $id: RUNETREE_SCHEMA[0], rtInfo: createInfoJD("differential.json"), runeSet: description(), data: [
+  return { $id: RUNETREE_SCHEMA, rtInfo: createInfoJD("differential.json"), runeSet: description(), data: [
     container(ENTITY.folder, "alpha", [leaf(ENTITY.entry, "east"), listing("list", 2),
       container(ENTITY.subfolder, "inner", [leaf(ENTITY.entry, "west")])]),
     container(ENTITY.folder, "bravo"),
@@ -84,7 +84,7 @@ function paths(doc) {
 
 const ROOT_CHILDREN = [1, 4, 5, 6, 7, 8];
 function randomChild(random, parentPath, doc) {
-  const parent = parentPath ? doc.getBranch("/" + parentPath) : undefined,
+  const parent = parentPath !== "/" ? doc.getBranch(parentPath) : undefined,
     allowed = parent ? (parent.ok ? parent.value.runeDefinition.childIds ?? [] : []) : ROOT_CHILDREN,
     // Mostly entities the parent allows, so rejections come from cardinality and index order.
     sdId = allowed.length && random() < 0.75 ? pick(random, allowed) : pick(random, Object.values(ENTITY));
@@ -100,38 +100,39 @@ function randomChild(random, parentPath, doc) {
 }
 
 function randomOperation(random, doc) {
-  const all = paths(doc), node = pick(random, all) ?? "",
-    containers = all.filter((path) => (doc.getBranch("/" + path).value.runeDefinition.childIds?.length ?? 0) > 0),
+  const all = paths(doc), node = pick(random, all) ?? "/",
+    containers = all.filter((path) => (doc.getBranch(path).value.runeDefinition.childIds?.length ?? 0) > 0),
     // Mostly nodes that can have children (and the root), so additions reach the structure checks.
-    parentChoices = random() < 0.8 ? ["", ...containers] : ["", ...all];
+    parentChoices = random() < 0.8 ? ["/", ...containers] : ["/", ...all];
   switch (pick(random, ["add", "add", "add", "nodeAdd", "nodeAdd", "delete", "delete", "nodeDelete", "rename", "move", "reorder"])) {
     case "add": {
       const parent = pick(random, parentChoices), child = randomChild(random, parent, doc);
-      return {name: "addChild", run: (d) => d.addData("/" + parent, structuredClone(child))};
+      return {name: "addChild", run: (d) => d.addBranch(parent, structuredClone(child))};
     }
     case "nodeAdd": {
       const parent = pick(random, random() < 0.8 && containers.length ? containers : all);
       const child = parent ? randomChild(random, parent, doc) : undefined;
-      return parent ? {name: "RuneData.addChild", run: (d) => d.getBranch("/" + parent).value.addBranch(structuredClone(child))} : undefined;
+      return parent ? {name: "RuneData.addChild", run: (d) => d.getBranch(parent).value.addBranch(structuredClone(child))} : undefined;
     }
     case "delete":
-      return {name: "deleteChild", run: (d) => d.deleteBranch("/" + node)};
+      return {name: "deleteChild", run: (d) => d.deleteBranch(node)};
     case "nodeDelete": {
-      const parentPath = node.includes("/") ? node.slice(0, node.lastIndexOf("/")) : undefined;
-      const key = node.slice(node.lastIndexOf("/") + 1);
-      return parentPath ? {name: "RuneData.deleteBranch", run: (d) => d.getBranch("/" + parentPath).value.deleteBranch(key)} : undefined;
+      const slash = node.lastIndexOf("/");
+      const parentPath = slash > 0 ? node.slice(0, slash) : undefined;
+      const key = node.slice(slash + 1);
+      return parentPath ? {name: "RuneData.deleteBranch", run: (d) => d.getBranch(parentPath).value.deleteBranch(key)} : undefined;
     }
     case "rename": {
       const key = pick(random, KEYS);
-      return {name: "renameBranch", run: (d) => d.renameBranch("/" + node, key)};
+      return {name: "renameBranch", run: (d) => d.renameBranch(node, key)};
     }
     case "move": {
       const parent = pick(random, parentChoices), index = Math.floor(random() * 4);
-      return {name: "moveBranch", run: (d) => d.moveBranch("/" + node, "/" + parent, index)};
+      return {name: "moveBranch", run: (d) => d.moveBranch(node, parent, index)};
     }
     default: {
       const index = Math.floor(random() * 4);
-      return {name: "reorderChild", run: (d) => d.reorderBranch("/" + node, index)};
+      return {name: "reorderChild", run: (d) => d.reorderBranch(node, index)};
     }
   }
 }
@@ -224,9 +225,9 @@ describe("incremental structure checks match the full checks", () => {
     const fast = new Document(input()), full = new Document(input());
     for (const [parent, child] of cases) {
       setIncrementalStructure(true);
-      const a = fast.addData("/" + parent, child);
+      const a = fast.addBranch("/" + parent, child);
       setIncrementalStructure(false);
-      const b = full.addData("/" + parent, child);
+      const b = full.addBranch("/" + parent, child);
       setIncrementalStructure(true);
       expect(a.ok, `${parent} ${child.stave}`).toBe(b.ok);
       if (!a.ok) {

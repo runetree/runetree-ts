@@ -3,6 +3,7 @@
 
 import {freeze, getOwnPropertyDescriptor} from "../core/aliases.js";
 import {assertFieldDefinition} from "../runeset/definition-validation.js";
+import {exportConstraint} from "../core/constraint-output.js";
 import {detachPreflighted, preflightRuneSet} from "../io/processing-limits.js";
 import {assertRTJField} from "../io/rtj-rune-set.js";
 import {hasOwnInputKeys, STORAGE_ASSERT, STORAGE_SNAPSHOT, storageConstructor, STORED_INPUT} from "../core/internal.js";
@@ -149,7 +150,7 @@ export class RuneField implements IRuneField {
   }
 
   [STORAGE_SNAPSHOT](): RuneFieldJD {
-    return this.#snapshot();
+    return this.#snapshot(true);
   }
 
   toRTJ(): RuneFieldJD {
@@ -160,7 +161,7 @@ export class RuneField implements IRuneField {
     return this.toRTJ();
   }
 
-  #snapshot(): RuneFieldJD {
+  #snapshot(storage = false): RuneFieldJD {
     const rtnFieldJD: RuneFieldJD = {
       id: this.id,
       key: this.key,
@@ -171,8 +172,9 @@ export class RuneField implements IRuneField {
       rtnFieldJD.required = true;
     }
 
-    if (this.#constraint) {
-      rtnFieldJD.constraint = cloneJson(this.#constraint);
+    const constraint = storage ? this.#constraint : exportConstraint(this.#constraint);
+    if (constraint) {
+      rtnFieldJD.constraint = cloneJson(constraint);
     }
 
     return rtnFieldJD;

@@ -7,6 +7,33 @@ import {tryCreateRuneTree, tryCreatePortableRuneTree, RuneTree, RuneTreeError, R
   type IRuneSet, type RuneDataJD, type RuneFieldJD, type RuneJD,
   type RuneSetJD, type JDRecord, type Result} from 'runetree';
 import {type PreparedMutation} from 'runetree/extend';
+import {tryCreatePortableRuneSet, tryParsePortableRuneSet, type RuneSetParsePortableOptions} from 'runetree';
+
+declare const standaloneInput: unknown;
+const standaloneOptions: RuneSetParsePortableOptions = {maxBytes: 1024};
+const parsedStandalone: Result<IRuneSet> = tryParsePortableRuneSet(standaloneInput, standaloneOptions);
+const createdStandalone: Result<IRuneSet> = tryCreatePortableRuneSet(standaloneInput);
+// @ts-expect-error standalone RuneSet processing budgets are fixed
+tryParsePortableRuneSet(standaloneInput, {limits: {maxDepth: 1}});
+// @ts-expect-error raw byte limit is numeric
+tryParsePortableRuneSet(standaloneInput, {maxBytes: '1024'});
+declare const unwrapResult: Result<number>;
+const unwrappedNumber: number = unwrapResult.unwrap();
+const defaultedNumber: number = unwrapResult.unwrap(0);
+const optionalNumber: number | undefined = unwrapResult.unwrap(undefined);
+const alternateValue: number | string = unwrapResult.unwrap('fallback');
+// @ts-expect-error a fallback does not eliminate the successful value type
+const invalidDefaultedValue: string = unwrapResult.unwrap('fallback');
+// @ts-expect-error an explicit undefined fallback can return undefined
+const invalidOptionalValue: number = unwrapResult.unwrap(undefined);
+// @ts-expect-error unwrap accepts at most one fallback
+unwrapResult.unwrap(0, 1);
+if (unwrapResult.ok) {
+  const knownSuccess: number = unwrapResult.unwrap();
+} else {
+  const knownFailure: string = unwrapResult.unwrap('fallback');
+  const throwingFailure: never = unwrapResult.unwrap();
+}
 import {tryLoadSchemaDocument, tryParseSchemaDocument, tryExtractSchemaDocument,
   exportSchemaDocument, tryInstantiateDataDocument, type SchemaDocument} from 'runetree';
 const schemaResult = tryLoadSchemaDocument({});
@@ -139,9 +166,9 @@ class DeltaDocument extends (await import('runetree')).RuneTree {
   }
 }
 declare const document: DeltaDocument;
-const createBinding: import('runetree/extend').RestorationTargetBinding = {path: 'home', create: true};
+const createBinding: import('runetree/extend').RestorationTargetBinding = {path: '/home', create: true};
 // @ts-expect-error explicit creation requires true
-const invalidBinding: import('runetree/extend').RestorationTargetBinding = {path: 'home', create: false};
+const invalidBinding: import('runetree/extend').RestorationTargetBinding = {path: '/home', create: false};
 // @ts-expect-error restoration preparation is protected
 document.prepareRestoreDocumentWithInsertions(input, [createBinding]);
 declare const node: DeltaNode;

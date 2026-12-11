@@ -1,0 +1,19 @@
+{
+  "name": "runetree-browser-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "measure": "node measure.mjs",
+    "verify": "node verify-browser.mjs"
+  },
+  "dependencies": {
+    "runetree": "0.9.4-alpha.1"
+  },
+  "devDependencies": {
+    "vite": "8.3.8",
+    "typescript": "6.0.3",
+    "playwright": "1.60.0"
+  }
+}

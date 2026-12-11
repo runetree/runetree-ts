@@ -1,0 +1,18 @@
+{
+  "$id": "https://schemas.runetree.dev/rtj/v1/runetree-schema.json",
+  "rtInfo": {"name": "taskRunes.rtj", "uniqId": "15016dcc-11dc-4f88-8e94-41572635e42e", "created": 1796832000000, "modified": 1796832000000},
+  "runeSet": {
+    "$id": "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    "rtInfo": {"name": "taskRunes", "uniqId": "9264c09a-79d1-4746-9bfb-8b2702a1d545", "created": 1796832000000, "modified": 1796832000000},
+    "fields": [
+      {"id": 2, "key": "done", "type": "bool", "required": true},
+      {"id": 3, "key": "name", "type": "str", "required": true, "constraint": {"minLength": 1, "maxLength": 64}},
+      {"id": 4, "key": "title", "type": "str", "required": true, "constraint": {"minLength": 1, "maxLength": 64}}
+    ],
+    "runes": [
+      {"id": 1, "name": "task", "parentIds": [2], "fields": [2, 4]},
+      {"id": 2, "name": "taskList", "fields": [3], "childIds": [1], "childKeys": "indexed"}
+    ]
+  },
+  "data": []
+}

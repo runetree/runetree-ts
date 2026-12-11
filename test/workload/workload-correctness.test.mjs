@@ -62,7 +62,7 @@ describe("Typical workload profile — correctness", () => {
       expect(JSON.stringify(tree.toRTJ())).toBe(beforeDraftRollback);
 
       // Add + delete round-trip
-      const added = tree.addData(w.parentPath, w.addPayload(0));
+      const added = tree.addBranch(w.parentPath, w.addPayload(0));
       expect(added.ok).toBe(true);
       const addedPath = w.parentPath + "/" + w.addPayload(0).stave;
       const deleted = tree.deleteBranch(addedPath);
