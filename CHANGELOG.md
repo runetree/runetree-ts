@@ -14,6 +14,12 @@ Each release is tagged `v<VERSION>`. Entries that affect compatibility start wit
 
 ## [Unreleased]
 
+## [0.9.5-beta.3] - 2026-12-11
+
+- **API:** `IRune` `validateData` (and `isData`/`assertData`) now applies record construction's own-record rules: `stave` must be a valid record stave and `rune` a structural id (`definition.key.missing`, `definition.key.format`, `definition.id.missing`, `definition.id.range`), and a present `rtInfo` must be compact Info whose `name` is the record's stave (`record.info.invalid`, `record.info.name`, `record.info.stave-mismatch`). Absent metadata is still accepted. Record construction and `validateData` share one implementation of these rules.
+- **API / Error rules:** `IRune` `validateStruct` (and `isStruct`/`assertStruct`) now rejects duplicate staves among the record's direct children with `record.children.duplicate` (`invalid_jd`), as record construction does. Documents with duplicate sibling staves were already rejected and still are; the load error now names `record.children.duplicate` under `record.structure` instead of ending in `record.children.shape`.
+- **Documentation:** the API reference states that the `IRune` `Data` and `Struct` forms are per-record checks and points to `IRuneData.isValid()` for whole-subtree validation.
+
 ## [0.9.5-beta.2] - 2026-12-10
 
 First published beta (npm, 2026-12-11 UTC). The `0.9.5-beta.1` candidate below was qualified locally for a bounded scope but never published; its changes ship in this release. Aligns the implementation with the RTJ v1 contract, frozen as `rtj-v1-2026-12-12` from candidate `rtj-v1-2026-12-10`; the freeze record pins this release's archive.
@@ -89,6 +95,7 @@ Initial public release of `runetree`. Published artifact and qualification ident
 - Errors with stable rule IDs in `error.context.rule` and arguments in `error.context.args`, listed in [Error rules](docs/reference/errors.md) and shipped as `runetree/error-rules.json`.
 - `runetree/extend` for subclass factories, mutation and restoration hooks, resolved-rule inspection and RuneSet comparison.
 
-[Unreleased]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.2...HEAD
+[Unreleased]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.3...HEAD
+[0.9.5-beta.3]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.2...v0.9.5-beta.3
 [0.9.5-beta.2]: https://github.com/runetree/runetree-ts/compare/v0.9.4-alpha.1...v0.9.5-beta.2
 [0.9.4-alpha.1]: https://github.com/runetree/runetree-ts/releases/tag/v0.9.4-alpha.1

@@ -15,6 +15,8 @@ import {createValidError, resultError, resultOk, RuneTreeError, RuneTreeErrorCod
 import {childCardinalityError} from "../core/restrict.js";
 import {isNil} from "../util/std-funcs.js";
 import {registerStructuralSurface} from "./structural-trust.js";
+import {assertRecordOwnData} from "../core/data-definition.js";
+import {hasUniqKeys} from "../util/verify.js";
 
 interface StructuralIdentity {
   readonly rune: number;
@@ -43,9 +45,13 @@ export function setIncrementalStructure(enabled: boolean): void {
 /** One structural or data problem: its rule ID and arguments. */
 type StructureIssue = readonly [rule: string, args: ErrorArgs];
 
+/** Record-shape rules keep the code record construction uses for them; every other issue is structural. */
+const RECORD_SHAPE_PREFIX = "record.children.";
+
 function throwStructureIssue(issue: StructureIssue | undefined): void {
   if (issue) {
-    throw ruleError(RuneTreeErrorCode.DATA_STRUCTURE, issue[0], issue[1], {jdType: "RuneStructure", operation: "validStruct"});
+    const code = issue[0].startsWith(RECORD_SHAPE_PREFIX) ? RuneTreeErrorCode.INVALID_JD : RuneTreeErrorCode.DATA_STRUCTURE;
+    throw ruleError(code, issue[0], issue[1], {jdType: "RuneStructure", operation: "validStruct"});
   }
 }
 
@@ -107,7 +113,11 @@ export class RuneStructure implements IRuneStructure {
   }
 
   validateData(rune: IRune, record: RuneDataJD): import("../core/interfaces.js").Result<boolean> {
-    return validateCheck(() => this.#validData(rune, record, true));
+    // Same identity and metadata rules as record construction, before the field checks (construction order).
+    return validateCheck(() => {
+      assertRecordOwnData(record);
+      return this.#validData(rune, record, true);
+    });
   }
 
   isStruct(rune: IRune, record: RuneDataJD, parentRef?: RuneDataJD): boolean {
@@ -282,7 +292,12 @@ export class RuneStructure implements IRuneStructure {
 
   #checkChildStructure(rune: IRune, dataJD: StructuralNode, checkIndexing: boolean,
     childPresent: Record<number | string, number>, rtnErrs: StructureIssue[], countsVerified = false): void {
-    for (const [idx, childItem] of (dataJD.branches ?? []).entries()) {
+    const branches = dataJD.branches ?? [];
+    // Sibling staves are unique, as record construction requires (assertDataJD).
+    if (branches.length > 1 && !hasUniqKeys(<RuneDataJD[]><unknown>branches, true)) {
+      rtnErrs.push(["record.children.duplicate", {stave: dataJD.stave}]);
+    }
+    for (const [idx, childItem] of branches.entries()) {
       const entRef = rune.branchRefs[childItem.rune];
       if (rune.childIds?.indexOf(childItem.rune) === -1) {
         rtnErrs.push(["structure.child.not-allowed", {rune: rune.name, child: childItem.rune}]);

@@ -1,6 +1,6 @@
 {
   "name": "runetree",
-  "version": "0.9.5-beta.2",
+  "version": "0.9.5-beta.3",
   "description": "Portable JSON documents that describe and validate themselves",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -81,6 +81,7 @@
     "test:smoke:all": "npm-run-all build smoke:all smoke:publish",
     "test:distribution": "npm run test:package",
     "schema:copy": "node scripts/copy-schemas.mjs",
+    "version:set": "node scripts/set-version.mjs",
     "errors:rules": "node scripts/generate-error-rules.mjs",
     "errors:check": "node scripts/generate-error-rules.mjs --check",
     "lint": "eslint . --fix",

@@ -10,14 +10,7 @@ import {hasUniqKeys} from "../util/verify.js";
 import {isObjectOrFunction} from "../util/std-funcs.js";
 import {createValidError, ruleMessage} from "../util/error.js";
 
-/** Shape checks for RuneDataJD input (RuneData[STORAGE_ASSERT]): identity, rtInfo, branches, and field keys. */
-export function assertDataJD(inData: RuneDataJD) {
-  if (!isObjectOrFunction(inData)) {
-    throw createValidError("record.shape", undefined, "RuneData");
-  } else {
-    assertCoreSD(inData, "RuneData");
-  }
-
+function assertRecordInfo(inData: RuneDataJD): void {
   const info = inData.rtInfo;
   if (info !== undefined && !isInfo(info, true)) {
     // Compact metadata names must be valid keys; name that problem when it is the only one.
@@ -28,6 +21,24 @@ export function assertDataJD(inData: RuneDataJD) {
   } else if (info && info.name !== inData.stave) {
     throw createValidError("record.info.stave-mismatch", undefined, "RuneData");
   }
+}
+
+/**
+ * A record's own identity and metadata rules, shared by record construction (assertDataJD) and
+ * IRune.validateData: `stave` is a record stave and `rune` a structural id; when present, `rtInfo` is compact
+ * Info whose name is the record's stave (absence is not checked here).
+ */
+export function assertRecordOwnData(inData: RuneDataJD): void {
+  assertCoreSD(inData, "RuneData");
+  assertRecordInfo(inData);
+}
+
+/** Shape checks for RuneDataJD input (RuneData[STORAGE_ASSERT]): identity, rtInfo, branches, and field keys. */
+export function assertDataJD(inData: RuneDataJD) {
+  if (!isObjectOrFunction(inData)) {
+    throw createValidError("record.shape", undefined, "RuneData");
+  }
+  assertRecordOwnData(inData);
 
   if (inData.branches) {
     if (isArray(inData.branches)) {

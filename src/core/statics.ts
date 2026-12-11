@@ -73,7 +73,7 @@ export declare type RuneFieldType = typeof RuneFieldType[keyof typeof RuneFieldT
 export type ChildKeys = "named" | "indexed";
 
 // Fixed Static Const Values
-export const VERSION = "0.9.5-beta.2",
+export const VERSION = "0.9.5-beta.3",
   DEF_DESC = "def_desc",
   DEF_JSON = "runetree.rtj",
   RUNE_SET_SCHEMA = "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",

@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL("../", import.meta.url)), srcDir = path.join(
     "#validateStructure": "DATA_STRUCTURE"},
   // Rules raised indirectly (issue tuples and reasons) with the arguments their throw sites add.
   INDIRECT = {
-    "src/tree/structure.ts": {code: "DATA_STRUCTURE", extra: [], codeByPrefix: {"record.field.": "INVALID_JD"},
+    "src/tree/structure.ts": {code: "DATA_STRUCTURE", extra: [], codeByPrefix: {"record.field.": "INVALID_JD", "record.children.": "INVALID_JD"},
       extraByPrefix: {"record.field.": ["rune"]}},
     "src/core/restrict.ts": {code: "DATA_STRUCTURE", extra: ["rune", "child"]},
     "src/core/constraint-consistency.ts": {code: "INVALID_JD", extra: ["key"]}

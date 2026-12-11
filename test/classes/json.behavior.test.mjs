@@ -26,12 +26,13 @@ describe("RuneTree document lifecycle", () => {
     expect(() => new RuneTree(input)).toThrow(expect.objectContaining({
       name: "RuneTreeError", code: "invalid_jd",
       context: expect.objectContaining({jdType: "RuneTree", operation: "new"}),
+      // The document's structure check reports the duplicate sibling staves itself.
       cause: expect.objectContaining({
         code: "data_structure",
-        context: expect.objectContaining({jdType: "RuneTree", operation: "buildStruct"}),
+        context: expect.objectContaining({jdType: "RuneTree", rule: "record.structure"}),
         cause: expect.objectContaining({
-          code: "operation_illegal",
-          cause: expect.objectContaining({message: "[runetree] record.children.shape"})
+          code: "invalid_jd",
+          context: expect.objectContaining({rule: "record.children.duplicate", args: {stave: input.data[0].stave}})
         })
       })
     }));
