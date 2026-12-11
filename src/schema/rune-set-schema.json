@@ -1048,5 +1048,5 @@
       ]
     }
   },
-  "$comment": "Editable alpha RTJ v1 contract rtj-v1-2026-12-10; pending freeze. Shape/declaration validation does not replace semantic validation."
+  "$comment": "Frozen RTJ v1 contract rtj-v1-2026-12-12 (adopted candidate rtj-v1-2026-12-10). Shape/declaration validation does not replace semantic validation."
 }

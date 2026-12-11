@@ -90,10 +90,10 @@ Four separate identifiers apply to an RTJ file—keep them distinct when describ
 | --- | --- | --- |
 | Package version | `0.9.5-beta.2` | `runetree` npm package (`VERSION`). Identifies this implementation, not the format. |
 | Format version | `1` | JSON Schema resource `$comment` metadata. No `formatVersion` member exists in document data. |
-| Specification revision | `rtj-v1-2026-12-10` | Active editable alpha in `public-schemas`, pending freeze. |
+| Specification revision | `rtj-v1-2026-12-12` | Frozen in `public-schemas`; adopted candidate `rtj-v1-2026-12-10`. |
 | RuneSet version | Author-chosen integer | `runeSet.version`, compared by `versionPolicy`. Independent of package and format versions. |
 
-RTJ v1 remains editable alpha `rtj-v1-2026-12-10`, pending freeze. Prepared December 9 freeze claims were premature; no current freeze record or frozen inventory exists. The normative [release specification](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/specification.md), [contract manifest](https://github.com/runetree/public-schemas/blob/main/rtj/v1/contract.json), [revision record](https://github.com/runetree/public-schemas/blob/main/rtj/v1/revision.json), and [maintenance process](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/maintenance.md) live in `public-schemas`. Local revision metadata does not establish independent-language exchange or imply npm publication; see [Compatibility](../reference/compatibility.md#portability-and-qualified-implementations).
+RTJ v1 is frozen as `rtj-v1-2026-12-12`, adopting candidate `rtj-v1-2026-12-10` without semantic changes. The earlier prepared December 9 freeze claims never took effect. The normative [release specification](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/specification.md), [contract manifest](https://github.com/runetree/public-schemas/blob/main/rtj/v1/contract.json), [revision record](https://github.com/runetree/public-schemas/blob/main/rtj/v1/revision.json), and [maintenance process](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/maintenance.md) live in `public-schemas`. Local revision metadata does not establish independent-language exchange or imply npm publication; see [Compatibility](../reference/compatibility.md#portability-and-qualified-implementations).
 
 ## Defaults and canonical exports
 

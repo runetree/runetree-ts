@@ -35,9 +35,9 @@ For deliberate non-goals (no `null`, no foreign keys, no live RuneSet swapping, 
 
 RTJ is inspectable UTF-8 JSON carrying its own definition, so any conforming implementation can validate records without fetching a separate schema. That is a format capability, not proof that every JSON parser implements RTJ semantic validation.
 
-The active alpha revision and its not-assessed status for a new freeze are recorded in the [public-schemas manifest](https://github.com/runetree/public-schemas/blob/main/rtj/v1/contract.json) and [revision record](https://github.com/runetree/public-schemas/blob/main/rtj/v1/revision.json). No current freeze record exists. Prior reports retain their original artifact, case-set and hash applicability. No independent implementation in another language is qualified by these records. Future cross-language claims require identified implementation artifacts, processing profiles, exchanged fixtures, and recorded round-trip validation results in both directions.
+The frozen revision `rtj-v1-2026-12-12` and the qualification run that assessed it are recorded in the [public-schemas manifest](https://github.com/runetree/public-schemas/blob/main/rtj/v1/contract.json), [revision record](https://github.com/runetree/public-schemas/blob/main/rtj/v1/revision.json) and freeze record (`rtj/v1/freeze.json`). That evidence applies to its identified archive, fixtures and environment. Prior reports retain their original artifact, case-set and hash applicability. No independent implementation in another language is qualified by these records. Future cross-language claims require identified implementation artifacts, processing profiles, exchanged fixtures, and recorded round-trip validation results in both directions.
 
-Format and TypeScript API revisions are separate identities: the active v1 contract remains editable alpha pending freeze, while the TypeScript API is in beta. Optional transformation helpers remain deferred and are not part of core.
+Format and TypeScript API revisions are separate identities: the v1 contract is frozen as `rtj-v1-2026-12-12`, while the TypeScript API is in beta. Optional transformation helpers remain deferred and are not part of core.
 
 ## Reader/writer and identity compatibility
 
@@ -45,15 +45,15 @@ Format and TypeScript API revisions are separate identities: the active v1 contr
 | --- | --- |
 | Core package / `VERSION` | `0.9.5-beta.2` (unpublished candidate). Identifies the TypeScript package; planned npm tag changes are described in [Publishing](../releases/publishing.md). |
 | RTJ schema resource IDs | `https://schemas.runetree.dev/rtj/v1/runetree-schema.json` and `https://schemas.runetree.dev/rtj/v1/rune-set-schema.json`. No other schema IDs, aliases, or network fetches are accepted. |
-| RTJ format metadata | v1 editable alpha `rtj-v1-2026-12-10`, pending freeze, in [public-schemas](https://github.com/runetree/public-schemas); no `formatVersion` member is added to document data. |
-| Specification revision | `rtj-v1-2026-12-10` (active local alpha). |
+| RTJ format metadata | v1 frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`) in [public-schemas](https://github.com/runetree/public-schemas); no `formatVersion` member is added to document data. |
+| Specification revision | `rtj-v1-2026-12-12` (frozen; adopted candidate `rtj-v1-2026-12-10`). |
 | `runeSet.version` | Author-controlled schema version, independent of package and format versions. |
 
 Readers validate current rules within their configured processing budgets. There is no blanket forward-reading guarantee, and malformed or unsafe input has no promise of continued acceptance. Core export/reload preserves semantic content, not raw byte formatting (see [RTJ file format](../trees/rtj-format.md#what-a-save-preserves)).
 
 ## Versions, deprecation, and corrections
 
-- **API beta:** Public APIs and extension protocols are intended to stay stable through the `0.9.5` beta line; breaking changes before 1.0 remain possible and are listed in the CHANGELOG with migration steps. The code-first builder and its defaults version with `runetree-utils`. RTJ v1 acceptance is governed by the active alpha contract `rtj-v1-2026-12-10`, pending freeze. A future freeze and its maintenance/versioning requirements remain a separate decision. Pin exact versions (`--save-exact`) and keep representative saved files when evaluating upgrades.
+- **API beta:** Public APIs and extension protocols are intended to stay stable through the `0.9.5` beta line; breaking changes before 1.0 remain possible and are listed in the CHANGELOG with migration steps. The code-first builder and its defaults version with `runetree-utils`. RTJ v1 acceptance is governed by the frozen contract `rtj-v1-2026-12-12`; its bytes change only through the public-schemas maintenance process (errata or a new format version). Pin exact versions (`--save-exact`) and keep representative saved files when evaluating upgrades.
 - **Schema bytes:** The schema `$id` URLs (`https://schemas.runetree.dev/rtj/v1/…`) have not changed since `0.9.4-alpha.1`, but the current alpha schema bytes differ from those shipped in `0.9.4-alpha.1` (`runetree-schema.json` `26f5d0ef…`, `rune-set-schema.json` `b1adac51…`). Files saved by alpha.1 that rely on looser stave, key or uniqId patterns, on empty `constraint` objects or on a `constraint` for a `rune` or `stave` field are rejected, as are records of a `dataInfo: true` rune without `rtInfo`; ordinary alpha.1 files still load.
 - **Release notes:** [CHANGELOG.md](../../CHANGELOG.md) records changes to public signatures, accepted data, defaults, schema bytes, and extension behavior, along with migration steps.
 - **Correctness/security corrections:** Any change that rejects previously accepted input documents the affected APIs and operational impact.

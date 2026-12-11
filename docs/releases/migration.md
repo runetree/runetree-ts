@@ -108,7 +108,7 @@ The returned node preserves object identity across supported moves and reorders 
 
 ## File, metadata and error changes
 
-These changes follow the active RTJ v1 alpha contract `rtj-v1-2026-12-10`. Re-check representative saved files and any code that writes record metadata.
+These changes follow the RTJ v1 contract, frozen as `rtj-v1-2026-12-12` from candidate `rtj-v1-2026-12-10`. Re-check representative saved files and any code that writes record metadata.
 
 - **No constraints on `rune` and `stave` fields:** user fields of these system types accept no `constraint` (numeric, length, `enum` or `const`), like vectors. A RuneSet that declares one is rejected, by the RuneSet JSON Schema too. Declare `int32` or `str` when you need bounds or choices.
 - **Record metadata is required in files:** every stored record of a rune with `dataInfo: true` must carry `rtInfo`. Portable readers reject a record without it (`record.info.required`) and no longer create metadata while reading. Hand-written or generated files must include it; `createInfoJD(stave, true)` builds valid record metadata. Constructors and editing APIs still create it.

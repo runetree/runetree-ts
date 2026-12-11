@@ -10,7 +10,9 @@ import {digest} from "./qualify-matrix-core.mjs";
 import {runWithDeadline} from "./qualify-deadline.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const OPTIONS = ["--rtj-root", "--artifact", "--sha256", "--fixtures-manifest", "--fixtures-sha256", "--out"];
+const OPTIONS = ["--rtj-root", "--artifact", "--sha256", "--fixtures-manifest", "--fixtures-sha256", "--out", "--freeze-evidence", "--frozen-on"];
+// The adopted candidate files a freeze pins (public-schemas scripts/update-contract.py ADOPTED_FILES).
+export const ADOPTED_FILES = ["rtj/v1/runetree-schema.json", "rtj/v1/rune-set-schema.json", "spec/rtj/v1/candidate.md", "spec/rtj/v1/conformance.md"];
 // Implementation audits; fixture-content checks (sample data) run in public-schemas itself.
 export const AUDITS = ["eligibility-audit", "feature-examples", "registration"].map(name => `qualification/examples/${name}.test.mjs`);
 
@@ -23,12 +25,56 @@ export function parseOptions(argv) {
   }
   for (const key of ["--artifact", "--sha256", "--fixtures-sha256", "--out"]) assert.ok(options[key], `Supply ${key}`);
   for (const key of ["--sha256", "--fixtures-sha256"]) assert.match(options[key], /^[a-f0-9]{64}$/);
+  assert.ok(!options["--freeze-evidence"] === !options["--frozen-on"], "--freeze-evidence and --frozen-on go together");
+  if (options["--frozen-on"]) assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(options["--frozen-on"])
+    && new Date(options["--frozen-on"] + "T00:00:00Z").toISOString().startsWith(options["--frozen-on"]), "--frozen-on must be a real YYYY-MM-DD date");
   options["--rtj-root"] = path.resolve(options["--rtj-root"] ?? defaultRtjRoot());
   options["--fixtures-manifest"] = path.resolve(options["--fixtures-manifest"] ?? defaultFixturesManifest(options["--rtj-root"]));
   return options;
 }
 
 const hashes = files => Object.fromEntries(files.map(file => [file, digest(readFileSync(file))]));
+const encode = value => JSON.stringify(value, null, 2) + "\n";
+
+/**
+ * Freeze evidence in the public-schemas FREEZE-TOOLING.md format, from one passed bounded run. Only the neutral checks
+ * count: every fixture case, plus load validation and load/export/reload of every example. The run's implementation
+ * regressions and audits must also have passed; their failures would be counted as auditFailures.
+ */
+export function freezeEvidence({tests, cases, examples, fixturesId, alphaRevision, adoptedHashes, artifact, environment, frozenOn}) {
+  const assertions = (tests?.testResults ?? []).flatMap(file => file.assertionResults ?? []);
+  const neutral = [...cases.map(entry => ({id: "case:" + entry.id, title: "baseline :: " + entry.id, kind: "case"})),
+    ...examples.flatMap(example => ["load validation", "load, navigate and export/reload"].map(name =>
+      ({id: `example:${example.path} :: ${name}`, title: `${example.path} :: ${name}`, kind: "example"})))];
+  // A registered title is the check title, optionally followed by " :: <target>" (the round-trip action's whole-document target).
+  const matched = new Set();
+  for (const check of neutral) {
+    const rows = assertions.filter(row => row.title === check.title || row.title.startsWith(check.title + " :: "));
+    check.row = rows.length === 1 ? rows[0] : undefined; check.duplicate = rows.length > 1;
+    rows.forEach(row => matched.add(row));
+  }
+  const status = check => check.duplicate ? "duplicate" : check.row?.status ?? "unexecuted";
+  const failing = kind => neutral.filter(check => check.kind === kind && !["passed", "unexecuted"].includes(status(check))).length;
+  const executed = neutral.filter(check => status(check) !== "unexecuted");
+  const run = {fixtures: fixturesId, checksPath: "checks.json", checksSha256: "", reportPath: "report.json", reportSha256: "",
+    profile: "runetree-ts bounded run; neutral subset: fixture cases and example load/export/reload; archive default processing limits",
+    environment, scope: "full", fullRun: true, exclusionsCountAsPassed: false,
+    expected: neutral.length, completed: executed.length, passed: neutral.filter(check => status(check) === "passed").length,
+    caseFailures: failing("case"), exampleFailures: failing("example"),
+    auditFailures: assertions.filter(row => !matched.has(row) && row.status !== "passed").length,
+    failed: failing("case") + failing("example"), refused: 0, unsupported: 0, excluded: 0, unexecuted: neutral.length - executed.length};
+  const checks = encode({fixtures: fixturesId, checks: neutral.map(check => check.id)});
+  run.checksSha256 = digest(checks);
+  const {reportPath, reportSha256, ...runInReport} = run;
+  const report = encode({artifact, contractFiles: adoptedHashes, run: runInReport, results: neutral.map(check => ({id: check.id, status: status(check)}))});
+  run.reportSha256 = digest(report);
+  const limitations = [`One environment: ${environment}. Other platforms, Node.js versions and browser runtimes are not covered by this evidence.`,
+    "One implementation: the TypeScript runetree archive named here. No independent implementation or cross-language exchange is assessed.",
+    "Processing profile: the archive's default processing limits."];
+  const assessment = {contractFiles: adoptedHashes, limitations, artifact, run};
+  const request = encode({frozenOn, adoptedCandidate: {revision: alphaRevision, files: adoptedHashes}, assessment});
+  return {checks, report, request, run};
+}
 
 export async function runBounded(argv) {
   const started = performance.now();
@@ -79,6 +125,23 @@ export async function runBounded(argv) {
     contractRevision: selection.manifest.contractRevision, contractFiles: contract, durationMs: Math.round(performance.now() - started), deadlineMs: 90000, stage,
     expected, audits: auditResults.map((suite, index) => ({file: AUDITS[index], tests: suite?.assertionResults?.length ?? 0})), inputsUnchanged, rawReport: path.join(stage, "tests.json"),
     passed: result.code === 0 && !result.timedOut && inputsUnchanged && tests?.success === true && complete && tests.numTotalTests > 0 && tests.numPassedTests === tests.numTotalTests, total: tests?.numTotalTests ?? 0, failed: tests?.numFailedTests ?? null, timedOut: result.timedOut};
+  if (options["--freeze-evidence"]) {
+    const directory = path.resolve(options["--freeze-evidence"]);
+    if (report.passed) {
+      const cases = JSON.parse(readFileSync(path.join(selection.root, "cases.json"), "utf8")).cases;
+      const revision = JSON.parse(readFileSync(path.join(rtjRoot, "rtj/v1/revision.json"), "utf8"));
+      assert.equal(revision.status, "local-alpha", "Freeze evidence needs the alpha contract that is about to be frozen");
+      const adoptedHashes = Object.fromEntries(ADOPTED_FILES.map(name => [name, digest(readFileSync(path.join(rtjRoot, name)))]));
+      const artifact = {name: "runetree", version: job.packageVersion, path: path.relative(directory, archive).replaceAll("\\", "/"), sha256: options["--sha256"]};
+      const evidence = freezeEvidence({tests, cases, examples: selection.examples, fixturesId: selection.manifest.id, alphaRevision: revision.revision,
+        adoptedHashes, artifact, environment: `${process.platform}-${process.arch}, Node.js ${process.version}`, frozenOn: options["--frozen-on"]});
+      assert.ok(evidence.run.passed === evidence.run.expected && evidence.run.auditFailures === 0, "Passed run did not yield complete evidence");
+      mkdirSync(directory);
+      for (const [name, data] of [["checks.json", evidence.checks], ["report.json", evidence.report], ["freeze-request.json", evidence.request]])
+        writeFileSync(path.join(directory, name), data, {flag: "wx"});
+      report.freezeEvidence = {directory, request: path.join(directory, "freeze-request.json"), checks: evidence.run.expected};
+    } else report.freezeEvidence = {directory, written: false, reason: "The run did not pass; no freeze evidence is written."};
+  }
   mkdirSync(path.dirname(output), {recursive: true}); writeFileSync(output, JSON.stringify(report, null, 2) + "\n", {flag: "wx"});
   console.log(JSON.stringify(report, null, 2));
   if (!report.passed) {console.error(result.stderr, result.stdout); process.exitCode = 1;}
@@ -88,6 +151,7 @@ export async function runBounded(argv) {
 export async function main(argv = process.argv.slice(2)) {
   const options = parseOptions(argv), output = path.resolve(options["--out"]);
   assert.ok(!existsSync(output), "Use a new report path");
+  if (options["--freeze-evidence"]) assert.ok(!existsSync(path.resolve(options["--freeze-evidence"])), "Use a new --freeze-evidence directory");
   const result = await runWithDeadline(process.execPath, [fileURLToPath(import.meta.url), "--internal-worker", ...argv], {cwd: root});
   if (result.timedOut || result.error || !existsSync(output)) {
     const report = {profile: "bounded-regression", passed: false, timedOut: result.timedOut, deadlineMs: 90000, durationMs: result.durationMs, error: result.error ?? "Worker did not complete", stderr: result.stderr};

@@ -11,7 +11,7 @@
 
 RuneTree pairs a human-readable, self-describing JSON file format with a live, continuously validated tree runtime—with **zero runtime dependencies**. Define your document schema once, mutate records safely in memory with atomic rollback, and save or reopen `.rtj` files that carry their rules alongside their data.
 
-> **Unpublished API beta candidate (`0.9.5-beta.2`):** TypeScript APIs may still change before 1.0, with migration steps in the CHANGELOG, while the **RTJ v1 file contract** remains editable alpha `rtj-v1-2026-12-10`, pending freeze. See [Publishing](docs/releases/publishing.md) for install pinning and [Migration notes](docs/releases/migration.md) for changes since `0.9.4-alpha.1` (including the builder's move to `runetree-utils/builder`).
+> **Unpublished API beta candidate (`0.9.5-beta.2`):** TypeScript APIs may still change before 1.0, with migration steps in the CHANGELOG, while the **RTJ v1 file contract** is frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`). See [Publishing](docs/releases/publishing.md) for install pinning and [Migration notes](docs/releases/migration.md) for changes since `0.9.4-alpha.1` (including the builder's move to `runetree-utils/builder`).
 
 ---
 

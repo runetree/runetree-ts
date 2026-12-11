@@ -2,7 +2,7 @@
 
 Condensed orientation for agents that use or modify `runetree` (TypeScript core, unpublished `0.9.5-beta.2` candidate, API beta; APIs may still change before 1.0). For detail, follow the links to `README.md` and `docs/`. This page does not replace them.
 
-The active RTJ v1 file contract is the editable alpha `rtj-v1-2026-12-10` in `public-schemas`, pending freeze independently of the API. Prepared December 9 freeze claims were premature. The current manifest/revision record remains not assessed for a new freeze; no current freeze record exists. Coordinate alpha corrections, refresh inventories explicitly, and preserve historical artifact and qualification evidence. A future freeze requires separate instructions and final assessment; it does not authorize commits, tags, pushes or publication.
+The RTJ v1 file contract is frozen as `rtj-v1-2026-12-12` in `public-schemas` (adopted candidate `rtj-v1-2026-12-10`), independently of the API. Its freeze record pins the qualification evidence. Frozen bytes are never rewritten in place: a contract issue becomes an erratum or a new format version under the public-schemas maintenance policy, never a quiet library change. Preserve historical artifact and qualification evidence. None of this authorizes commits, tags, pushes or publication.
 
 RuneTree is a zero-dependency library for **self-describing, schema-enforced JSON documents** (`.rtj`). A document carries its schema (the RuneSet) alongside its records. The live tree validates every edit, and portable loaders check untrusted files before and after parsing. ESM, Node `>= 22.13`.
 

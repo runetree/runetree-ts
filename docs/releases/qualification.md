@@ -57,7 +57,7 @@ Build protocol: Vite 8.3.8, Rolldown 1.2.19, Oxc minification, ES2022, no source
 
 ## Conformance fixtures and reproduction
 
-The RTJ v1 conformance fixtures live in the adjacent `public-schemas/conformance/fixtures/rtj/v1/` (323 cases and 51 examples for `rtj-v1-2026-12-10`); start at `public-schemas/conformance/README.md`. `npm run fixtures:check` runs `public-schemas/scripts/check-fixtures.py`, which checks the fixture inventory, hashes and contract references without executing cases. Qualification runs against the fixtures are separate and excluded from the commands below. This record's `0.9.4-alpha.2` results used the earlier 280-case set, which has since been removed.
+The RTJ v1 conformance fixtures live in the adjacent `public-schemas/conformance/fixtures/rtj/v1/` (323 cases and 51 examples for `rtj-v1-2026-12-10`, the candidate adopted by the frozen `rtj-v1-2026-12-12`); start at `public-schemas/conformance/README.md`. `npm run fixtures:check` runs `public-schemas/scripts/check-fixtures.py`, which checks the fixture inventory, hashes and contract references without executing cases. Qualification runs against the fixtures are separate and excluded from the commands below. This record's `0.9.4-alpha.2` results used the earlier 280-case set, which has since been removed.
 
 Reproduce archive qualification:
 

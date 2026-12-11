@@ -1,0 +1,1737 @@
+{
+  "artifact": {
+    "name": "runetree",
+    "version": "0.9.5-beta.2",
+    "path": "../../../../_tarballs/freeze-rtj-v1-2026-12-12/runetree-0.9.5-beta.2.tgz",
+    "sha256": "f92014088fc4b419a2465ee11b8d7ad815849a7bbb915fb7cfa3a2e68c062f25"
+  },
+  "contractFiles": {
+    "rtj/v1/runetree-schema.json": "dcdd8a75c676ef0593df7ddaaed06cae6c8a73452bebfb0e876530b244f104e2",
+    "rtj/v1/rune-set-schema.json": "b4aa710c89dd5faa0ba15022ec2d21022cc950b49b1c9b9a2c461406cede5ab6",
+    "spec/rtj/v1/candidate.md": "d837954c16d5a9db7cefd2aa621738715eb2143e0c68a1020ec4488bc0ecc4ba",
+    "spec/rtj/v1/conformance.md": "316deb0b407162bbc10c2473585df1bafd15c0e58f3495414043722760f6ebd5"
+  },
+  "run": {
+    "fixtures": "rtj-v1-fixtures",
+    "checksPath": "checks.json",
+    "checksSha256": "4cbb5caa4470cbbef26c8ddff00478cf0a0af067a8db37056f0055c09047d8c9",
+    "profile": "runetree-ts bounded run; neutral subset: fixture cases and example load/export/reload; archive default processing limits",
+    "environment": "win32-x64, Node.js v24.16.0",
+    "scope": "full",
+    "fullRun": true,
+    "exclusionsCountAsPassed": false,
+    "expected": 425,
+    "completed": 425,
+    "passed": 425,
+    "caseFailures": 0,
+    "exampleFailures": 0,
+    "auditFailures": 0,
+    "failed": 0,
+    "refused": 0,
+    "unsupported": 0,
+    "excluded": 0,
+    "unexecuted": 0
+  },
+  "results": [
+    {
+      "id": "case:current.parse.valid",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.parse.duplicate",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.parse.trailing-comma",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.parse.unpaired-surrogate",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.parse.invalid-utf8",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.schema.document-valid",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.schema.document-missing-data",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.schema.rune-set-valid",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.schema.rune-set-null-fields",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.semantic.minimal",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.semantic.unknown-id",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.semantic.nil-metadata",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.semantic.missing-field-reference",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.semantic.inheritance-cycle",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.semantic.missing-required-root",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.decimal-exact",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.decimal-inexact",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.subnormal",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.exclusive-endpoint",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.unicode-supplementary",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.unicode-combining",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.leap-day",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.non-leap-century",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.timestamp-endpoint",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.timestamp-outside",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.uuid-v4",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.uuid-wrong-version",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.base64url-canonical",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.base64url-tail-bits",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.hex-even",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.hex-odd",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.vector-width",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.vector-wrong-width",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.safe-integer-array",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.unsafe-integer-array",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.binary64-overflow",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.binary64-underflow",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.value.binary64-rounded",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.round-trip.language-and-order",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.processing.at-record-limit",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.processing.over-record-limit",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-0-0-named",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-0-0-indexed",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-0-1-named",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-0-1-indexed",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-1-0-named",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-1-0-indexed",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-1-1-named",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.preset-1-1-indexed",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.defaults-normalize",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.obsolete-rule",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.root-minimum",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.root-maximum",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.invalid-bounds",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.required-descendant",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.optional-ancestor",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.each-parent-counts",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.delete-required-child",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.delete-optional-ancestor",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.inheritance-local-counts",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.inherited-required-field",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.unused-mandatory-cycle",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mandatory-cycle-rejected",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.optional-recursion",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.indexed-contiguous",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.indexed-gap",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.indexed-multiple-types",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.nested-indexed",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.stave",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.rune",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.numb",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.bool",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.str",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-bool",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-num",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.vec3",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.vec4",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.uint32",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.safe-int",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.enum-int",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-str",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-str",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-bool",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-num",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.date",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.uuid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.vec2",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.timestamp-ms",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.int32",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-safe-int",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-safe-int",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.base64url",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.hex",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.removed-unused",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-num-members",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-num-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-num-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-num-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-safe-int-members",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-safe-int-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-safe-int-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-safe-int-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-str-members",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-str-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-str-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-str-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-num-members",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-num-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-num-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-num-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-safe-int-members",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-safe-int-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-safe-int-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-safe-int-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-str-members",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-str-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-str-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-str-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.ary-bool-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.obj-bool-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec2-empty-constraint",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec2-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec2-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec2-count",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec2-unique",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec3-empty-constraint",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec3-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec3-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec3-count",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec3-unique",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec4-empty-constraint",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec4-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec4-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec4-count",
+      "status": "passed"
+    },
+    {
+      "id": "case:collections.vec4-unique",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.only-required-root",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.only-round-trip",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.only-nonempty",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.only-missing-data",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.ordinary-required-root",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.extraction",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.extraction-invalid-data",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.instantiate-valid",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.instantiate-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.instantiate-missing-field",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.byte-budget",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.string-budget",
+      "status": "passed"
+    },
+    {
+      "id": "case:processing.maxdepth",
+      "status": "passed"
+    },
+    {
+      "id": "case:processing.maxvaluenodes",
+      "status": "passed"
+    },
+    {
+      "id": "case:processing.maxstringcodeunits",
+      "status": "passed"
+    },
+    {
+      "id": "case:processing.maxtotalstringcodeunits",
+      "status": "passed"
+    },
+    {
+      "id": "case:processing.collection-budget",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.detached-export",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.parse.valid",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.parse.duplicate",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.parse.trailing-comma",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.parse.unpaired-surrogate",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.parse.invalid-utf8",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.structure.obsolete-rule",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.vocabulary.removed-unused",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.ary-num-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.ary-num-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.ary-safe-int-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.ary-safe-int-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.ary-str-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.ary-str-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.obj-num-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.obj-num-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.obj-safe-int-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.obj-safe-int-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.obj-str-nonmember",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.obj-str-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.ary-bool-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.obj-bool-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec2-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec2-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec2-count",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec2-unique",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec3-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec3-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec3-count",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec3-unique",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec4-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec4-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec4-count",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.collections.vec4-unique",
+      "status": "passed"
+    },
+    {
+      "id": "case:shape.empty-required-data",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.stave-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.rune-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.numb-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.bool-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.str-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-bool-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-num-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.vec3-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.vec4-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.uint32-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.safe-int-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.enum-int-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-str-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-str-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-bool-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-num-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.date-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.uuid-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.vec2-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.timestamp-ms-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.int32-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.ary-safe-int-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.obj-safe-int-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.base64url-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:vocabulary.hex-invalid",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.unused-vector-constraint",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.unused-collection-constraint",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.unused-boolean-constraint",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.embedded-identity",
+      "status": "passed"
+    },
+    {
+      "id": "case:schema.empty-extraction",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.inheritance-local-childkeys",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-rounded",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-negative",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-underflow",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-remainder",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-fractional-value",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-fractional-divisor",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-zero-divisor",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-negative-divisor",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-safe-boundary",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-unsafe-divisor",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-unsafe-value",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.integer-rounded",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.integer-fractional",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.integer-unsafe",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.timestamp-rounded-endpoint",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.timestamp-outside-endpoint",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.parse.bom-none",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.reconciled.parse.bom-none",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.parse.bom-one",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.reconciled.parse.bom-one",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.parse.bom-two",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.reconciled.parse.bom-two",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.parse.bom-after-whitespace",
+      "status": "passed"
+    },
+    {
+      "id": "case:runtime.reconciled.parse.bom-after-whitespace",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.value.multiple-subnormal",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.schema.multiple-divisor-decimal",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.schema.multiple-divisor-large-positive",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.schema.multiple-divisor-zero",
+      "status": "passed"
+    },
+    {
+      "id": "case:reconciled.schema.multiple-divisor-negative",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.multiple-rounded",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.multiple-negative",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.multiple-underflow",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.multiple-fractional-divisor",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.multiple-safe-boundary",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.integer-rounded",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.timestamp-rounded-endpoint",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.bom-none",
+      "status": "passed"
+    },
+    {
+      "id": "case:stored.bom-one",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-order",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-empty-declaration",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-duplicate-declaration",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-wrong-parent",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-gap",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-counts",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-missing-required",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-optional-recursion",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.mixed-required-cycle",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.indexed-token-portable",
+      "status": "passed"
+    },
+    {
+      "id": "case:structure.named-token-portable",
+      "status": "passed"
+    },
+    {
+      "id": "case:identity.reject.old-document",
+      "status": "passed"
+    },
+    {
+      "id": "case:identity.reject.old-rune-set",
+      "status": "passed"
+    },
+    {
+      "id": "case:identity.reject.old-both",
+      "status": "passed"
+    },
+    {
+      "id": "case:identity.reject.unknown-document",
+      "status": "passed"
+    },
+    {
+      "id": "case:identity.reject.unknown-rune-set",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.lower",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.upper",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.nil",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.v4",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.variant",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.newline",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.non-string",
+      "status": "passed"
+    },
+    {
+      "id": "case:uuid-v7.core092.legacy-uuid",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.names.fields",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.names.entity",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.names.unusable-field",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.version.above-uint32",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.version.above-uint32-schema",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.version.max-safe",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.version.max-safe-schema",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.version.unsafe",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.version.unsafe-schema",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.integer-gap",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.hex-length",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.base64url-length",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.unique-booleans",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.unique-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.enum-type",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.enum-bounds",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.declarations.enum-member",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.multiple-of.tiny-rounded",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.multiple-of.tiny-divisor",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.multiple-of.unsafe-scaled",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.canonical.noops-and-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.rune-minimum",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.rune-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.rune-multiple-of",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.stave-length",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.stave-enum",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.stave-const",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.unconstrained",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.rune-schema",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.system-types.stave-schema",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.required-missing",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.required-missing-nested",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.required-present",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.local-to-rune",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.untracked-optional",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.all-zero-record",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.schema-only-tracked",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.record-metadata.reserved-name-schema",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.fields.system-ids-ignored",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.fields.system-id-duplicate",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.numeric.binary64-empty-open-interval",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.numeric.binary64-adjacent-closed",
+      "status": "passed"
+    },
+    {
+      "id": "case:current.indexing.literal-under-named",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/advertisingCampaign.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/advertisingCampaign.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/animalShelterIntake.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/animalShelterIntake.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/aquacultureFacility.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/aquacultureFacility.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/auctionLot.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/auctionLot.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/blogPost.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/blogPost.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/bookCatalog.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/bookCatalog.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/breweryBatch.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/breweryBatch.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/carbonEmissionsInventory.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/carbonEmissionsInventory.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/customsDeclaration.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/customsDeclaration.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/dataCenterRack.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/dataCenterRack.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/dentalTreatmentPlan.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/dentalTreatmentPlan.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/digitalCertificate.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/digitalCertificate.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/ecommerceOrder.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/ecommerceOrder.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/electionBallot.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/electionBallot.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/electricalCircuit.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/electricalCircuit.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/eventSeatingPlan.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/eventSeatingPlan.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/fireInspection.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/fireInspection.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/gameCharacterRoster.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/gameCharacterRoster.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/gameSceneGraph.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/gameSceneGraph.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/geologicalSurvey.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/geologicalSurvey.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/hotelReservation.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/hotelReservation.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/indexedReadingQueue.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/indexedReadingQueue.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/investmentPortfolio.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/investmentPortfolio.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/manufacturingPartsList.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/manufacturingPartsList.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/maritimeVessel.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/maritimeVessel.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/medicalRecord.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/medicalRecord.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/miningOperation.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/miningOperation.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/musicPlaylist.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/musicPlaylist.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/patentApplication.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/patentApplication.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/podcastSeries.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/podcastSeries.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/productRecall.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/productRecall.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/projectWorkspace.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/projectWorkspace.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/railwayNetwork.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/railwayNetwork.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/realEstateListing.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/realEstateListing.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/recipeBook.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/recipeBook.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/renewableEnergyInstallation.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/renewableEnergyInstallation.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/restaurantMenu.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/restaurantMenu.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/robotMission.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/robotMission.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/runeStructures.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/runeStructures.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/salesCrm.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/salesCrm.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/schoolCourse.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/schoolCourse.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/sensorCapture.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/sensorCapture.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/shipment.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/shipment.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/softwareDependencyGraph.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/softwareDependencyGraph.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/spaceMission.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/spaceMission.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/studioPlanning.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/studioPlanning.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/trademarkRegistry.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/trademarkRegistry.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/translationProject.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/translationProject.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/waterUtilitySystem.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/waterUtilitySystem.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/weatherStation.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/weatherStation.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/wildlifeObservation.rtj :: load validation",
+      "status": "passed"
+    },
+    {
+      "id": "example:examples/wildlifeObservation.rtj :: load, navigate and export/reload",
+      "status": "passed"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "frozenOn": "2026-12-10",
+  "adoptedCandidate": {
+    "revision": "rtj-v1-2026-12-10",
+    "files": {
+      "rtj/v1/runetree-schema.json": "dcdd8a75c676ef0593df7ddaaed06cae6c8a73452bebfb0e876530b244f104e2",
+      "rtj/v1/rune-set-schema.json": "b4aa710c89dd5faa0ba15022ec2d21022cc950b49b1c9b9a2c461406cede5ab6",
+      "spec/rtj/v1/candidate.md": "d837954c16d5a9db7cefd2aa621738715eb2143e0c68a1020ec4488bc0ecc4ba",
+      "spec/rtj/v1/conformance.md": "316deb0b407162bbc10c2473585df1bafd15c0e58f3495414043722760f6ebd5"
+    }
+  },
+  "assessment": {
+    "contractFiles": {
+      "rtj/v1/runetree-schema.json": "dcdd8a75c676ef0593df7ddaaed06cae6c8a73452bebfb0e876530b244f104e2",
+      "rtj/v1/rune-set-schema.json": "b4aa710c89dd5faa0ba15022ec2d21022cc950b49b1c9b9a2c461406cede5ab6",
+      "spec/rtj/v1/candidate.md": "d837954c16d5a9db7cefd2aa621738715eb2143e0c68a1020ec4488bc0ecc4ba",
+      "spec/rtj/v1/conformance.md": "316deb0b407162bbc10c2473585df1bafd15c0e58f3495414043722760f6ebd5"
+    },
+    "limitations": [
+      "One environment: win32-x64, Node.js v24.16.0. Other platforms, Node.js versions and browser runtimes are not covered by this evidence.",
+      "One implementation: the TypeScript runetree archive named here. No independent implementation or cross-language exchange is assessed.",
+      "Processing profile: the archive's default processing limits."
+    ],
+    "artifact": {
+      "name": "runetree",
+      "version": "0.9.5-beta.2",
+      "path": "../../../../_tarballs/freeze-rtj-v1-2026-12-12/runetree-0.9.5-beta.2.tgz",
+      "sha256": "f92014088fc4b419a2465ee11b8d7ad815849a7bbb915fb7cfa3a2e68c062f25"
+    },
+    "run": {
+      "fixtures": "rtj-v1-fixtures",
+      "checksPath": "checks.json",
+      "checksSha256": "4cbb5caa4470cbbef26c8ddff00478cf0a0af067a8db37056f0055c09047d8c9",
+      "reportPath": "report.json",
+      "reportSha256": "2e85cd8adc1018da53766010b3aa0470a273cea960de56395da8d2505d9d14e4",
+      "profile": "runetree-ts bounded run; neutral subset: fixture cases and example load/export/reload; archive default processing limits",
+      "environment": "win32-x64, Node.js v24.16.0",
+      "scope": "full",
+      "fullRun": true,
+      "exclusionsCountAsPassed": false,
+      "expected": 425,
+      "completed": 425,
+      "passed": 425,
+      "caseFailures": 0,
+      "exampleFailures": 0,
+      "auditFailures": 0,
+      "failed": 0,
+      "refused": 0,
+      "unsupported": 0,
+      "excluded": 0,
+      "unexecuted": 0
+    }
+  }
+}
