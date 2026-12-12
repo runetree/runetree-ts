@@ -41,7 +41,8 @@ $headCommit = & git -C $repo rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Cannot read repository HEAD' }
 if ($headCommit.Trim() -ne $identity.commit) { throw 'ZIP belongs to a different commit. Download the artifact for the current qualified commit.' }
 
-$uri = 'https://api.github.com/repos/runetree/runetree-ts/actions/workflows/release.yml/runs?head_sha=' + $identity.commit + '&status=success&per_page=100'
+# GitHub's head_sha filter does not match SHA-256 commit IDs, so list recent successful runs and match locally.
+$uri = 'https://api.github.com/repos/runetree/runetree-ts/actions/workflows/release.yml/runs?status=success&per_page=100'
 $runs = Invoke-RestMethod -Uri $uri -Headers @{ 'User-Agent' = 'RuneTree-release-verification' }
 if (@($runs.workflow_runs | Where-Object { $_.head_sha -eq $identity.commit -and $_.conclusion -eq 'success' }).Count -eq 0) {
     throw 'No successful npm release workflow exists for this commit. Do not publish this artifact yet.'
