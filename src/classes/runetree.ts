@@ -98,7 +98,8 @@ import {childTreeDepth, isInfo, isInfoName, isRuneStoreValue} from "../core/vali
 import {asStoredRuneValidator, type IRune, type IRuneData, type IRuneSet, type IRuneTree} from "./class-interfaces.js";
 import {finalizeRuneSet, normalizeRuneSetInput, RuneSet, StoredRuneSet} from "./rune-set.js";
 import {RuneData, StoredRuneData, validateDelete} from "./data.js";
-import {createExpectedDocument, hasExpectOptions, withoutUnsetExpectOptions, type RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
+import {createExpectedDocument, hasExpectOptions, withoutUnsetExpectOptions, type RuneTreeExpectOptions}
+  from "../runeset/rune-set-expect.js";
 import type {RuneModel, TypedRuneSet, TypedRuneTree, TypedRuneData, RuneKey, RootRuneKey,
   RuneRecordInput, InputRuneKey, ExactRuneInput, RuneRecordPatch, TypedRuneTreeDraft,
   TypedRuneTreeCommitBatch} from "../runeset/typed-model.js";

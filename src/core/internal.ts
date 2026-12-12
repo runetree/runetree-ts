@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
-
+import type {RuneData} from "../classes/data.js";
 import {hasOwn} from "./aliases.js";
 // Note: This file is deliberately not exported from index.js
 // This contains internal TypeScript definitions that are only used via local reference and sparingly
@@ -86,13 +86,13 @@ export function hasStorageSnapshot(target: unknown): boolean {
     && typeof (<Record<PropertyKey, unknown>>target)[STORAGE_SNAPSHOT] === "function";
 }
 
-let readChildList: (node: object) => readonly object[] | undefined = () => undefined;
+let readChildList: (node: RuneData) => readonly RuneData[] | undefined = () => undefined;
 /** Bound once by RuneData. Hot internal paths read the live child list without the INTERNAL_CHILDREN copy. */
-export function bindChildList(reader: (node: object) => readonly object[] | undefined): void {
+export function bindChildList(reader: (node: RuneData) => readonly RuneData[] | undefined): void {
   readChildList = reader;
 }
 /** Read-only live child list; internal callers must not hold it across a write. Never part of a package entry. */
-export function liveChildList<T>(node: object): readonly T[] | undefined {
+export function liveChildList<T>(node: RuneData): readonly T[] | undefined {
   return <readonly T[] | undefined>readChildList(node);
 }
 
