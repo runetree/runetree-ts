@@ -215,6 +215,7 @@ Each rule below has an anchor made from its ID with dots replaced by hyphens, fo
 | <a id="options-document-properties"></a>`options.document.properties` | `config_error` | `allowed` |
 | <a id="options-expect-mode"></a>`options.expect-mode` | `config_error` | — |
 | <a id="options-expect-json"></a>`options.expect.json` | `config_error` | — |
+| <a id="options-expect-required"></a>`options.expect.required` | `config_error` | — |
 | <a id="options-expect-runeset"></a>`options.expect.runeset` | `config_error` | — |
 | <a id="options-limits-range"></a>`options.limits.range` | `config_error` | `name` |
 | <a id="options-limits-shape"></a>`options.limits.shape` | `config_error` | — |
@@ -224,6 +225,8 @@ Each rule below has an anchor made from its ID with dots replaced by hyphens, fo
 | <a id="options-resolved-rules"></a>`options.resolved-rules` | `invalid_jd` | — |
 | <a id="options-schema"></a>`options.schema` | `config_error` | `allowed` |
 | <a id="options-version-policy"></a>`options.version-policy` | `config_error` | — |
+| <a id="options-version-policy-failed"></a>`options.version-policy.failed` | `config_error` | — |
+| <a id="options-version-policy-result"></a>`options.version-policy.result` | `config_error` | — |
 
 <a id="area-path"></a>
 
@@ -443,6 +446,7 @@ Each rule below has an anchor made from its ID with dots replaced by hyphens, fo
 | <a id="structure-parent-child"></a>`structure.parent.child` | `data_structure` | `parent`, `rune` |
 | <a id="structure-parent-not-allowed"></a>`structure.parent.not-allowed` | `data_structure` | `rune`, `parent` |
 | <a id="structure-parent-required"></a>`structure.parent.required` | `data_structure` | `rune` |
+| <a id="structure-parent-unknown"></a>`structure.parent.unknown` | `data_structure` | `rune`, `parent` |
 | <a id="structure-runeset-unavailable"></a>`structure.runeset.unavailable` | `data_structure` | `rune` |
 
 <a id="area-tree"></a>
@@ -462,7 +466,7 @@ Each rule below has an anchor made from its ID with dots replaced by hyphens, fo
 | <a id="tree-rename-duplicate"></a>`tree.rename.duplicate` | `duplicate_key` | `key` |
 | <a id="tree-rename-indexed"></a>`tree.rename.indexed` | `operation_illegal` | — |
 | <a id="tree-rename-key"></a>`tree.rename.key` | `operation_illegal` | — |
-| <a id="tree-reorder-index"></a>`tree.reorder.index` | `operation_failed` | — |
+| <a id="tree-reorder-index"></a>`tree.reorder.index` | `operation_illegal` | `max` |
 | <a id="tree-root-delete-structure"></a>`tree.root.delete-structure` | `data_structure` | — |
 | <a id="tree-root-structure"></a>`tree.root.structure` | `data_structure` | — |
 | <a id="tree-structure-prepare"></a>`tree.structure.prepare` | `data_structure` | `operation` |

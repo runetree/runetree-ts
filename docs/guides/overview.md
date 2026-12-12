@@ -22,6 +22,7 @@ RuneTree leaves these features out on purpose. They are not missing pieces plann
 - **No `null` values.** A field either holds a valid value or is absent. Use an optional field and leave it out instead of storing `null`. See [Presence and absence](../runesets/fields.md#presence-and-processing-limits).
 - **No automatic links between records.** If a field holds an ID or path that points to another record, RuneTree does not check that the target exists or update the field when the target moves or is deleted. Your application keeps those references correct.
 - **One member type per collection.** An array or record field (`ary-*`, `obj-*`) holds members of a single built-in type. To mix different kinds of data, use child records with different runes.
+- **No fields with the same name but different types.** A named Field is unique to a RuneSet. RuneTree does not allow you to use "userId" as a number in one rune and a string in another.
 - **No position-based child rules.** An indexed list can allow several child rune types, but it cannot require a particular type at a particular position (no tuples or positional unions).
 - **No swapping a document's RuneSet.** A loaded document keeps the RuneSet it was built with. To change the schema, author a new RuneSet and convert the records yourself.
 - **No automatic schema migration.** RuneTree does not convert records from one RuneSet version to another. See [Retaining definitions and schema evolution](../runesets/runesets.md#retain-definitions-and-evolve-schemas).

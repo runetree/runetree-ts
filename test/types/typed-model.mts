@@ -82,6 +82,9 @@ assertType<Equal<Model['runes']['entry']['root'], false>>();
 const created = tryCreateRuneTree(catalog);
 if (created.ok) {
   const doc: TypedRuneTree<Model> = created.value;
+  const synchronousValue: Result<number> = doc.manage(() => 42);
+  // @ts-expect-error Typed transactions require synchronous callbacks.
+  doc.manage(async () => 42);
   doc.addBranch('.', {rune: 1, stave: 'office', title: 'Office'});
   doc.addBranch('/', {rune: 4, stave: 'base_one', title: 'Base', flags: {}});
   // @ts-expect-error entry is not a root Entity

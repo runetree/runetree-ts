@@ -129,7 +129,8 @@ export declare interface IRuneTree {
   reorderBranch: (dataPath: string, index: number) => Result<boolean>;
   setNameLang: (name: string, lang?: string) => Result<boolean>;
   getRootStaves: () => string[];
-  manage: <T>(scopeFn: (draft: RuneTreeDraft) => T) => Result<T>;
+  manage: <T>(scopeFn: (draft: RuneTreeDraft) =>
+    T & (Extract<T, PromiseLike<unknown>> extends never ? unknown : never)) => Result<T>;
   walk: (visitor: (node: IRuneData, context: WalkContext) => void | false, order?: "pre" | "post") => void;
   filter: (predicate: (node: IRuneData) => boolean) => IRuneData[];
   find: (predicate: (node: IRuneData) => boolean) => IRuneData | undefined;

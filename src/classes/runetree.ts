@@ -418,7 +418,8 @@ export class RuneTree<M extends RuneModel = RuneModel> {
     return subscribeTree((<RuneTree><unknown>this), <(batch: RuneTreeCommitBatch) => void>listener);
   }
 
-  manage<T>(scopeFn: (draft: RuneModel extends M ? RuneTreeDraft : TypedRuneTreeDraft<M>) => T): Result<T>;
+  manage<T>(scopeFn: (draft: RuneModel extends M ? RuneTreeDraft : TypedRuneTreeDraft<M>) =>
+    T & (Extract<T, PromiseLike<unknown>> extends never ? unknown : never)): Result<T>;
   manage<T>(scopeFn: unknown): Result<T> {
     const {rollback, close} = this.#createSavepoint(), draft = new RuneTreeDraft((<RuneTree><unknown>this)),
       beforeDocInfo = copyInfoJD(this.#rtInfo),
@@ -429,6 +430,8 @@ export class RuneTree<M extends RuneModel = RuneModel> {
       try {
         result = (<(draft: RuneTreeDraft) => T>scopeFn)(draft);
         if (isObjectOrFunction(result) && typeof Reflect.get(result, "then") === "function") {
+          // Rejected async work must not escape as an unhandled rejection after rollback.
+          void Promise.resolve(result).catch(() => undefined);
           throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.manage.async");
         }
         if (!(result && typeof result === "object" && "ok" in result && result.ok === false)) {
@@ -492,10 +495,7 @@ export class RuneTree<M extends RuneModel = RuneModel> {
 
   protected prepareReorderBranch(dataPath: string, index: number): Result<PreparedMutation<boolean>> {
     try {
-      if (!Number.isSafeInteger(index) || index < 0) {
-        return resultError(ruleError(RuneTreeErrorCode.OPERATION_FAILED, "tree.reorder.index", undefined,
-          {operation: "reorderBranch", path: [typeof dataPath === "string" ? dataPath : ""]}));
-      }
+      // Index range is checked with the destination's size (tree.reorder.index, {max}) in structuralCandidate.
       if (typeof dataPath === "string" && dataPath.length > DATA_PATH_MAX) {
         return resultError(ruleError(RuneTreeErrorCode.PROCESSING_LIMIT, "limit.path", {max: DATA_PATH_MAX},
           {jdType: "RuneTree", operation: "reorderBranch"}));

@@ -279,6 +279,8 @@ export class RuneStructure implements IRuneStructure {
             && dataJD.rune === 0 && dataJD.stave === ROOT_RUNE_NAME;
     if (!parentData && !isDocumentRoot && rune.parentIds.indexOf(0) === -1) {
       rtnErrs.push(["structure.parent.required", {rune: rune.name}]);
+    } else if (parentData && !parentEnt) {
+      rtnErrs.push(["structure.parent.unknown", {rune: rune.name, parent: parentData.rune}]);
     } else if (parentEnt && rune.parentIds.indexOf(parentEnt.id) === -1) {
       rtnErrs.push(["structure.parent.not-allowed", {rune: rune.name, parent: parentEnt.name}]);
     } else if (parentEnt && (!parentEnt.childIds || parentEnt.childIds.indexOf(rune.id) === -1)) {

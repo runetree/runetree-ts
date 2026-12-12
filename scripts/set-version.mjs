@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-// Sets the package identity to a new version: package.json "version" and VERSION in src/core/statics.ts.
+// Sets the package identity to a new version: package.json "version" and VERSION in src/core/statics.ts, and the
+// default of the release workflow's version input (.github/workflows/release.yml), so a manual npm release run
+// starts from the version being released.
 // With --changelog it also moves the Unreleased entries under a dated heading for the new version and updates
 // the compare links. Nothing else changes: documentation that names the published version is updated after
 // publication, and history (migration notes, evidence, older changelog sections) never changes.
@@ -10,7 +12,7 @@
 //   npm run version:set -- <version> [--changelog [YYYY-MM-DD]] [--dry-run]
 
 import assert from "node:assert/strict";
-import {readFileSync, writeFileSync} from "node:fs";
+import {existsSync, readFileSync, writeFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 
@@ -18,6 +20,8 @@ const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[
   PACKAGE_VERSION = /^(\s*"version"\s*:\s*")([^"]*)(")/m,
   CORE_VERSION = /^(export const VERSION = ")([^"]*)(")/m,
   DATE = /^\d{4}-\d{2}-\d{2}$/,
+  /** The `default:` line of the `version:` input in release.yml (any value; it can lag behind). */
+  RELEASE_DEFAULT = /^(\s+version:\r?\n(?:\s+(?!default:)[A-Za-z_]+:.*\r?\n)*\s+default:\s*)([^\r\n]*)()/m,
   REPOSITORY = "https://github.com/runetree/runetree-ts";
 
 /** Semantic-version precedence: negative, zero or positive. Build metadata is not allowed here. */
@@ -83,6 +87,7 @@ export function setVersion({root, version, changelog = false, date, dryRun = fal
   const files = {
     manifest: path.join(root, "package.json"),
     statics: path.join(root, "src/core/statics.ts"),
+    workflow: path.join(root, ".github/workflows/release.yml"),
     changelog: path.join(root, "CHANGELOG.md")
   };
   const manifestText = readFileSync(files.manifest, "utf8"), staticsText = readFileSync(files.statics, "utf8"),
@@ -98,6 +103,12 @@ export function setVersion({root, version, changelog = false, date, dryRun = fal
     [files.manifest, replaceValue(manifestText, PACKAGE_VERSION, version, "package.json")],
     [files.statics, replaceValue(staticsText, CORE_VERSION, version, "src/core/statics.ts")]
   ];
+  let workflowDefault;
+  if (existsSync(files.workflow)) {
+    const workflowText = readFileSync(files.workflow, "utf8");
+    workflowDefault = RELEASE_DEFAULT.exec(workflowText)?.[2];
+    writes.push([files.workflow, replaceValue(workflowText, RELEASE_DEFAULT, version, ".github/workflows/release.yml")]);
+  }
   if (changelog) {
     writes.push([files.changelog, releaseChangelog(readFileSync(files.changelog, "utf8"), current, version, releaseDate)]);
   }
@@ -108,6 +119,7 @@ export function setVersion({root, version, changelog = false, date, dryRun = fal
     }
   }
   return {from: current, to: version, files: writes.map(([file]) => path.relative(root, file)), dryRun,
+    ...(workflowDefault !== undefined ? {releaseWorkflowDefault: {from: workflowDefault, to: version}} : {}),
     ...(changelog ? {changelogDate: releaseDate} : {})};
 }
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {objectKeys} from "../core/aliases.js";
+import {hasOwn, objectKeys} from "../core/aliases.js";
 import {resolveProcessingLimits, type RuneTreeProcessingLimits} from "./processing-limits.js";
 import type {Result, RuneSetJD, RuneTreeJD} from "../core/interfaces.js";
 import type {IRuneSet, IRuneTree} from "../classes/class-interfaces.js";
@@ -10,7 +10,8 @@ import {resultOk, resultError, RuneTreeError, RuneTreeErrorCode, ruleError} from
 import {portableRepresentation} from "./portable-representation.js";
 import {hasInvalidPortableOptions, parsePortableJson} from "./portable-json.js";
 export {DEFAULT_RAW_MAX_BYTES, RAW_MAX_BYTES_CEILING} from "./portable-json.js";
-import type {RuneSetVersionPolicy, RuneTreeExpectMode, RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
+import {hasExpectOptions,
+  type RuneSetVersionPolicy, type RuneTreeExpectMode, type RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
 import type {RuneModel, TypedRuneSet, TypedRuneTree} from "../runeset/typed-model.js";
 
 /** Options for tryCreatePortableRuneTree; expect pins the RuneSet the file must follow. */
@@ -24,10 +25,13 @@ export interface RuneTreePortableOptions {
 type StoredPortableOptions = RuneTreePortableOptions;
 
 function expectSettings(options: StoredPortableOptions | undefined): Partial<RuneTreeExpectOptions> {
+  if (hasExpectOptions(options) && options?.expect === undefined) {
+    throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.expect.required");
+  }
   return {
-    ...(options?.expect !== undefined ? {expect: options.expect} : {}),
-    ...(options?.expectMode !== undefined ? {expectMode: options.expectMode} : {}),
-    ...(options?.versionPolicy !== undefined ? {versionPolicy: options.versionPolicy} : {})
+    ...(options && hasOwn(options, "expect") ? {expect: options.expect} : {}),
+    ...(options && hasOwn(options, "expectMode") ? {expectMode: options.expectMode} : {}),
+    ...(options && hasOwn(options, "versionPolicy") ? {versionPolicy: options.versionPolicy} : {})
   };
 }
 const portableOptionKeys = ["limits", "expect", "expectMode", "versionPolicy"],

@@ -88,9 +88,6 @@ Files store numeric IDs, so an ID must keep its meaning for as long as files usi
 - **Renumbering fields** (for example to keep them alphabetical) changes the rules an older file was saved against, so `expectMode: "exact"` reports a mismatch.
 - **Explicit-ID definitions** (RuneSet JSON, schema `.rtj` files and `typedRuneSet`) keep exactly the IDs you assign.
 
-## The code-first builder
-
-`defineRuneSet`, the shorthand builder with short field types (`"str"`, `"bool"`), aliases (`branches`/`canContain`, `parents`/`mustBeInside`), `rule` presets and name-based references, is in [`runetree-utils/builder`](https://github.com/runetree/runetree-ts-utils/blob/main/docs/builder.md). It moved out of core in `0.9.5-beta.2` with no change in behavior; see [Migration notes](../releases/migration.md). It returns an ordinary core `RuneSet`. Its declarations differ from RuneSet JSON in three ways: fields are required unless marked `required: false`, string-like fields default to lengths 1–64 and collections to at most 64 entries, and IDs are assigned by sorted name, so adding or renaming a rune or field that sorts earlier shifts later IDs. Save its exported RuneSet (`toRTJ()`) as the retained definition.
 
 ## Retain definitions and evolve schemas
 

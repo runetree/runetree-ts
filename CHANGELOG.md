@@ -14,6 +14,14 @@ Each release is tagged `v<VERSION>`. Entries that affect compatibility start wit
 
 ## [Unreleased]
 
+- **API / Error rules:** portable loaders reject expectation options without a defined `expect` (`options.expect.required`, `config_error`) instead of silently loading without schema pinning. Version predicates must return synchronous booleans; invalid returns and thrown callbacks produce `config_error` (`options.version-policy.result` / `options.version-policy.failed`), and rejected promises are handled.
+- **API / Error rules:** per-record placement validators reject supplied parents whose Rune ID is absent from the RuneSet (`structure.parent.unknown`, `data_structure`).
+- **Accepted data:** expected RuneSets are cached only when their entire object graph is frozen, so changes to nested rules in shallow-frozen definitions are honored on subsequent loads.
+- **Accepted data / Limits:** `tryInstantiateDataDocument` validates candidate records before copying them, rejecting accessors and symbol properties without normalization and enforcing processing budgets before allocation of a candidate copy.
+- **Error rules:** every invalid `reorderBranch` / draft `reorder` index (negative, non-integer, missing or past the end) now fails with `tree.reorder.index` (`operation_illegal`, args `max`) and `context.path` naming the record. Previously negative and non-integer indexes gave `tree.reorder.index` (`operation_failed`, no args) while indexes past the end gave `tree.move.index`.
+- **Performance:** structural edits no longer copy a parent's child list once per sibling. Deleting, moving, reordering or appending under a parent with many children is now linear in that parent's size instead of quadratic (for example, deleting the first of 20,000 indexed children drops from about 2 s to about 60 ms; appending 40,000 records in one `manage` from about 16 s to about 2 s). Observed commit batches are unchanged.
+- **API:** `manage` rejects promise-returning callbacks in TypeScript and handles rejected promises during runtime rejection/rollback, preventing unhandled async callback failures.
+
 ## [0.9.5-beta.3] - 2026-12-11
 
 - **API:** `IRune` `validateData` (and `isData`/`assertData`) now applies record construction's own-record rules: `stave` must be a valid record stave and `rune` a structural id (`definition.key.missing`, `definition.key.format`, `definition.id.missing`, `definition.id.range`), and a present `rtInfo` must be compact Info whose `name` is the record's stave (`record.info.invalid`, `record.info.name`, `record.info.stave-mismatch`). Absent metadata is still accepted. Record construction and `validateData` share one implementation of these rules.

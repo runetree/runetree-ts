@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {freeze, getOwnPropertyDescriptor, hasOwn, objectKeys} from "../core/aliases.js";
-import {INTERNAL_CHILDREN} from "../core/internal.js";
+import {INTERNAL_CHILDREN, liveChildList} from "../core/internal.js";
 import type {RuneTreeJD} from "../core/interfaces.js";
 import type {StoredMutationDetails} from "../tree/mutations.js";
 import type {RuneData} from "../classes/data.js";
@@ -164,10 +164,11 @@ function budgetDelta(plan: StoredMutationDetails<unknown>, state: State, measure
   let deltaNodes = after.nodes - before.nodes, deltaStrings = after.strings - before.strings;
   const deltaRecords = childOperation ? after.records - before.records : 0,
     isNodeTarget = plan.path !== "/",
-    collection = (): readonly RuneData[] => (isNodeTarget ? node[INTERNAL_CHILDREN] ?? [] : <RuneData[]>state.document.data),
-    removed = plan.operation === "deleteChild" ? collection()[plan.index ?? 0] : undefined;
-  if (childOperation && isNodeTarget && ((plan.operation === "addChild" && !node[INTERNAL_CHILDREN]?.length)
-        || (plan.operation === "deleteChild" && node[INTERNAL_CHILDREN]?.length === 1))) {
+    collection = (): readonly RuneData[] => (isNodeTarget ? liveChildList<RuneData>(node) ?? [] : <RuneData[]>state.document.data),
+    removed = plan.operation === "deleteChild" ? collection()[plan.index ?? 0] : undefined,
+    childCount = isNodeTarget ? liveChildList(node)?.length ?? 0 : 0;
+  if (childOperation && isNodeTarget && ((plan.operation === "addChild" && childCount === 0)
+        || (plan.operation === "deleteChild" && childCount === 1))) {
     const direction = plan.operation === "addChild" ? 1 : -1;
     deltaNodes += direction;
     deltaStrings += direction * "branches".length;

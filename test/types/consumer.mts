@@ -61,6 +61,11 @@ if (portable.ok) {
   const portableError: RuneTreeError = portable.error;
 }
 const runtime: IRuneTree = new RuneTree(input);
+const synchronousValue: Result<number> = runtime.manage(() => 42);
+// @ts-expect-error Transactions require synchronous callbacks.
+runtime.manage(async () => 42);
+// @ts-expect-error Concrete trees also reject promise-returning callbacks.
+new RuneTree(input).manage(() => Promise.resolve(42));
 const profile: Partial<import('runetree').RuneTreeProcessingLimits> = {maxRecords: 1000, maxDepth: 32};
 const limited: Result<IRuneTree> = tryCreateRuneTree(input, {limits: profile});
 const limitedPortable: Result<IRuneTree> = tryCreatePortableRuneTree(parsedPortable, {limits: profile});

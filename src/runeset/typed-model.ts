@@ -296,7 +296,8 @@ export interface TypedRuneTree<M extends RuneModel>
   filter(predicate: (node: TypedRuneData<M>) => boolean): Array<TypedRuneData<M>>;
   findAll<T extends RuneKey<M>>(rune: T): Array<TypedRuneData<M, T>>;
   findAll(rune: number | string): Array<TypedRuneData<M>>;
-  manage<T>(callback: (draft: TypedRuneTreeDraft<M>) => T): Result<T>;
+  manage<T>(callback: (draft: TypedRuneTreeDraft<M>) =>
+    T & (Extract<T, PromiseLike<unknown>> extends never ? unknown : never)): Result<T>;
   subscribe(listener: (batch: TypedRuneTreeCommitBatch<M>) => void): () => void;
 }
 

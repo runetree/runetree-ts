@@ -48,12 +48,11 @@ test.each([null, {}, {document: {data: []}, runeSet: {}}])('schema operations re
   expect(tryInstantiateDataDocument(schema, [])).toMatchObject({ok: false, error: {code: 'invalid_jd'}});
 });
 
-test('uncloneable instantiation input returns a contextual failure and leaves a reusable schema intact', () => {
+test('uncloneable instantiation input fails preflight and leaves a reusable schema intact', () => {
   const schema = unwrap(tryLoadSchemaDocument(schemaInput())), before = exportSchemaDocument(schema);
   const result = tryInstantiateDataDocument(schema, [{...fresh().data[0], title: () => 'uncloneable'}]);
-  expect(result).toMatchObject({ok: false, error: {code: 'operation_failed', context: {operation: 'tryInstantiateDataDocument'}}});
+  expect(result).toMatchObject({ok: false, error: {code: 'data_structure', context: {rule: 'value.ordinary'}}});
   expect(result.error).toBeInstanceOf(RuneTreeError);
-  expect(result.error.cause).toBeDefined();
   expect(exportSchemaDocument(schema)).toEqual(before);
   expect(tryInstantiateDataDocument(schema, fresh().data).ok).toBe(true);
 });

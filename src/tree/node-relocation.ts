@@ -79,8 +79,13 @@ function relocate(target: RuneTreeJD, entries: Entry[], source: Entry,
   }
   const previous = source.before.parentPath !== "/" ? locate(entries, source.before.parentPath, operation) : undefined,
     from = collection(target, previous?.data), to = collection(target, parent?.data),
-    limit = to.length - (from === to ? 1 : 0), destination = index === undefined ? limit : index;
-  if (!Number.isSafeInteger(destination) || destination < 0 || destination > limit) {
+    limit = to.length - (from === to ? 1 : 0),
+    destination = index === undefined && operation !== "reorderBranch" ? limit : index;
+  if (destination === undefined || !Number.isSafeInteger(destination) || destination < 0 || destination > limit) {
+    if (operation === "reorderBranch") {
+      throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.reorder.index", {max: limit},
+        {operation, path: [source.before.path]});
+    }
     throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.move.index", {max: limit}, {operation, path: [parentPath]});
   }
   if (parent?.node.runeDefinition.childKeys !== "indexed" &&

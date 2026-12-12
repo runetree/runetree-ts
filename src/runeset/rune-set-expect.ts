@@ -9,6 +9,7 @@ import type {IRuneSet, IRuneTree} from "../classes/class-interfaces.js";
 import {RuneSet, tryCreateRuneSet, tryCreateStoredRuneSet} from "../classes/rune-set.js";
 import {resultError, resultOk, RuneTreeError, RuneTreeErrorCode, ruleError, ruleMessage, type ErrorArgs} from "../util/error.js";
 import {createInfoJD} from "../util/immutables.js";
+import {isObjectOrFunction} from "../util/std-funcs.js";
 import {cloneJsonExact} from "../util/verify.js";
 import {assertInstance} from "../core/instance-checks.js";
 import {RUNE_SET_SCHEMA, RUNETREE_SCHEMA} from "../core/statics.js";
@@ -246,9 +247,31 @@ function firstDifference(expected: JDValue | undefined, actual: JDValue | undefi
   return expected === actual ? {equal: true} : {equal: false, path, expected: show(expected), actual: show(actual)};
 }
 
+/** Called after bounded JSON validation; a shallow freeze does not make nested rules immutable. */
+function isDeeplyFrozen(value: unknown): boolean {
+  const pending: unknown[] = [value], seen = new WeakSet<WeakKey>();
+  while (pending.length) {
+    const current = pending.pop();
+    if (!current || typeof current !== "object" || seen.has(current)) {
+      continue;
+    }
+    if (!isFrozen(current)) {
+      return false;
+    }
+    seen.add(current);
+    for (const key of Reflect.ownKeys(current)) {
+      const descriptor = getOwnPropertyDescriptor(current, key);
+      if (!descriptor || !("value" in descriptor)) {
+        return false;
+      }
+      pending.push(descriptor.value);
+    }
+  }
+  return true;
+}
+
 function resolveExpected(expect: unknown): Result<{jd: RuneSetJD; description: IRuneSet; canonical: Canonical}> {
-  const cacheable = expect !== null && typeof expect === "object" && isFrozen(expect),
-    cached = cacheable ? expectedCache.get(<WeakKey>expect) : undefined;
+  const cached = expect !== null && typeof expect === "object" ? expectedCache.get(expect) : undefined;
   if (cached) {
     return resultOk(cached);
   }
@@ -282,7 +305,7 @@ function resolveExpected(expect: unknown): Result<{jd: RuneSetJD; description: I
     description: description.value,
     canonical: canonicalize(description.value)
   };
-  if (cacheable) {
+  if (isDeeplyFrozen(expect)) {
     expectedCache.set(<WeakKey>expect, resolved);
   }
   return resultOk(resolved);
@@ -316,10 +339,30 @@ function differenceWithPolicy(expected: IRuneSet, actual: IRuneSet,
   if (expVer === actVer || policy === "ignore") {
     return {equal: true};
   }
-  if (typeof policy === "function" && policy(actVer, expVer)) {
-    return {equal: true};
+  if (typeof policy === "function") {
+    const accepted: unknown = policy(actVer, expVer);
+    if (typeof accepted !== "boolean") {
+      if (isObjectOrFunction(accepted) && typeof Reflect.get(accepted, "then") === "function") {
+        void Promise.resolve(accepted).catch(() => undefined);
+      }
+      throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.version-policy.result");
+    }
+    if (accepted) {
+      return {equal: true};
+    }
   }
   return {equal: false, path: ["version"], expected: show(expVer), actual: show(actVer)};
+}
+
+/** Keep callback failures and invalid return values inside the Result boundary. */
+function compareWithPolicy(expected: IRuneSet, actual: IRuneSet,
+  policy?: RuneSetVersionPolicy): Result<RuneSetComparison> {
+  try {
+    return resultOk(differenceWithPolicy(expected, actual, policy));
+  } catch (cause: unknown) {
+    return resultError(cause instanceof RuneTreeError ? cause
+      : ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.version-policy.failed", undefined, undefined, cause));
+  }
 }
 
 export function compareStoredRuneSets(expected: RuneSetJD | IRuneSet,
@@ -333,7 +376,7 @@ export function compareStoredRuneSets(expected: RuneSetJD | IRuneSet,
   if (!right.ok) {
     return right;
   }
-  return resultOk(differenceWithPolicy(left.value, right.value, options?.versionPolicy));
+  return compareWithPolicy(left.value, right.value, options?.versionPolicy);
 }
 
 /** Compare the effective rules of two RuneSets supplied as RTJ or runtime definitions. */
@@ -347,7 +390,7 @@ export function compareRuneSets(expected: RuneSetJD | IRuneSet,
   if (!right.ok) {
     return right;
   }
-  return resultOk(differenceWithPolicy(left.value, right.value, options?.versionPolicy));
+  return compareWithPolicy(left.value, right.value, options?.versionPolicy);
 }
 
 /** True when the options object carries an expect setting (checked without invoking getters). */
@@ -430,7 +473,11 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
   if (!loaded.ok) {
     return loaded;
   }
-  const comparison = differenceWithPolicy(expected.value.description, loaded.value.runeSet, <RuneSetVersionPolicy>versionPolicy);
+  const compared = compareWithPolicy(expected.value.description, loaded.value.runeSet, <RuneSetVersionPolicy>versionPolicy);
+  if (!compared.ok) {
+    return compared;
+  }
+  const comparison = compared.value;
   if (!comparison.equal) {
     return failure(RuneTreeErrorCode.RUNESET_MISMATCH, "expect.mismatch",
       {expected: comparison.expected, actual: comparison.actual}, comparison.path);

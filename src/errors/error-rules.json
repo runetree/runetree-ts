@@ -709,6 +709,10 @@
       "code": "config_error",
       "args": []
     },
+    "options.expect.required": {
+      "code": "config_error",
+      "args": []
+    },
     "options.expect.runeset": {
       "code": "config_error",
       "args": []
@@ -746,6 +750,14 @@
       ]
     },
     "options.version-policy": {
+      "code": "config_error",
+      "args": []
+    },
+    "options.version-policy.failed": {
+      "code": "config_error",
+      "args": []
+    },
+    "options.version-policy.result": {
       "code": "config_error",
       "args": []
     },
@@ -1555,6 +1567,13 @@
         "rune"
       ]
     },
+    "structure.parent.unknown": {
+      "code": "data_structure",
+      "args": [
+        "rune",
+        "parent"
+      ]
+    },
     "structure.runeset.unavailable": {
       "code": "data_structure",
       "args": [
@@ -1612,8 +1631,10 @@
       "args": []
     },
     "tree.reorder.index": {
-      "code": "operation_failed",
-      "args": []
+      "code": "operation_illegal",
+      "args": [
+        "max"
+      ]
     },
     "tree.root.delete-structure": {
       "code": "data_structure",

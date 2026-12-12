@@ -4,7 +4,7 @@
 import {freeze} from "../core/aliases.js";
 import type {RuneData} from "../classes/data.js";
 import type {RuneTree} from "../classes/runetree.js";
-import {INTERNAL_CHILDREN, INTERNAL_PARENT_REF} from "../core/internal.js";
+import {INTERNAL_CHILDREN, INTERNAL_PARENT_REF, liveChildList} from "../core/internal.js";
 import type {RuneDataJD} from "../core/interfaces.js";
 import {jsonEqual} from "../util/std-funcs.js";
 import type {MetadataChange, PreparedMutation} from "./mutations.js";
@@ -45,7 +45,7 @@ function createCapture(tree: RuneTree | undefined, attached: boolean, owner: Wea
     structural = plan.structural,
     parent = source ?? lookup(tree, structural?.before.parentPath ?? "/"),
     childOp = plan.operation === "addChild" || plan.operation === "deleteChild",
-    collection = () => (source ? source[INTERNAL_CHILDREN] : tree?.data),
+    collection = (): readonly RuneData[] | undefined => (source ? liveChildList<RuneData>(source) : <RuneData[] | undefined>tree?.data),
     currentChild = childOp ? <RuneData | undefined>collection()?.[plan.index ?? 0] : source,
     target = structural ? lookup(tree, structural.before.path) : currentChild,
     routes: Routes = new Map(), nodes = new Set<RuneData>();
@@ -69,10 +69,29 @@ function captureInitialRoutes(capture: Capture): void {
   }
 }
 
+/** Resolves relocated paths against one key index per parent, so moving among n siblings is not n path walks. */
+function relocationLookup(tree: RuneTree | undefined): (path: string) => RuneData | undefined {
+  const byParent = new Map<string, Map<string, RuneData>>();
+  return (path) => {
+    const cut = path.lastIndexOf("/");
+    if (cut <= 0) {
+      return lookup(tree, path);
+    }
+    const parentPath = path.slice(0, cut);
+    let children = byParent.get(parentPath);
+    if (!children) {
+      const parentNode = lookup(tree, parentPath);
+      children = new Map((parentNode?.[INTERNAL_CHILDREN] ?? []).map((child) => [child.stave, child]));
+      byParent.set(parentPath, children);
+    }
+    return children.get(path.slice(cut + 1));
+  };
+}
+
 function captureRelocations(capture: Capture): void {
-  const {tree, plan, structural, target, routes, nodes} = capture;
+  const {tree, plan, structural, target, routes, nodes} = capture, find = relocationLookup(tree);
   for (const relocation of structural?.relocations ?? []) {
-    const node = lookup(tree, relocation.before.path);
+    const node = find(relocation.before.path);
     if (relocation.before.path !== relocation.after.path) {
       route(routes, node, true);
     }
@@ -85,9 +104,11 @@ function captureRelocations(capture: Capture): void {
 }
 
 function captureReindexed(capture: Capture): void {
-  const {plan, collection, routes, nodes} = capture;
+  const {plan, collection, routes, nodes} = capture,
+    // Read the child list once rather than once per reindexed sibling.
+    children = plan.reindexed?.length ? collection() : undefined;
   for (const relocation of plan.reindexed ?? []) {
-    const node = <RuneData | undefined>collection()?.[relocation.before.index];
+    const node = <RuneData | undefined>children?.[relocation.before.index];
     if (node) {
       nodes.add(node);
       changed(routes, node);

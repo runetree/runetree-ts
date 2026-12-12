@@ -86,6 +86,16 @@ export function hasStorageSnapshot(target: unknown): boolean {
     && typeof (<Record<PropertyKey, unknown>>target)[STORAGE_SNAPSHOT] === "function";
 }
 
+let readChildList: (node: object) => readonly object[] | undefined = () => undefined;
+/** Bound once by RuneData. Hot internal paths read the live child list without the INTERNAL_CHILDREN copy. */
+export function bindChildList(reader: (node: object) => readonly object[] | undefined): void {
+  readChildList = reader;
+}
+/** Read-only live child list; internal callers must not hold it across a write. Never part of a package entry. */
+export function liveChildList<T>(node: object): readonly T[] | undefined {
+  return <readonly T[] | undefined>readChildList(node);
+}
+
 // eslint-disable-next-line @typescript-eslint/no-restricted-types
 export function internalChildren<T>(node: object): T[] | undefined {
   return <T[] | undefined>(<Record<PropertyKey, unknown>>node)[INTERNAL_CHILDREN];

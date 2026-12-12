@@ -13,7 +13,8 @@ import {
   STORAGE_ASSERT,
   STORAGE_SNAPSHOT,
   storageConstructor,
-  STORED_INPUT
+  STORED_INPUT,
+  bindChildList
 } from "../core/internal.js";
 import {assertRTData, normalizeDataInput, dataToRTJD, resolveSymbolicRuneInput} from "../io/rtj-data.js";
 import {
@@ -88,6 +89,10 @@ let dataViewGetter: (() => unknown) | undefined;
 
 
 export class RuneData implements IRuneData {
+  static {
+    bindChildList((node) => (#branches in node ? node.#branches : undefined));
+  }
+
   readonly #storedInput: boolean;
   #rtIdx: number = 0;
   #rune: number;

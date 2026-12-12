@@ -93,6 +93,8 @@ console.log(`Version ignored: ${tryParsePortableRuneTree(bytes, {
 
 ### `expectMode` and `versionPolicy`
 
+Supplying any of `expect`, `expectMode` or `versionPolicy` requires a defined, valid `expect` RuneSet. A version predicate must return a synchronous boolean; promises and other return types produce `config_error`.
+
 - **`expectMode: "exact"` (default):** Resolved rules must match your supplied `expect` RuneSet (ignoring RuneSet metadata and `lang`).
 - **`expectMode: "enforce"`:** Ignores the file's embedded RuneSet and validates records directly against your supplied `expect` rules. It does **not** translate shifted rune IDs or transform values.
 - **`versionPolicy`:** Applies only with `expectMode: "exact"`. Defaults to `"exact"`, comparing `runeSet.version` only *after* the rules match. `"ignore"` or a predicate `(actual, expected) => boolean` relaxes version matching only; it cannot repair changed fields or rune IDs. With `expectMode: "enforce"`, versions are never compared and a predicate is not called.

@@ -77,6 +77,16 @@ Under an indexed parent, passing `stave: "rtIdxN"` to a direct live add call (`t
 - **No `rtInfo`:** an `rtIdxN` append must not carry `rtInfo`. Any supplied `rtInfo` object, including the all-zero identity, fails with `record.child.append-info`, because the stave (and so the metadata `name`) is only known on insertion. Omit it; records of a `dataInfo: true` rune receive new metadata. To supply metadata, add with the concrete next key instead.
 - **Live-add only:** Only direct live addition resolves the exact case-sensitive token `rtIdxN`. Construction, portable loading, schema-only instantiation, nested subtree input, patches, restoration/replay, lookup, deletion, rename, and move all require concrete keys. Under a named parent, `rtIdxN` is treated as an ordinary literal stave.
 
+### `rtIdxN` under a named parent
+
+> **Warning:** check the parent's `childKeys` before appending with `rtIdxN`. Root collections are always named, and `childKeys` defaults to `"named"`.
+
+Under a named parent, `rtIdxN` is not an append. The first add succeeds and stores a child whose stave is literally `rtIdxN`; the next `rtIdxN` add to the same parent then fails as a duplicate (`record.child.duplicate`, or `record.root.duplicate` at the root). Concrete keys such as `rtIdx0` are likewise ordinary names under a named parent: they carry no position and are never renumbered. Moving a child from an indexed parent to a named one keeps its `rtIdx<position>` key as such a literal name; rename it afterwards if the name matters.
+
+RTJ v1 defines this behavior, so files that contain these staves are valid and the runtime accepts them. To avoid the mistake:
+
+- Append with `rtIdxN` only where `node.runeDefinition.childKeys === "indexed"`; under named parents, pass a meaningful concrete stave.
+
 ## Structural edits and transactions
 
 `moveBranch(path, parentPath, index?)` appends when `index` is omitted; an explicit `index` is the final position after source removal. `reorderBranch(path, index)` changes sibling order. Retained live record objects preserve their JavaScript identity through supported moves and reorders even when their `path` and `index` change; export/reload constructs new runtime objects.

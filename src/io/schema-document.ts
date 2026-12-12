@@ -198,8 +198,8 @@ export function tryInstantiateDataDocument(schema: SchemaDocument, data: unknown
     if (!isArray(data)) {
       return reject("tryInstantiateDataDocument", "schema.instantiate.data");
     }
-    const document = structuredClone(schema.document);
-    document.data = structuredClone(data);
+    // The portable loader checks the original representation and budgets before taking ownership.
+    const document = {...schema.document, data};
     return tryCreatePortableRuneTree(document, options);
   } catch (cause: unknown) {
     return failure(cause, "tryInstantiateDataDocument");
