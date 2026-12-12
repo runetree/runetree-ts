@@ -16,7 +16,7 @@ A **RuneSet** is the schema for a RuneTree document: numbered fields, numbered r
 | `typedRuneSet(literal)` | Validated, frozen RuneSet JSON with inferred literal types; throws | `new RuneTree(runes)` |
 | `tryParseSchemaDocument(bytes)` / `tryLoadSchemaDocument(json)` | `Result<SchemaDocument>` from a schema-only `.rtj` file (`"data": []`) | `tryInstantiateDataDocument(schema, data)` |
 
-All of them validate definitions at runtime; compile-time inference does not replace runtime checks. For code-first shorthand instead of IDs, see [The code-first builder](#the-code-first-builder).
+All of them validate definitions at runtime; compile-time inference does not replace runtime checks. For code-first shorthand instead of IDs, see the [runetree-utils builder guide](https://github.com/runetree/runetree-ts-utils/blob/main/docs/builder.md).
 
 Use portable readers for interchange. They reject duplicate direct references and all-zero stored metadata identities, and the raw reader detects duplicate decoded JSON members before they can be lost. `tryCreateRuneSet` and `new RuneSet` retain trusted-construction conveniences: duplicate-reference normalization and replacing an all-zero metadata identity with generated metadata. A schema-only `.rtj` document remains the strict route when a definition is carried inside a document envelope.
 

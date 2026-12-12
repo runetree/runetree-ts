@@ -89,7 +89,11 @@ RTJ v1 defines this behavior, so files that contain these staves are valid and t
 
 ## Structural edits and transactions
 
-`moveBranch(path, parentPath, index?)` appends when `index` is omitted; an explicit `index` is the final position after source removal. `reorderBranch(path, index)` changes sibling order. Retained live record objects preserve their JavaScript identity through supported moves and reorders even when their `path` and `index` change; export/reload constructs new runtime objects.
+`moveBranch(path, parentPath, index?)` appends when `index` is omitted; an explicit `index` is the final position after source removal. `reorderBranch(path, index)` changes sibling order. An invalid index fails with `tree.reorder.index` for a reorder and `tree.move.index` for a move; both report the largest valid index as `max`. Retained live record objects preserve their JavaScript identity through supported moves and reorders even when their `path` and `index` change; export/reload constructs new runtime objects.
+
+`deleteBranch` returns the removed record, detached from the tree. A detached record and its descendants can still be read and edited, but those edits never reach the document, and paths describe positions inside the detached subtree: a deleted record reports `isRoot: true`, `parent: null` and a path such as `/name`, which may now name a different live record. Drop retained references to deleted records rather than reusing their paths.
+
+Each structural edit (add, delete, move, reorder, rename) re-checks the whole document, so its cost grows with document size. `getBranch` and `node.branches` return a fresh copy of the sibling list on every call: to visit many children, read `node.branches` once and iterate it rather than calling `getBranch` per index. See [Performance](../reference/performance.md#6-practical-guidance-for-interactive-editors).
 
 All edits enforce placement, fields, counts, and processing limits, and rejected edits leave state unchanged.
 

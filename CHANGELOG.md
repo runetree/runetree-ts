@@ -14,7 +14,9 @@ Each release is tagged `v<VERSION>`. Entries that affect compatibility start wit
 
 ## [Unreleased]
 
-- **API / Error rules:** portable loaders reject expectation options without a defined `expect` (`options.expect.required`, `config_error`) instead of silently loading without schema pinning. Version predicates must return synchronous booleans; invalid returns and thrown callbacks produce `config_error` (`options.version-policy.result` / `options.version-policy.failed`), and rejected promises are handled.
+## [0.9.6] - 2026-12-12
+
+- **API / Error rules:** `tryCreateRuneTree` and the portable loaders reject `expectMode` or `versionPolicy` given without an `expect` RuneSet (`options.expect.required`, `config_error`) instead of silently loading without schema pinning. An expectation option whose value is `undefined` counts as not given, so optional configuration such as `{expect: config.trusted}` can be passed through unchanged. Version predicates must return synchronous booleans; invalid returns and thrown callbacks produce `config_error` (`options.version-policy.result` / `options.version-policy.failed`), and rejected promises are handled.
 - **API / Error rules:** per-record placement validators reject supplied parents whose Rune ID is absent from the RuneSet (`structure.parent.unknown`, `data_structure`).
 - **Accepted data:** expected RuneSets are cached only when their entire object graph is frozen, so changes to nested rules in shallow-frozen definitions are honored on subsequent loads.
 - **Accepted data / Limits:** `tryInstantiateDataDocument` validates candidate records before copying them, rejecting accessors and symbol properties without normalization and enforcing processing budgets before allocation of a candidate copy.
@@ -103,7 +105,8 @@ Initial public release of `runetree`. Published artifact and qualification ident
 - Errors with stable rule IDs in `error.context.rule` and arguments in `error.context.args`, listed in [Error rules](docs/reference/errors.md) and shipped as `runetree/error-rules.json`.
 - `runetree/extend` for subclass factories, mutation and restoration hooks, resolved-rule inspection and RuneSet comparison.
 
-[Unreleased]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.3...HEAD
+[Unreleased]: https://github.com/runetree/runetree-ts/compare/v0.9.6...HEAD
+[0.9.6]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.3...v0.9.6
 [0.9.5-beta.3]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.2...v0.9.5-beta.3
 [0.9.5-beta.2]: https://github.com/runetree/runetree-ts/compare/v0.9.4-alpha.1...v0.9.5-beta.2
 [0.9.4-alpha.1]: https://github.com/runetree/runetree-ts/releases/tag/v0.9.4-alpha.1

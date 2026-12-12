@@ -1,6 +1,6 @@
 {
   "name": "runetree",
-  "version": "0.9.5-beta.3",
+  "version": "0.9.6",
   "description": "Portable JSON documents that describe and validate themselves",
   "main": "dist/index.js",
   "module": "dist/index.js",

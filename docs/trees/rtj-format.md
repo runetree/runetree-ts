@@ -88,7 +88,7 @@ Four separate identifiers apply to an RTJ file—keep them distinct when describ
 
 | Identifier | Current value | Where it appears |
 | --- | --- | --- |
-| Package version | `0.9.5-beta.2` | `runetree` npm package (`VERSION`). Identifies this implementation, not the format. |
+| Package version | `0.9.6` | `runetree` npm package (`VERSION`). Identifies this implementation, not the format. |
 | Format version | `1` | JSON Schema resource `$comment` metadata. No `formatVersion` member exists in document data. |
 | Specification revision | `rtj-v1-2026-12-12` | Frozen in `public-schemas`; adopted candidate `rtj-v1-2026-12-10`. |
 | RuneSet version | Author-chosen integer | `runeSet.version`, compared by `versionPolicy`. Independent of package and format versions. |

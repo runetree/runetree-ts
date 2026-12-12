@@ -36,14 +36,33 @@ test.each([async () => false, async () => true, () => "false", () => 1, () => un
   expect(compareRuneSets(expected, actual, {versionPolicy: () => true})).toMatchObject({ok: true, value: {equal: true}});
 });
 
-test.each([{expect: undefined, expectMode: "enforce"}, {expectMode: "enforce"}, {expect: undefined},
-  {versionPolicy: "ignore"}, {expectMode: undefined}, {versionPolicy: undefined}])(
-  "portable loaders reject expectation options without expect (%j)", options => {
+test.each([{expect: undefined, expectMode: "enforce"}, {expectMode: "enforce"}, {expectMode: "exact"},
+  {versionPolicy: "ignore"}, {expect: undefined, versionPolicy: () => true}])(
+  "loaders reject expectMode or versionPolicy without expect (%j)", options => {
+  const document = {$id: RUNETREE_SCHEMA, rtInfo: createInfoJD("sweep.rtj"), runeSet: definition(), data: []},
+    rejected = {ok: false, error: {code: "config_error", context: {rule: "options.expect.required"}}};
+  expect(tryCreateRuneTree(document, options)).toMatchObject(rejected);
+  expect(tryCreatePortableRuneTree(document, options)).toMatchObject(rejected);
+  expect(tryParsePortableRuneTree(JSON.stringify(document), options)).toMatchObject(rejected);
+});
+
+// Optional configuration passes through unchanged: an expectation key holding undefined counts as not given.
+test.each([{}, {expect: undefined}, {expectMode: undefined}, {versionPolicy: undefined},
+  {expect: undefined, expectMode: undefined, versionPolicy: undefined}, {limits: {maxRecords: 10}, expect: undefined}])(
+  "loaders treat unset expectation options as absent (%j)", options => {
   const document = {$id: RUNETREE_SCHEMA, rtInfo: createInfoJD("sweep.rtj"), runeSet: definition(), data: []};
+  expect(tryCreateRuneTree(document, options).ok).toBe(true);
+  expect(tryCreatePortableRuneTree(document, options).ok).toBe(true);
+  expect(tryParsePortableRuneTree(JSON.stringify(document), options).ok).toBe(true);
+});
+
+test("an expect accessor still counts as given and is refused without being read", () => {
+  const document = {$id: RUNETREE_SCHEMA, rtInfo: createInfoJD("sweep.rtj"), runeSet: definition(), data: []};
+  let reads = 0;
+  const options = {get expect() { reads++; return undefined; }};
   expect(tryCreateRuneTree(document, options).ok).toBe(false);
-  expect(tryCreatePortableRuneTree(document, options)).toMatchObject({ok: false, error: {code: "config_error"}});
-  expect(tryParsePortableRuneTree(JSON.stringify(document), options)).toMatchObject({ok: false, error: {code: "config_error"}});
-  expect(tryCreatePortableRuneTree(document, {}).ok).toBe(true);
+  expect(tryCreatePortableRuneTree(document, options).ok).toBe(false);
+  expect(reads).toBe(0);
 });
 
 test("version predicate failures return errors and rejected promises are handled", async () => {

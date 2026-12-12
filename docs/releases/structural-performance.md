@@ -20,7 +20,7 @@ This retains full candidate snapshots, all-record checks, binding walks, and bud
 
 ## Evidence
 
-Reports below record sorted dist file SHA-256 manifest digests, runtime, hardware, fixture hashes, record counts, depths, moved subtree size, harness hashes, and raw samples. Baseline is installed published `0.9.4-alpha.1`; candidate is unpublished.
+Reports below record sorted dist file SHA-256 manifest digests, runtime, hardware, fixture hashes, record counts, depths, moved subtree size, harness hashes, and raw samples. Baseline is installed published `0.9.4-alpha.1`; the candidate was unpublished when measured and shipped in `0.9.5-beta.2`.
 
 - [Published baseline](../../evidence/benchmarks/structural-published-baseline.json)
 - [Candidate](../../evidence/benchmarks/structural-candidate.json)

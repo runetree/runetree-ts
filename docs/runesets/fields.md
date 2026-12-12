@@ -179,7 +179,7 @@ Primitive collections deliberately provide a compact field value with a limited 
 
 ### Presence and processing limits
 
-`required` is a field property, not a constraint keyword. It defaults to `false` in RuneSet JSON and `typedRuneSet`, and to `true` in the `runetree-utils/builder` shorthand (see [Authoring RuneSets](runesets.md#the-code-first-builder)). Optional fields may be absent even when they have `const`, `enum`, or a positive minimum length/count. Required fields must be present; `const` and `enum` do not insert defaults.
+`required` is a field property, not a constraint keyword. It defaults to `false` in RuneSet JSON and `typedRuneSet`, and to `true` in the `runetree-utils/builder` shorthand (see the [runetree-utils builder guide](https://github.com/runetree/runetree-ts-utils/blob/main/docs/builder.md)). Optional fields may be absent even when they have `const`, `enum`, or a positive minimum length/count. Required fields must be present; `const` and `enum` do not insert defaults.
 
 `null` is not a valid stored field value. Absence is the document model's representation of an optional value that has not been supplied; edit APIs accept `undefined` to remove an optional field. If your application must distinguish unknown, explicitly cleared, and not-applicable states, model that with an explicit status field or record structure.
 

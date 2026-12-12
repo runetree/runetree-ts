@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {getOwnPropertyDescriptor, getPrototypeOf, hasOwn, isArray, isFrozen, objectKeys} from "../core/aliases.js";
+import {defineProperty, getOwnPropertyDescriptor, getPrototypeOf, hasOwn, isArray, isFrozen, objectKeys} from "../core/aliases.js";
 import {assertSchemaIdentity} from "../io/schema-identity.js";
 import {hasStorageSnapshot, storageSnapshot} from "../core/internal.js";
 import type {JDValue, Result, RuneSetJD, RuneTreeJD} from "../core/interfaces.js";
@@ -393,9 +393,35 @@ export function compareRuneSets(expected: RuneSetJD | IRuneSet,
   return compareWithPolicy(left.value, right.value, options?.versionPolicy);
 }
 
-/** True when the options object carries an expect setting (checked without invoking getters). */
+/**
+ * True when the options object carries an expect setting (checked without invoking getters). A key holding
+ * undefined counts as not given, so callers can pass optional configuration through unchanged; an accessor
+ * still counts as given and is rejected by the expected-document path.
+ */
 export function hasExpectOptions(options: unknown): boolean {
-  return isPlainRecord(options) && EXPECT_KEYS.some((key) => hasOwn(options, key));
+  return isPlainRecord(options) && EXPECT_KEYS.some((key) => {
+    const descriptor = getOwnPropertyDescriptor(options, key);
+    return descriptor !== undefined && (!("value" in descriptor) || descriptor.value !== undefined);
+  });
+}
+
+/** Options without expectation keys that hold undefined; any other value or shape is returned unchanged. */
+export function withoutUnsetExpectOptions<T>(options: T): T {
+  if (!isPlainRecord(options) || !EXPECT_KEYS.some((key) => hasOwn(options, key))) {
+    return options;
+  }
+  const out: Record<string, unknown> = {};
+  for (const key of Reflect.ownKeys(options)) {
+    const descriptor = getOwnPropertyDescriptor(options, key);
+    if (typeof key === "string" && EXPECT_KEYS.includes(key) && descriptor && "value" in descriptor
+        && descriptor.value === undefined) {
+      continue;
+    }
+    if (descriptor) {
+      defineProperty(out, key, descriptor);
+    }
+  }
+  return <T>out;
 }
 
 export type DocumentFactory<Options> =
@@ -408,6 +434,10 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
     return failure(RuneTreeErrorCode.CONFIG_ERROR, "options.document.properties", {allowed: [...otherKeys, ...EXPECT_KEYS].join(", ")});
   }
   const {expect, expectMode = "exact", versionPolicy = "exact", ...rest} = settings;
+  if (expect === undefined) {
+    // expectMode or versionPolicy without a RuneSet to pin would otherwise load unchecked.
+    return failure(RuneTreeErrorCode.CONFIG_ERROR, "options.expect.required", undefined);
+  }
   if (expectMode !== "exact" && expectMode !== "enforce") {
     return failure(RuneTreeErrorCode.CONFIG_ERROR, "options.expect-mode", undefined);
   }

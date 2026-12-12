@@ -6,10 +6,16 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Exact prerelease version from package.json (its channel, such as beta, is the npm dist-tag)
+        description: Exact version from package.json (such as 0.9.6 or 0.9.5-beta.3)
         required: true
-        default: 0.9.5-beta.2
+        default: 0.9.6
         type: string
+      channel:
+        description: npm dist-tag to publish under; must match package.json publishConfig.tag and any prerelease suffix
+        required: true
+        default: beta
+        type: choice
+        options: [beta, alpha, rc]
       publish:
         description: Publish the qualified archive to npm (requires configured trusted publisher)
         default: false
@@ -57,18 +63,20 @@ jobs:
         run: node scripts/verify-npm-release.mjs tmp/release/package tmp/release/evidence
         env:
           RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_CHANNEL: ${{ inputs.channel }}
           REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
       - name: Preview exact package without rebuilding
-        run: npm publish ./tmp/release/package/package.tgz --dry-run --ignore-scripts --tag beta --access public
+        run: npm publish ./tmp/release/package/package.tgz --dry-run --ignore-scripts --tag "${{ inputs.channel }}" --access public
       - name: Publish exact qualified package
         if: inputs.publish
-        run: npm publish ./tmp/release/package/package.tgz --ignore-scripts --tag beta --access public --provenance
+        run: npm publish ./tmp/release/package/package.tgz --ignore-scripts --tag "${{ inputs.channel }}" --access public --provenance
       # Decision 2026-12-09: latest follows the current beta; alpha stays on 0.9.4-alpha.1.
       - name: Point latest at the published beta
-        if: inputs.publish
+        if: inputs.publish && inputs.channel == 'beta'
         run: npm dist-tag add "runetree@${{ inputs.version }}" latest
       - name: Verify dist-tags after publishing
         if: inputs.publish
         run: node scripts/verify-npm-release.mjs --dist-tags alpha=0.9.4-alpha.1
         env:
           RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_CHANNEL: ${{ inputs.channel }}

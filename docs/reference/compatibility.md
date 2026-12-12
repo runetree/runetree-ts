@@ -7,7 +7,7 @@ keywords: [compatibility, policy, stability, imports, versioning, deprecation, p
 
 # Compatibility and maintenance policy
 
-This policy applies to the API beta of TypeScript core `runetree` (**0.9.5-beta.2**), including `runetree/extend`. Changes since `0.9.4-alpha.1` are documented in [Migration notes](../releases/migration.md); the unpublished `0.9.4-alpha.2` candidate was folded into this beta. Public APIs and extension protocols may still change before 1.0. RTJ v1 file semantics are editable during alpha as `rtj-v1-2026-12-10`.
+This policy applies to the API beta of TypeScript core `runetree` (**0.9.6**), including `runetree/extend`. Changes between releases are documented in [Migration notes](../releases/migration.md). Public APIs and extension protocols may still change before 1.0. RTJ v1 file semantics are frozen as `rtj-v1-2026-12-12`.
 
 ## Supported imports
 
@@ -43,7 +43,7 @@ Format and TypeScript API revisions are separate identities: the v1 contract is 
 
 | Identity | Meaning in this release |
 | --- | --- |
-| Core package / `VERSION` | `0.9.5-beta.2` (npm `beta` and `latest`; `alpha` remains `0.9.4-alpha.1`). Identifies the TypeScript package; see [Publishing](../releases/publishing.md). |
+| Core package / `VERSION` | `0.9.6` (published under npm `beta`, which `latest` follows; `alpha` remains `0.9.4-alpha.1`). Identifies the TypeScript package; see [Publishing](../releases/publishing.md). |
 | RTJ schema resource IDs | `https://schemas.runetree.dev/rtj/v1/runetree-schema.json` and `https://schemas.runetree.dev/rtj/v1/rune-set-schema.json`. No other schema IDs, aliases, or network fetches are accepted. |
 | RTJ format metadata | v1 frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`) in [public-schemas](https://github.com/runetree/public-schemas); no `formatVersion` member is added to document data. |
 | Specification revision | `rtj-v1-2026-12-12` (frozen; adopted candidate `rtj-v1-2026-12-10`). |
@@ -53,14 +53,14 @@ Readers validate current rules within their configured processing budgets. There
 
 ## Versions, deprecation, and corrections
 
-- **API beta:** Public APIs and extension protocols are intended to stay stable through the `0.9.5` beta line; breaking changes before 1.0 remain possible and are listed in the CHANGELOG with migration steps. The code-first builder and its defaults version with `runetree-utils`. RTJ v1 acceptance is governed by the frozen contract `rtj-v1-2026-12-12`; its bytes change only through the public-schemas maintenance process (errata or a new format version). Pin exact versions (`--save-exact`) and keep representative saved files when evaluating upgrades.
-- **Schema bytes:** The schema `$id` URLs (`https://schemas.runetree.dev/rtj/v1/…`) have not changed since `0.9.4-alpha.1`, but the current alpha schema bytes differ from those shipped in `0.9.4-alpha.1` (`runetree-schema.json` `26f5d0ef…`, `rune-set-schema.json` `b1adac51…`). Files saved by alpha.1 that rely on looser stave, key or uniqId patterns, on empty `constraint` objects or on a `constraint` for a `rune` or `stave` field are rejected, as are records of a `dataInfo: true` rune without `rtInfo`; ordinary alpha.1 files still load.
+- **API beta:** Public APIs and extension protocols are intended to stay stable through the `0.9.x` beta line; breaking changes before 1.0 remain possible and are listed in the CHANGELOG with migration steps. The code-first builder and its defaults version with `runetree-utils`, which releases in lockstep with core under the same version number. RTJ v1 acceptance is governed by the frozen contract `rtj-v1-2026-12-12`; its bytes change only through the public-schemas maintenance process (errata or a new format version). Pin exact versions (`--save-exact`) and keep representative saved files when evaluating upgrades.
+- **Schema bytes:** The schema `$id` URLs (`https://schemas.runetree.dev/rtj/v1/…`) have not changed since `0.9.4-alpha.1`, but the current (frozen v1) schema bytes differ from those shipped in `0.9.4-alpha.1` (`runetree-schema.json` `26f5d0ef…`, `rune-set-schema.json` `b1adac51…`). Files saved by alpha.1 that rely on looser stave, key or uniqId patterns, on empty `constraint` objects or on a `constraint` for a `rune` or `stave` field are rejected, as are records of a `dataInfo: true` rune without `rtInfo`; ordinary alpha.1 files still load.
 - **Release notes:** [CHANGELOG.md](../../CHANGELOG.md) records changes to public signatures, accepted data, defaults, schema bytes, and extension behavior, along with migration steps.
 - **Correctness/security corrections:** Any change that rejects previously accepted input documents the affected APIs and operational impact.
 - **Release tags:** Every published release is tagged `v<VERSION>` (for example `v0.9.4-alpha.1`).
 - **1.0 planning:** Formal compatibility, deprecation, and support-window commitments will be defined before 1.0; no LTS duration is promised during beta.
 
-`0.9.4-alpha.1` was the initial public npm release and `0.9.5-beta.2` is the first published beta (2026-12-11); the `0.9.5-beta.1` candidate was qualified locally but never published. Earlier local development artifacts, including the unpublished `0.9.4-alpha.2` candidate, are not a prior stable release line.
+`0.9.4-alpha.1` was the initial public npm release and `0.9.5-beta.2` the first published beta (2026-12-11), followed by `0.9.5-beta.3` (2026-12-11); the `0.9.5-beta.1` candidate was qualified locally but never published. From `0.9.6`, beta releases use plain version numbers; the beta status is carried by the `beta` dist-tag and the 0.x major version. Earlier local development artifacts, including the unpublished `0.9.4-alpha.2` candidate, are not a prior stable release line.
 
 ## Runtimes, budgets, and practical size
 

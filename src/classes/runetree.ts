@@ -98,7 +98,7 @@ import {childTreeDepth, isInfo, isInfoName, isRuneStoreValue} from "../core/vali
 import {asStoredRuneValidator, type IRune, type IRuneData, type IRuneSet, type IRuneTree} from "./class-interfaces.js";
 import {finalizeRuneSet, normalizeRuneSetInput, RuneSet, StoredRuneSet} from "./rune-set.js";
 import {RuneData, StoredRuneData, validateDelete} from "./data.js";
-import {createExpectedDocument, hasExpectOptions, type RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
+import {createExpectedDocument, hasExpectOptions, withoutUnsetExpectOptions, type RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
 import type {RuneModel, TypedRuneSet, TypedRuneTree, TypedRuneData, RuneKey, RootRuneKey,
   RuneRecordInput, InputRuneKey, ExactRuneInput, RuneRecordPatch, TypedRuneTreeDraft,
   TypedRuneTreeCommitBatch} from "../runeset/typed-model.js";
@@ -1335,7 +1335,8 @@ export function tryCreateRuneTree(input: unknown,
     return createExpectedDocument<RuneTreeOptions>(input, options, ["limits", "runeSet"],
       (value, opts) => constructDocument(value, opts, false), true);
   }
-  return constructDocument(<RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput>input, <RuneTreeOptions | undefined>options, false);
+  return constructDocument(<RuneTreeJD | RuneTreeInput | RuneSetJD | RuneSetInput>input,
+    <RuneTreeOptions | undefined>withoutUnsetExpectOptions(options), false);
 }
 
 export function tryCreateStoredRuneTree(input: unknown,
@@ -1343,7 +1344,7 @@ export function tryCreateStoredRuneTree(input: unknown,
   if (hasExpectOptions(options)) {
     return createExpectedDocument<RuneTreeOptions>(input, options, ["limits", "runeSet"], constructDocument);
   }
-  return constructDocument(<RuneTreeJD | RuneSetJD>input, <RuneTreeOptions | undefined>options);
+  return constructDocument(<RuneTreeJD | RuneSetJD>input, <RuneTreeOptions | undefined>withoutUnsetExpectOptions(options));
 }
 
 const nativeDocumentFactory = getOwnPropertyDescriptor(RuneTree.prototype, "createDataNode")?.value;

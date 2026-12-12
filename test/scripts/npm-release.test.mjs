@@ -55,9 +55,33 @@ test.each([undefined, {}, {type: "git", url: "https://github.com/other/runetree-
 test("derives the dist-tag from the prerelease channel", () => {
   expect(releaseChannel("0.9.5-beta.1")).toBe("beta");
   expect(releaseChannel("0.9.4-alpha.2")).toBe("alpha");
-  for (const version of ["0.9.5", "0.9.5-beta.0", "0.9.5-beta", "0.9.5-next.1", undefined]) {
+  expect(releaseChannel("0.9.5-beta.1", "beta")).toBe("beta");
+  expect(() => releaseChannel("0.9.5-beta.1", "alpha")).toThrow(/does not match/);
+  for (const version of ["0.9.5-beta.0", "0.9.5-beta", "0.9.5-next.1", "0.9", undefined]) {
     expect(() => releaseChannel(version)).toThrow();
   }
+});
+
+test("a release without a prerelease suffix needs an explicit channel", () => {
+  expect(releaseChannel("0.9.6", "beta")).toBe("beta");
+  expect(() => releaseChannel("0.9.6")).toThrow(/explicit channel/);
+  expect(() => releaseChannel("0.9.6", "latest")).toThrow(/explicit channel/);
+});
+
+test("accepts 0.9.6 published on the beta channel, and beta and latest must follow it", () => {
+  const data = release();
+  for (const target of [data.identity, data.evidence.identity, data.manifest]) {
+    target.version = "0.9.6";
+  }
+  data.version = "0.9.6";
+  for (const report of data.evidence.reports) {
+    report.packageVersion = "0.9.6";
+  }
+  expect(() => validateRelease(data)).not.toThrow();
+  const tags = {latest: "0.9.6", beta: "0.9.6", alpha: "0.9.4-alpha.1"};
+  expect(() => validateDistTags(tags, "0.9.6", {alpha: "0.9.4-alpha.1"}, "beta")).not.toThrow();
+  expect(() => validateDistTags({...tags, latest: "0.9.5-beta.3"}, "0.9.6", {}, "beta")).toThrow(/latest/);
+  expect(() => validateDistTags(tags, "0.9.6")).toThrow(/explicit channel/);
 });
 
 test("after publishing, beta and latest point at the beta and alpha keeps its version", () => {

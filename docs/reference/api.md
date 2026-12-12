@@ -9,7 +9,7 @@ keywords: [api, RuneTree, RuneData, RuneSet, Result, unwrap, tryParsePortableRun
 
 This curated reference covers the public application entry points of `runetree`. TypeScript declarations ship with the package. Import application APIs from `runetree`; use `runetree/extend` only for the [maintained extension protocol](../trees/extending.md). Unexported module paths and storage symbols are internal.
 
-For changes between `0.9.4-alpha.1` and `0.9.5-beta.2` (the builder's move to `runetree-utils/builder`, constructor inference, `addBranch`/`deleteBranch`/`getRootStaves` renames, leading `/` on `node.path`, and node-returning `addBranch`), see [Migration notes](../releases/migration.md).
+For changes between releases, including `0.9.4-alpha.1` to `0.9.5-beta.2` (the builder's move to `runetree-utils/builder`, constructor inference, `addBranch`/`deleteBranch`/`getRootStaves` renames, leading `/` on `node.path`, and node-returning `addBranch`) and `0.9.5-beta.3` to `0.9.6`, see [Migration notes](../releases/migration.md).
 
 ## Results and construction
 

@@ -13,7 +13,7 @@ RTJ carries its own RuneSet so a conforming implementation can validate records 
 
 ## Choose an entry point
 
-**For untrusted data-document uploads, pass the original JSON string or UTF-8 `Uint8Array` bytes to `tryParsePortableRuneTree`.** Prefer bytes when the original UTF-8 encoding must be verified.
+**For untrusted data-document uploads, pass the original JSON string or UTF-8 `Uint8Array` bytes to `tryParsePortableRuneTree`.** Prefer bytes when the original UTF-8 encoding must be verified. An `ArrayBuffer` is not accepted (`portable.input.type`): in a browser, wrap the result of `await file.arrayBuffer()` as `new Uint8Array(buffer)`.
 
 | Input and intent | API | Guarantee and boundary |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ console.log(`Version ignored: ${tryParsePortableRuneTree(bytes, {
 
 ### `expectMode` and `versionPolicy`
 
-Supplying any of `expect`, `expectMode` or `versionPolicy` requires a defined, valid `expect` RuneSet. A version predicate must return a synchronous boolean; promises and other return types produce `config_error`.
+`expectMode` and `versionPolicy` need a defined, valid `expect` RuneSet: supplying either without one fails with `options.expect.required` rather than loading without the pinning you asked for. An expectation option whose value is `undefined` counts as not given, so optional configuration such as `{expect: config.trustedRuneSet}` can be passed through unchanged; when that value is `undefined`, the file loads against its own embedded rules. If your application must always pin, check that the trusted RuneSet is defined before loading. A version predicate must return a synchronous boolean; promises and other return types produce `config_error`.
 
 - **`expectMode: "exact"` (default):** Resolved rules must match your supplied `expect` RuneSet (ignoring RuneSet metadata and `lang`).
 - **`expectMode: "enforce"`:** Ignores the file's embedded RuneSet and validates records directly against your supplied `expect` rules. It does **not** translate shifted rune IDs or transform values.

@@ -12,9 +12,24 @@ This page summarizes bundle footprint, everyday editor workloads (50–5,000 rec
 - **Runtime baseline:** Node.js **≥22.13** (`0` runtime dependencies, ESM + `require(esm)`). See [Supported runtimes](../releases/runtime-support.md) for hosted CI smoke matrices.
 - **Scope note:** Historical T1–T4 tables below measure `0.9.4-alpha.1` on AMD Ryzen 7 5825U (Node `v22.23.5` on Linux x64 VM; Headless Chrome `158.0.8127.38` on Windows x64). Results describe their measured environments and fixtures, not universal hardware guarantees.
 
-## Unreleased structural-edit improvement
+## Structural-edit improvements
 
-A December 7, 2026 Windows x64 / Node 24.16.0 comparison against installed published `0.9.4-alpha.1` (two warmups, nine samples) measured the local unpublished optimization where native edits validate detached candidates directly without constructing a replacement tree and restoration avoids repeatedly cloning descendants:
+### `0.9.6`: sibling updates no longer scale quadratically
+
+Before `0.9.6`, every delete, move, reorder and append under a parent copied that parent's child list once per sibling it renumbered or relocated, even with no subscribers. Large indexed lists became quadratically slower. `0.9.6` reads each list once per edit. Observed commit batches are unchanged. Mean of five operations on one indexed parent, measured December 12, 2026 on Linux x64 (Node `v22.23.5`, two-vCPU cloud VM), `0.9.5-beta.3` source against the `0.9.6` source:
+
+| Operation | 5,000 children (before → after) | 20,000 children (before → after) |
+| --- | ---: | ---: |
+| Delete the first child | 61 → 17 ms | 2,068 → 87 ms |
+| Move the last child to the front | 237 → 128 ms | 5,181 → 426 ms |
+| Reorder the first child to the end | 191 → 81 ms | 4,635 → 312 ms |
+| Append 40,000 children in one `manage()` | — | 15.7 → 2.2 s |
+
+The remaining cost of moves and reorders grows with document size, because each structural edit still re-checks the whole document.
+
+### `0.9.5-beta.2`: direct candidate validation
+
+A December 7, 2026 Windows x64 / Node 24.16.0 comparison against installed published `0.9.4-alpha.1` (two warmups, nine samples) measured the optimization, then unpublished and shipped in `0.9.5-beta.2`, where native edits validate detached candidates directly without constructing a replacement tree and restoration avoids repeatedly cloning descendants:
 
 | Records | Published `moveBranch` p50 / p95 | Candidate `moveBranch` p50 / p95 |
 | ---: | ---: | ---: |
@@ -112,6 +127,7 @@ Chrome figures are phase-specific sampled browser-process working-set sums (JS h
 
 - **Continuous interactions (sliders, drags, coordinates):** Use direct `setKey` updates rather than wrapping every pointer frame in `manage()`. Measure your own application and browser before assuming a frame-time budget.
 - **Saving `.rtj` files:** Exporting (`toRTJ()` + `JSON.stringify`) takes ~1.5 ms or less up to 500 records and ~4–20 ms for 2,000–5,000 records.
+- **Large sibling lists:** Each structural edit re-checks the whole document, so add, delete, move, reorder and rename cost grows with document size (about 0.3–0.4 s per move at 20,000 records in the measurements above). `getBranch` and `node.branches` copy the sibling list on every call; read `node.branches` once and iterate it instead of calling `getBranch` per index in a loop.
 - **Coarse transactions and large opens:** `manage()` and `moveBranch` re-verify broader document invariants, and cold-loading 2,000–5,000 records takes ~0.4–1.0 s. Reserve `manage()` and `moveBranch` for discrete user actions, and consider a Web Worker when opening multi-thousand-record `.rtj` files in a browser UI.
 
 ## Reproducing these measurements

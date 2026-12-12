@@ -1,15 +1,50 @@
 ---
-title: Migration from 0.9.4-alpha.1 to 0.9.5-beta.2
-description: Upgrading from 0.9.4-alpha.1 to 0.9.5-beta.2, including the builder's move to runetree-utils/builder, constructor type inference, addBranch/deleteBranch/getRootStaves renames, leading-slash node.path, node-returning add operations, required record metadata in files, and rune/stave field constraints.
+title: Migration notes
+description: Upgrading between runetree releases — 0.9.5-beta.3 to 0.9.6 (expectation options, version predicates, synchronous manage, reorder diagnostics), 0.9.5-beta.2 to 0.9.5-beta.3 (per-record checks), and 0.9.4-alpha.1 to 0.9.5-beta.2, including the builder's move to runetree-utils/builder, constructor type inference, addBranch/deleteBranch/getRootStaves renames, leading-slash node.path, node-returning add operations, required record metadata in files, and rune/stave field constraints.
 section: releases
-keywords: [migration, beta, upgrade, defineRuneSet, runetree-utils/builder, addBranch, deleteBranch, getRootStaves, inference, TypedRuneData, prepareAddBranch, rtInfo, dataInfo, setNameLang]
+keywords: [migration, beta, upgrade, 0.9.6, expect, expectMode, versionPolicy, reorderBranch, defineRuneSet, runetree-utils/builder, addBranch, deleteBranch, getRootStaves, inference, TypedRuneData, prepareAddBranch, rtInfo, dataInfo, setNameLang]
 ---
 
-# Migration from 0.9.4-alpha.1 to 0.9.5-beta.2
+# Migration notes
 
-These notes cover upgrading from published `runetree@0.9.4-alpha.1` to `0.9.5-beta.2`, the first beta to be published. It includes every change of the unpublished `0.9.4-alpha.2` and `0.9.5-beta.1` candidates. The planned move of npm `latest` to beta has not occurred; after publication and that tag change, an unpinned `npm install runetree` will receive these changes. Start with the import and API changes below, then check [File, metadata and error changes](#file-metadata-and-error-changes) against your saved files. Every change is listed in the [CHANGELOG](../../CHANGELOG.md).
+Each section covers one upgrade step; apply them in order when skipping releases. Every change is also listed in the [CHANGELOG](../../CHANGELOG.md). `runetree-utils` releases in lockstep with core: upgrade both to the same version.
 
-## The shorthand builder moved to `runetree-utils/builder`
+## 0.9.5-beta.3 to 0.9.6
+
+`0.9.6` is still an API beta, published under the `beta` tag; only the version format changed (no prerelease suffix).
+
+```sh
+npm install --save-exact runetree@0.9.6 runetree-utils@0.9.6
+```
+
+- **Expectation options need `expect`.** `tryCreateRuneTree` and the portable loaders reject `expectMode` or `versionPolicy` without an `expect` RuneSet (`options.expect.required`, `config_error`). Earlier betas ignored them and loaded the file without pinning. An option whose value is `undefined` counts as not given, so optional configuration still passes through unchanged:
+
+  ```ts
+  // Loads unpinned when config.trustedRuneSet is undefined; pinned otherwise.
+  tryParsePortableRuneTree(bytes, {expect: config.trustedRuneSet});
+  // Fails with options.expect.required when config.trustedRuneSet is undefined.
+  tryParsePortableRuneTree(bytes, {expect: config.trustedRuneSet, expectMode: "exact"});
+  ```
+
+- **Version predicates return booleans.** A `versionPolicy` function must return `true` or `false` synchronously. Other results fail with `options.version-policy.result`; a predicate that throws fails with `options.version-policy.failed` (both `config_error`) inside the returned `Result`.
+- **`manage()` callbacks are synchronous.** TypeScript now rejects a callback that returns a promise. At runtime such a callback still fails with `tree.manage.async`, and its rejected promise is handled rather than surfacing as an unhandled rejection.
+- **Reorder diagnostics.** Every invalid `reorderBranch` or draft `reorder` index fails with `tree.reorder.index` (`operation_illegal`, argument `max`), and `context.path` names the record. Previously negative and fractional indexes gave `tree.reorder.index` with `operation_failed`, and indexes past the end gave `tree.move.index`. Update code that matched either form.
+- **Placement checks.** Per-record placement validators reject a parent whose rune ID is not in the RuneSet (`structure.parent.unknown`, `data_structure`).
+- **Schema instantiation.** `tryInstantiateDataDocument` rejects accessors and symbol-keyed properties in candidate records instead of normalizing them, and applies processing budgets before copying.
+- **Expected RuneSet caching.** An `expect` RuneSet is cached only when its whole object graph is frozen, so edits to nested rules of a shallow-frozen definition are honored on later loads.
+- **Performance.** Structural edits under large parents are much faster; no code changes are needed. See [Performance](../reference/performance.md#structural-edit-improvements).
+- **runetree-utils.** `runetree-utils@0.9.6` declares `runetree` as a `^0.9.6` peer dependency instead of an exact pin. Its TypeScript codegen now types `stave` as `` `rtIdx${number}` `` for runes that sit only under indexed parents, so records typed with the generated interfaces must use position keys there.
+
+## 0.9.5-beta.2 to 0.9.5-beta.3
+
+- **Per-record checks.** `IRune` `validateData` (and `isData`/`assertData`) applies record construction's own-record rules: a valid record `stave`, a structural `rune` id, and, when present, compact `rtInfo` whose `name` is the stave.
+- **Duplicate sibling staves.** `IRune` `validateStruct` (and `isStruct`/`assertStruct`) rejects duplicate staves among a record's direct children with `record.children.duplicate`. Documents with duplicate sibling staves were already rejected; the load error now names that rule under `record.structure`.
+
+## 0.9.4-alpha.1 to 0.9.5-beta.2
+
+These notes cover upgrading from published `runetree@0.9.4-alpha.1` to `0.9.5-beta.2`, the first beta to be published (2026-12-11). It includes every change of the unpublished `0.9.4-alpha.2` and `0.9.5-beta.1` candidates. Since 2026-12-11 npm `latest` follows the beta, so an unpinned `npm install runetree` receives these changes. Start with the import and API changes below, then check [File, metadata and error changes](#file-metadata-and-error-changes) against your saved files. Every change is listed in the [CHANGELOG](../../CHANGELOG.md).
+
+### The shorthand builder moved to `runetree-utils/builder`
 
 From `0.9.5-beta.2`, core no longer exports the code-first builder. Install [`runetree-utils`](https://github.com/runetree/runetree-ts-utils) and change the import; behavior, errors (including rule IDs and messages) and inferred types are unchanged, and `defineRuneSet` still returns a core `RuneSet`.
 
@@ -29,7 +64,7 @@ import {defineRuneSet, normalizeFieldType, compileFieldConstraints} from "runetr
 - **Without the builder:** write RuneSet JSON for `tryCreateRuneSet` or a schema-only `.rtj` file (as the [README quickstart](../../README.md#install-and-run) does), or use `typedRuneSet` for literal TypeScript inference. Declarations written as RuneSet JSON have no builder defaults: fields are optional unless `required: true`, and no length or count bounds are added. To keep an existing builder schema byte for byte, save `defineRuneSet(...).toRTJ()` once and use that JSON.
 - Core keeps symbolic `RuneSetInput` (rune names in `parents`/`branches`/`extends`) accepted by `new RuneSet` and `RuneTree`.
 
-## Summary of API changes
+### Summary of API changes
 
 - `new RuneTree(rules)` preserves the schema model inferred by `typedRuneSet` or by `defineRuneSet` (now in `runetree-utils/builder`).
 - `tree.addData` / `draft.addData` renamed to `addBranch`; `getRootKeys` renamed to `getRootStaves`; `draft.remove` renamed to `deleteBranch`; `draft.reorder(path, index)` added.
@@ -39,7 +74,7 @@ import {defineRuneSet, normalizeFieldType, compileFieldConstraints} from "runetr
 - `RUNETREE_SCHEMA` is now a `string` (matching `RUNE_SET_SCHEMA`) instead of `string[]`; `RuneFieldType`, `RuneTreeErrorCode`, and `RuneMutation` are frozen; `RuneSet` is read-only after construction (runtime setters removed).
 - `defineRuneSet` (now in `runetree-utils/builder`) throws `builder.rune.relation-conflict` if both `canContain` and `branches`, or both `mustBeInside` and `parents`, are supplied on the same rune. `tree.manage()` returns `resultOk(undefined)` when the callback returns `undefined`.
 
-## Construct a schema-aware tree
+### Construct a schema-aware tree
 
 `new RuneTree(rules)` now preserves the model inferred by `defineRuneSet` (from `runetree-utils/builder`) or `typedRuneSet`, matching the typed factory and expected-schema loader path. There is still one runtime `RuneTree` class; subclass factories, `instanceof`, runtime validation, and numeric RTJ IDs are unchanged.
 
@@ -70,11 +105,11 @@ Name-based inputs also work through the typed factory, child updates, and typed 
 
 Builder-generated numeric IDs remain broad `number` at compile time, so typed live calls use rune names. Explicit-ID `typedRuneSet` literals also retain known numeric-ID inputs. General trees built from unbranded runtime definitions still accept numeric IDs and validate at runtime. File-shaped exports/loaders continue using numeric IDs; no schema bytes or file semantics changed.
 
-## Keep inferred node types at integration boundaries
+### Keep inferred node types at integration boundaries
 
 Let `const task = ...unwrap()` retain its inferred schema-aware type. Assigning a schema-specific node to the general mutable `IRuneData` interface can fail because the general interface permits operations outside that schema. Use the inferred type or an appropriate `TypedRuneData` model instead. Integrations that intentionally use the general runtime can continue constructing a general tree from `rules.toRTJ()`.
 
-## Add operations return their live node
+### Add operations return their live node
 
 `tree.addBranch(parentPath, record)` and `node.addBranch(record)` now return `Result<IRuneData>` (or `Result<TypedRuneData<...>>` on the inferred API), containing the actual node created by the mutation (including its resolved indexed stave).
 
@@ -106,7 +141,7 @@ The protected hooks `prepareAddRoot` and `prepareAddBranch` now prepare `IRuneDa
 
 The returned node preserves object identity across supported moves and reorders even if reentrant subscribers move or remove it before `addBranch` returns. A later save/reload creates new runtime objects—use an application-owned ID field for durable identity across files.
 
-## File, metadata and error changes
+### File, metadata and error changes
 
 These changes follow the RTJ v1 contract, frozen as `rtj-v1-2026-12-12` from candidate `rtj-v1-2026-12-10`. Re-check representative saved files and any code that writes record metadata.
 

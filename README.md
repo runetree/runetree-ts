@@ -11,7 +11,7 @@
 
 RuneTree pairs a human-readable, self-describing JSON file format with a live, continuously validated tree runtime—with **zero runtime dependencies**. Define your document schema once, mutate records safely in memory with atomic rollback, and save or reopen `.rtj` files that carry their rules alongside their data.
 
-> **API beta (`0.9.5-beta.2`, npm `beta` and `latest`):** TypeScript APIs may still change before 1.0, with migration steps in the CHANGELOG, while the **RTJ v1 file contract** is frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`). See [Publishing](docs/releases/publishing.md) for install pinning and [Migration notes](docs/releases/migration.md) for changes since `0.9.4-alpha.1` (including the builder's move to `runetree-utils/builder`).
+> **API beta (`0.9.6`, npm `beta` and `latest`):** TypeScript APIs may still change before 1.0, with migration steps in the CHANGELOG, while the **RTJ v1 file contract** is frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`). See [Publishing](docs/releases/publishing.md) for install pinning and [Migration notes](docs/releases/migration.md) for the changes in each release (including the builder's move to `runetree-utils/builder` in `0.9.5-beta.2`).
 
 ---
 
@@ -45,13 +45,13 @@ See [Overview and library comparison](docs/guides/overview.md) for a side-by-sid
 
 ## Install and run
 
-Requires **Node.js ≥22.13** (ESM or `require(esm)`). The quickstart targets the published `0.9.5-beta.2`. Pin the exact version when reproducing this quickstart (see [installation policy](docs/releases/publishing.md#installation-and-dist-tag-policy)):
+Requires **Node.js ≥22.13** (ESM or `require(esm)`). The quickstart targets `0.9.6`. Pin the exact version when reproducing this quickstart (see [installation policy](docs/releases/publishing.md#installation-and-dist-tag-policy)):
 
 ```sh
 mkdir runetree-first-run
 cd runetree-first-run
 npm init -y
-npm install --save-exact runetree@0.9.5-beta.2
+npm install --save-exact runetree@0.9.6
 ```
 
 An application's rules live in a **RuneSet**. Save this schema-only document as `taskRunes.rtj` (also in this repository as [examples/taskRunes.rtj](examples/taskRunes.rtj)). It defines two runes: `taskList`, whose children are indexed, and `task`, which must sit inside a `taskList`:
@@ -150,13 +150,13 @@ Full index: [docs/README.md](docs/README.md). Shipped `.rtj` sample fixtures: [p
 
 ## Ecosystem
 
-- **[runetree-utils](https://github.com/runetree/runetree-ts-utils)** (`npm install runetree-utils`): optional tree-shakable helpers built on core—the code-first `defineRuneSet` builder (`runetree-utils/builder`), placeholder data generation, TypeScript codegen, search, field filters, RuneSet inference from JSON, JSON Schema import/export, React bindings, and human-readable error formatting.
+- **[runetree-utils](https://github.com/runetree/runetree-ts-utils)** (`npm install runetree-utils`, released in lockstep with core: install the same version): optional tree-shakable helpers built on core—the code-first `defineRuneSet` builder (`runetree-utils/builder`), placeholder data generation, TypeScript codegen, search, field filters, RuneSet inference from JSON, JSON Schema import/export, React bindings, and human-readable error formatting.
 - **[public-schemas](https://github.com/runetree/public-schemas)**: the active RTJ v1 specification, the JSON Schema resources for `schemas.runetree.dev`, and the RTJ conformance fixtures and suite.
 
 ---
 
 ## Project status & license
 
-`runetree` `0.9.5-beta.2` is the current published API beta (npm `beta` and `latest`); the initial public release `0.9.4-alpha.1` remains on `alpha`. See [Publishing](docs/releases/publishing.md) for dated registry observations and the tag policy. The **RTJ v1 file contract** is frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`) in [public-schemas](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/specification.md) independently of the TypeScript API; its freeze record pins this exact `0.9.5-beta.2` archive. That evidence and scoped TypeScript checks do not establish independent cross-language interoperability—see [Compatibility](docs/reference/compatibility.md#portability-and-qualified-implementations) and [Qualification](docs/releases/qualification.md).
+`runetree` `0.9.6` is the current API beta, published under the npm `beta` tag, which `latest` follows; the initial public release `0.9.4-alpha.1` remains on `alpha`. From `0.9.6`, beta releases use plain version numbers: the beta status is the `beta` tag and the 0.x major version, not a version suffix. See [Publishing](docs/releases/publishing.md) for dated registry observations and the tag policy. The **RTJ v1 file contract** is frozen as `rtj-v1-2026-12-12` (adopted candidate `rtj-v1-2026-12-10`) in [public-schemas](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/specification.md) independently of the TypeScript API; its freeze record pins the `0.9.5-beta.2` archive it assessed. That evidence and scoped TypeScript checks do not establish independent cross-language interoperability—see [Compatibility](docs/reference/compatibility.md#portability-and-qualified-implementations) and [Qualification](docs/releases/qualification.md).
 
 Licensed under **Apache-2.0**. See [LICENSE](LICENSE).

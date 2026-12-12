@@ -10,21 +10,30 @@ import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {validateRuntimeEvidence} from "./ci-release.mjs";
 
-const PRERELEASE = /^\d+\.\d+\.\d+-(alpha|beta|rc)\.[1-9]\d*$/;
+const RELEASE = /^\d+\.\d+\.\d+(?:-(alpha|beta|rc)\.[1-9]\d*)?$/,
+  CHANNELS = ["alpha", "beta", "rc"];
 
-/** The npm dist-tag a version publishes under: its prerelease channel (`0.9.5-beta.1` -> `beta`). */
-export function releaseChannel(version) {
-  const match = PRERELEASE.exec(version ?? "");
-  assert.ok(match, "Expected an explicit prerelease version such as 0.9.5-beta.1");
-  return match[1];
+/**
+ * The npm dist-tag a version publishes under. A prerelease names its channel (`0.9.5-beta.1` -> `beta`);
+ * a release without a suffix (`0.9.6`) must be given one explicitly, so a channel is never guessed.
+ */
+export function releaseChannel(version, channel) {
+  const match = RELEASE.exec(version ?? "");
+  assert.ok(match, "Expected a release version such as 0.9.6 or 0.9.5-beta.1");
+  if (match[1]) {
+    assert.ok(channel === undefined || channel === match[1], `Channel ${channel} does not match ${version}`);
+    return match[1];
+  }
+  assert.ok(CHANNELS.includes(channel), `${version} needs an explicit channel: ${CHANNELS.join(", ")}`);
+  return channel;
 }
 
 /**
  * After publishing: the version holds its channel tag, and `latest` follows the current beta
  * (decided 2026-12-09). `previous` lists tags that must keep their earlier versions, such as `alpha`.
  */
-export function validateDistTags(tags, version, previous = {}) {
-  const channel = releaseChannel(version);
+export function validateDistTags(tags, version, previous = {}, requestedChannel = undefined) {
+  const channel = releaseChannel(version, requestedChannel);
   assert.equal(tags?.[channel], version, `dist-tag ${channel} must point at ${version}`);
   if (channel === "beta") {
     assert.equal(tags.latest, version, `dist-tag latest must follow the beta ${version}`);
@@ -39,7 +48,7 @@ export function validateRelease({identity, bytes, evidence, manifest, version, c
   assert.ok(commit, "Release requires a source commit");
   assert.equal(identity.commit, commit, "Wrong release commit");
   assert.equal(identity.name, "runetree");
-  const channel = releaseChannel(version);
+  const channel = releaseChannel(version, manifest.publishConfig?.tag);
   assert.equal(identity.version, version, "Wrong release version");
   assert.equal(identity.archive, "package.tgz");
   assert.equal(createHash("sha256").update(bytes).digest("hex"), identity.sha256, "Archive digest mismatch");
@@ -51,21 +60,22 @@ export function validateRelease({identity, bytes, evidence, manifest, version, c
   // Package managers may normalize the source shorthand into a repository object.
   const repositoryUrl = typeof manifest.repository === "string" ? manifest.repository : manifest.repository?.url;
   assert.equal(repositoryUrl, "https://github.com/runetree/runetree-ts", "Wrong package repository");
-  assert.equal(manifest.publishConfig?.tag, channel, "publishConfig.tag must match the version's prerelease channel");
+  assert.equal(manifest.publishConfig?.tag, channel, "publishConfig.tag must match the release channel");
   assert.equal(manifest.publishConfig?.access, "public");
   assert.equal(manifest.publishConfig?.registry, "https://registry.npmjs.org/");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
     && process.argv[2] === "--dist-tags") {
-  // Usage: verify-npm-release.mjs --dist-tags [tag=version ...]  (RELEASE_VERSION names the published version)
+  // Usage: verify-npm-release.mjs --dist-tags [tag=version ...]
+  // RELEASE_VERSION names the published version; RELEASE_CHANNEL is required when it has no prerelease suffix.
   const version = process.env.RELEASE_VERSION, previous = Object.fromEntries(process.argv.slice(3).map(pair => pair.split("=")));
   const viewed = spawnSync("npm", ["view", "runetree", "dist-tags", "--json"],
     {encoding: "utf8", timeout: 60_000, windowsHide: true, shell: process.platform === "win32"});
   assert.ifError(viewed.error);
   assert.equal(viewed.status, 0, viewed.stderr);
   const tags = JSON.parse(viewed.stdout);
-  validateDistTags(tags, version, previous);
+  validateDistTags(tags, version, previous, process.env.RELEASE_CHANNEL || undefined);
   console.log(JSON.stringify({version, distTags: tags}, null, 2));
 } else if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const [artifact, reports] = process.argv.slice(2);
@@ -82,5 +92,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   validateRelease({identity, bytes, evidence, manifest, version: process.env.RELEASE_VERSION,
     commit: process.env.GITHUB_SHA, repositoryPrivate: process.env.REPOSITORY_PRIVATE});
   console.log(JSON.stringify({name: identity.name, version: identity.version, sha256: identity.sha256,
-    commit: identity.commit, tag: releaseChannel(identity.version), published: false}, null, 2));
+    commit: identity.commit, tag: releaseChannel(identity.version, manifest.publishConfig?.tag), published: false}, null, 2));
 }

@@ -7,7 +7,7 @@ keywords: [overview, comparison, zod, valibot, typebox, ajv, exclusions, non-goa
 
 # Overview and library comparison
 
-This guide explains what RuneTree is designed for, what it deliberately leaves out, and how `runetree` (`0.9.5-beta.2`) compares with four widely used schema libraries: Zod 4, Valibot 1, TypeBox 1, and Ajv 8. Facts about the other libraries come from their own documentation and published benchmarks as of December 2026; check their current releases before relying on a specific figure.
+This guide explains what RuneTree is designed for, what it deliberately leaves out, and how `runetree` (`0.9.6`) compares with four widely used schema libraries: Zod 4, Valibot 1, TypeBox 1, and Ajv 8. Facts about the other libraries come from their own documentation and published benchmarks as of December 2026; check their current releases before relying on a specific figure.
 
 ## The short version
 
@@ -42,7 +42,7 @@ Approximate minified + gzipped size added to a browser bundle:
 | Ajv 8 | 30+ KB | Standalone (build-time) code avoids most of the Ajv runtime. |
 | RuneTree | ~41.6 KB | 140 KB minified, no runtime dependencies. |
 
-RuneTree's figure is the full minified bundle of the `0.9.5-beta.2` archive (`dist/runetree.esm.js`, gzip -9; 139,677 bytes minified, 41,567 gzipped). Its size includes the document model, editing, change notification, and hardened file loading, not only validation, so compare it against a validator *plus* the libraries you would pair it with. See [Browser integration](browser-integration.md#recorded-bundle-results) and [Performance](../reference/performance.md) for measured consumer bundles.
+RuneTree's figure is the full minified bundle of the `0.9.6` build (`dist/runetree.esm.js`, gzip -9; 141,419 bytes minified, 42,045 gzipped, measured 2026-12-12). Its size includes the document model, editing, change notification, and hardened file loading, not only validation, so compare it against a validator *plus* the libraries you would pair it with. See [Browser integration](browser-integration.md#recorded-bundle-results) and [Performance](../reference/performance.md) for measured consumer bundles.
 
 ## Feature comparison matrix
 

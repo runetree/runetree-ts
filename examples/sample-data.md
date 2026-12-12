@@ -1,10 +1,10 @@
 # Fictional sample data conventions
 
-These conventions come from the November 1, 2026 content pass over RuneTree's fictional sample documents (49 strict JSON documents at the time). Most of those documents, including several named below, are not distributed in this repository. This `examples/` directory contains `appSettingsPreset.rtj`, `appSettingsPreset.schema.rtj`, `indexedReadingQueue.rtj`, `projectWorkspace.rtj`, `runeStructures.rtj`, `sceneEditorSample.rtj` and `taskRunes.rtj`; all of them follow the initial release schema contract and the conventions below.
+These conventions come from the November 1, 2026 content pass over RuneTree's fictional sample documents (49 strict JSON documents at the time). Most of those documents, including several named below, are not distributed in this repository. This `examples/` directory contains `appSettingsPreset.rtj`, `appSettingsPreset.schema.rtj`, `indexedReadingQueue.rtj`, `projectWorkspace.rtj`, `runeStructures.rtj`, `sceneEditorSample.rtj` and `taskRunes.rtj`; all of them follow the frozen RTJ v1 contract (`rtj-v1-2026-12-12`) and the conventions below.
 
 ## Feature index and availability
 
-| Fixture | Features to inspect | Included in npm `0.9.4-alpha.1` |
+| Fixture | Features to inspect | Included in the npm package |
 | --- | --- | --- |
 | [projectWorkspace.rtj](projectWorkspace.rtj) | Nested workspace records, placement and typed fields | Yes |
 | [indexedReadingQueue.rtj](indexedReadingQueue.rtj) | Ordered children and concrete `rtIdx` staves | Yes |

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {hasOwn, objectKeys} from "../core/aliases.js";
+import {objectKeys} from "../core/aliases.js";
 import {resolveProcessingLimits, type RuneTreeProcessingLimits} from "./processing-limits.js";
 import type {Result, RuneSetJD, RuneTreeJD} from "../core/interfaces.js";
 import type {IRuneSet, IRuneTree} from "../classes/class-interfaces.js";
@@ -25,13 +25,14 @@ export interface RuneTreePortableOptions {
 type StoredPortableOptions = RuneTreePortableOptions;
 
 function expectSettings(options: StoredPortableOptions | undefined): Partial<RuneTreeExpectOptions> {
+  // Options were checked to be plain data members; a key holding undefined counts as not given.
   if (hasExpectOptions(options) && options?.expect === undefined) {
     throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.expect.required");
   }
   return {
-    ...(options && hasOwn(options, "expect") ? {expect: options.expect} : {}),
-    ...(options && hasOwn(options, "expectMode") ? {expectMode: options.expectMode} : {}),
-    ...(options && hasOwn(options, "versionPolicy") ? {versionPolicy: options.versionPolicy} : {})
+    ...(options?.expect !== undefined ? {expect: options.expect} : {}),
+    ...(options?.expectMode !== undefined ? {expectMode: options.expectMode} : {}),
+    ...(options?.versionPolicy !== undefined ? {versionPolicy: options.versionPolicy} : {})
   };
 }
 const portableOptionKeys = ["limits", "expect", "expectMode", "versionPolicy"],

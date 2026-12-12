@@ -41,9 +41,9 @@ Library documentation is authored here and structured for the `docs.runetree.dev
 ## Releases and evidence
 
 - [npm releases and publishing policy](releases/publishing.md) — published artifact hashes, dist-tags, exact-install policy, and release checklist
-- [Migration notes](releases/migration.md) — upgrading from `0.9.4-alpha.1` to `0.9.5-beta.2`: the builder's move to `runetree-utils/builder`, API renames, typing, node-returning `addBranch`, and file and metadata rule changes
+- [Migration notes](releases/migration.md) — upgrading between releases: `0.9.5-beta.3` to `0.9.6` (expectation options, reorder diagnostics, synchronous `manage`), `0.9.5-beta.2` to `0.9.5-beta.3`, and `0.9.4-alpha.1` to `0.9.5-beta.2` (the builder's move to `runetree-utils/builder`, API renames, typing, node-returning `addBranch`, and file and metadata rule changes)
 - [Supported runtimes](releases/runtime-support.md) — Node ≥22.13 floor and hosted CI smoke evidence
-- [Artifact qualification](releases/qualification.md) — local successor archive qualification and conformance fixture pointers
+- [Artifact qualification](releases/qualification.md) — qualification record for the unpublished `0.9.4-alpha.2` archive (history) and conformance fixture pointers
 - [Structural-edit performance evidence](releases/structural-performance.md) — profiling findings and before/after benchmark evidence
 
 ---
