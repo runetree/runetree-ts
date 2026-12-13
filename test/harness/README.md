@@ -44,6 +44,15 @@ Measured December 10, 2026 against `rtj-v1-2026-12-10` and `runetree-0.9.5-beta.
 
 `npm run qualify:matrix` (and `qualify:matrix:all`) remains the separate exhaustive mutation controller. Its 52,405 example targets are outside routine verification. Do not initialize or enumerate that matrix, execute or resume its sweep, or loop through batches unless the user explicitly requests an exhaustive mutation sweep. General fixture validation or qualification requests and old unfinished plans do not authorize it. An explicit sweep request requires stating scope and runtime estimate before execution. Earlier PLAN.md references describing `qualify:corpus` (now `qualify:bounded`) as an alias for that controller are superseded by this workflow. This bounded suite is regression evidence, not a proof of all contract combinations or independent cross-library certification.
 
+When the maintainer runs the exhaustive matrix for a release, the driver needs only the archive. Run it from `runetree-ts`:
+
+```powershell
+npm run qualify:matrix:all -- --artifact ..\_release\runetree-0.9.6\package.tgz   # start
+npm run qualify:matrix:all                                                          # continue after a stop
+```
+
+By default the workspace is `../_release/matrix-<version>`. The archive digest comes from the CI download's `identity.json`, the fixtures digest from `../public-schemas`, and the report is written into the workspace. `npm run qualify:matrix:all -- --help` lists every option.
+
 `actions.mjs` in `test/qualification` is shared by the ordinary harness tests and both drivers. `selectAll(doc)` enumerates eligible targets in source order. `select(doc)` remains a first-target compatibility helper; new runners must use `planExample` and `registerExample` or explicitly enumerate `selectAll`. Target identity records path, field, and destination. Each action target gets a fresh document, and registration reselects by identity rather than retaining stale live objects.
 
 Bounded field-value searches have a separate ledger entry for every unresolved field, even when other fields are editable. Such entries start as `unresolved` with `exclusionKind: search_exhausted` and fail execution. Proven `const` restrictions and structurally inapplicable actions use `excluded` with `exclusionKind: not_applicable`. Exclusions never count as passes. Reports should retain target and exclusion details; external aggregators must adopt this expanded ledger before their next authorized assessment.
