@@ -1,18 +1,20 @@
-import {defineRuneSet, RuneTree, tryParsePortableRuneTree, type IRuneTree} from "runetree";
+import {RuneTree, tryParsePortableRuneTree, type IRuneTree} from "runetree";
+import {defineRuneSet} from "runetree-utils/builder";
 
-const rules = defineRuneSet("browserTasks", [
+const rules = defineRuneSet("taskRunes", [
     {taskList: {childKeys: "indexed", branches: ["task"], fields: {name: "str"}}},
     {task: {parents: ["taskList"], fields: {title: "str", done: "bool"}}},
   ]),
   seed = new RuneTree(rules);
-seed.addData("/", {rune: "taskList", stave: "weekend", name: "Weekend"}).unwrap();
-seed.addData("/weekend", {rune: "task", stave: "rtIdxN", title: "Buy milk", done: false}).unwrap();
+seed.addBranch("/", {rune: "taskList", stave: "weekend", name: "Weekend chores"}).unwrap();
+seed.addBranch("/weekend", {rune: "task", stave: "rtIdxN", title: "Buy groceries", done: false}).unwrap();
 const fixture = seed.toRTJ(),
   fixedInfo = {uniqId: "11111111-1111-4111-8111-111111111111", created: 1796644800000, modified: 1796644800000},
   sample = JSON.stringify({...fixture,
     rtInfo: {...fixture.rtInfo, ...fixedInfo},
     runeSet: {...fixture.runeSet, rtInfo: {...fixture.runeSet.rtInfo, ...fixedInfo}}});
 let tree: IRuneTree | undefined;
+let unsubscribe: (() => void) | undefined;
 function requireElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
   if (!element) {
@@ -35,7 +37,9 @@ function load(input: string | Uint8Array) {
   if (!result.ok) {
     show("Load rejected: " + result.error.context?.rule); return; 
   }
+  unsubscribe?.();
   tree = result.value;
+  unsubscribe = tree.subscribe(() => show("Document changed."));
   show("Loaded task file.");
 }
 requireElement("#sample").addEventListener("click", () => load(sample));

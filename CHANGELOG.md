@@ -13,6 +13,7 @@ Each release is tagged `v<VERSION>`. Entries that affect compatibility start wit
 - **Extension:** `runetree/extend` protocols and hooks.
 
 ## [Unreleased]
+- **Document Revisions:** Populated to github for runetree-docs/ alignment. Runtime support updates.
 
 ## [0.9.6] - 2026-12-12
 
@@ -92,7 +93,7 @@ First beta. It includes every change of the local `0.9.4-alpha.2` candidate, whi
 
 ## [0.9.4-alpha.1] - 2026-12-07
 
-Initial public release of `runetree`. Published artifact and qualification identities are recorded in [Publishing](docs/releases/publishing.md). This is an API alpha; the RTJ v1 contract (then frozen as `rtj-v1-2026-12-07`) is maintained separately.
+Initial public release of `runetree`. Published artifact and qualification identities are recorded in [Installation](docs/releases/installation.md). This is an API alpha; the RTJ v1 contract (then frozen as `rtj-v1-2026-12-07`) is maintained separately.
 
 ### Added
 

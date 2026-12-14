@@ -7,21 +7,19 @@ keywords: [runtime, node, esm, require, smoke, ci, platform, linux, windows]
 
 # Supported runtimes
 
+> **Historical record.** Earlier packages and contracts are unsupported. Current documentation starts at [0.9.6](../reference/compatibility.md); see [current evidence](../reference/evidence.md). Statements below retain their original dated applicability and do not establish current support or instructions.
+
 Node.js 22.13 is the declared minimum for `runetree` (`engines.node` is `>=22.13`). Node 22.12 is outside the claimed range.
 
 `runetree/extend` is supported. On Node, the `require(ESM)` smoke entry verifies that `require()` and `import()` of `runetree` share the same module instance as `runetree/extend`. See [Extending RuneTree](../trees/extending.md) and [Compatibility](../reference/compatibility.md) for the maintained extension contract.
 
-The runtime evidence on this page identifies the published `0.9.4-alpha.1` archive and the unpublished `0.9.4-alpha.2` archive. The beta releases are recorded in [Publishing](publishing.md) and `evidence/qualification/`; each new release adds its own exact-archive record. The [publishing record](publishing.md) identifies the published alpha archive and successful hosted qualification run. Older smoke rows below do not identify that archive by digest and must not be used to qualify its bytes. Skipped or unavailable evidence is not a pass.
+The runtime evidence on this historical page identifies the published `0.9.4-alpha.1` archive. Current results are indexed in [0.9.6 evidence](../reference/evidence.md). Older smoke rows below do not identify that archive by digest and must not be used to qualify its bytes. Skipped or unavailable evidence is not a pass.
 
 ## Published artifact and documentation checks
 
 The published `0.9.4-alpha.1` archive has SHA-256 `07c634973cbe11a18db0893dd2e2bffc30b71ef5e300c83069c0c0af83e30dea`, from source commit `3bd6c3964c8467dfd1b88a784b32b33e6b9f9aecf2368172b79738e5b61c64ee`. Publication records the successful [hosted qualification](https://github.com/runetree/runetree-ts/actions/runs/47901100607); its raw per-runtime reports were audited on 2026-12-08. Every report records that archive SHA-256 and source commit, and all 12 hosted targets passed with no skips (below).
 
 The 2026-12-07 documentation pass independently installed that published version with matching npm SHA-512 integrity on **Node v24.16.0, Windows x64, npm 10.2.2**. Runnable examples passed, and typed examples compiled with **TypeScript 6.0.3** (`strict`, `NodeNext`, `@types/node` 24.19.4, library declaration checks enabled). No real browser, Bun, or Deno ran in that pass.
-
-## Unpublished `0.9.4-alpha.2` archive (history)
-
-The unpublished `0.9.4-alpha.2` archive has separate [qualification evidence](qualification.md), including exact-archive Node 22.13/24 smoke checks and real Chromium integration. Those results apply only to that identified archive and do not replace the published alpha.1 records below.
 
 ## Focused Vite browser integration
 
@@ -72,4 +70,4 @@ These entries predate publication; their version string alone does not establish
 
 Checked-in smoke JSON lives under `evidence/runtime-evidence/`; the release assessment above is a manual supplement. `pnpm run test:smoke` builds `dist`, runs Node smoke checks, and regenerates this page via `scripts/publish-runtime-smoke.mjs` (`pnpm run test:smoke:all` runs full smoke including installed browsers, Bun, and Deno). Reconcile artifact identities before treating regenerated rows as release evidence.
 
-CI workflow `.github/workflows/library.yml` runs type-checking, the default test suite (no qualification runs), staged package qualification, and lifecycle packing on Linux and Windows (Node 24, pinned pnpm), then consumes the digest-identified Linux archive across Linux Node 22.13.0, Linux Node 24, and Windows Node 24 without rebuilding. See [Publishing](publishing.md) for release gates.
+CI workflow `.github/workflows/library.yml` runs type-checking, the default test suite (no qualification runs), staged package qualification, and lifecycle packing on Linux and Windows (Node 24, pinned pnpm), then consumes the digest-identified Linux archive across Linux Node 22.13.0, Linux Node 24, and Windows Node 24 without rebuilding. See [current evidence](../reference/evidence.md) for recorded package checks.

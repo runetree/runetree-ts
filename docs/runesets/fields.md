@@ -18,10 +18,10 @@ The type tables below use these groups to list compatible constraint keywords:
 | Numeric | `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf` | The scalar number |
 | String | `minLength`, `maxLength` | The scalar string, measured in Unicode code points |
 | Array | `minItems`, `maxItems`, `uniqueItems` | The whole variable-length array |
-| Record | `minProperties`, `maxProperties` | The number of entries in the whole record |
+| Dictionary | `minProperties`, `maxProperties` | The number of entries in the whole dictionary |
 | Choice | `enum`, `const` | Scalar value; `enum` also checks each numeric/string collection member |
 
-Only compatible keywords are accepted in a field definition. Vectors (`vec2`, `vec3`, `vec4`) and the system types `rune` and `stave` reject every constraint keyword; omit `constraint`. For every field type, a supplied `constraint` object must contain at least one compatible keyword; empty `{}` is invalid. If there are no constraints, omit the property. `const` is forbidden for all arrays, vectors, and records. `enum` is forbidden for boolean collections and vectors; for numeric/string arrays and records it checks every member value. Scalar `enum` and `const` still compare the whole scalar value. Other keywords retain their type-specific applicability: for example, `minimum` on `str` or `maxLength` on `ary-str` is a definition error.
+Only compatible keywords are accepted in a field definition. Vectors (`vec2`, `vec3`, `vec4`) and the system types `rune` and `stave` reject every constraint keyword; omit `constraint`. For every field type, a supplied `constraint` object must contain at least one compatible keyword; empty `{}` is invalid. If there are no constraints, omit the property. `const` is forbidden for all arrays, vectors, and dictionaries. `enum` is forbidden for boolean collections and vectors; for numeric/string arrays and dictionaries it checks every member value. Scalar `enum` and `const` still compare the whole scalar value. Other keywords retain their type-specific applicability: for example, `minimum` on `str` or `maxLength` on `ary-str` is a definition error.
 
 ## Scalar field types
 
@@ -43,7 +43,7 @@ Only compatible keywords are accepted in a field definition. Vectors (`vec2`, `v
 
 String constraints on `date`, `uuid`, `uuid-v7`, `hex`, and `base64url` measure the stored text, not decoded bytes or a parsed value. Numeric constraints on `timestamp-ms` measure milliseconds.
 
-`uuid-v7` validates representation only, with no clock, timestamp plausibility, uniqueness, reference resolution, generation, or conversion. `enum` and `const` compare case-sensitively. User fields of type `uuid` accept UUID v4 or the all-zero UUID. Stored metadata identities must be UUID v4 and never all-zero: document and RuneSet metadata use hyphenated UUIDs, while record metadata uses the canonical 22-character Base64url encoding. Runtime constructors and editing APIs treat a supplied all-zero identity as a request to create new metadata; portable file loaders reject it. Malformed supplied record metadata is rejected even when `dataInfo` is false; only valid metadata is discarded when tracking is disabled.
+`uuid-v7` validates representation only, with no clock, timestamp plausibility, uniqueness, reference resolution, generation, or conversion. `enum` and `const` compare case-sensitively. User fields of type `uuid` accept UUID v4 or the all-zero UUID. Stored metadata identities must be UUID v4 and never all-zero: document and RuneSet metadata use hyphenated UUIDs, while node metadata uses the canonical 22-character Base64url encoding. Runtime constructors and editing APIs treat a supplied all-zero identity as a request to create new metadata; portable file loaders reject it. Malformed supplied node metadata is rejected even when `dataInfo` is false; only valid metadata is discarded when tracking is disabled.
 
 ### Encoded content and application safety
 
@@ -67,18 +67,22 @@ Arrays must be dense ordinary arrays with own enumerable data entries, no holes,
 
 Count and uniqueness constraints apply to the whole array. On numeric/string arrays, `enum` instead checks each element. For example, `maxItems` limits the number of strings in `ary-str`; it does not limit each string's length. Numeric bounds cannot be attached to `ary-num` to restrict its members.
 
-## Record field types
+<a id="record-field-types"></a>
+
+## Dictionary field types
+
+A dictionary is a string-keyed field value, not a tree node. The `obj-*` types hold dictionaries of primitive values. API constants retain their `*_RECORD` names, and TypeScript describes these values with `Record<string, T>`.
 
 | Type | `RuneFieldType` constant | Built-in value rules | Compatible groups |
 | --- | --- | --- | --- |
-| `obj-bool` | `BOOLEAN_RECORD` | String-keyed record of booleans. | Record |
-| `obj-num` | `NUMBER_RECORD` | String-keyed record of finite numbers. | Record, `enum` |
-| `obj-str` | `STRING_RECORD` | String-keyed record of well-formed Unicode strings. | Record, `enum` |
-| `obj-safe-int` | `SAFE_INT_RECORD` | String-keyed record of safe integers, each in ±9,007,199,254,740,991. | Record, `enum` |
+| `obj-bool` | `BOOLEAN_RECORD` | String-keyed dictionary of booleans. | Dictionary |
+| `obj-num` | `NUMBER_RECORD` | String-keyed dictionary of finite numbers. | Dictionary, `enum` |
+| `obj-str` | `STRING_RECORD` | String-keyed dictionary of well-formed Unicode strings. | Dictionary, `enum` |
+| `obj-safe-int` | `SAFE_INT_RECORD` | String-keyed dictionary of safe integers, each in ±9,007,199,254,740,991. | Dictionary, `enum` |
 
-Records must have `Object.prototype` or a null prototype and own enumerable data properties. Symbol keys and accessors are rejected. Keys must be well-formed Unicode and cannot be `toJSON`, `__proto__`, `constructor`, or `prototype`. Record member keys do not use the field-key identifier pattern. Empty records are allowed unless constrained.
+Dictionary values must have `Object.prototype` or a null prototype and own enumerable data properties. Symbol keys and accessors are rejected. Keys must be well-formed Unicode and cannot be `toJSON`, `__proto__`, `constructor`, or `prototype`. Dictionary member keys do not use the field-key identifier pattern. Empty dictionaries are allowed unless constrained.
 
-`minProperties` and `maxProperties` count entries. `enum` on numeric/string records checks each property value, not property names. Other per-member constraints are not supported. These types store primitive members, not nested records or arrays.
+`minProperties` and `maxProperties` count entries. `enum` on numeric/string dictionaries checks each property value, not property names. Other per-member constraints are not supported. These types store primitive members, not nested objects or arrays.
 
 ## Identity field types
 
@@ -87,9 +91,9 @@ These two system-oriented types are also available on application fields. Their 
 | Type | `RuneFieldType` constant | Built-in value rules | Compatible groups |
 | --- | --- | --- | --- |
 | `stave` | `KEY` | A 2–64-character ASCII identifier. Starts with a letter, `_`, or `$`; remaining characters may also include digits and `-`, but the final character cannot be `-`. Rejects `__proto__`, `constructor`, and `prototype`. | None |
-| `rune` | `ID` | A finite integer at the type-validator level, including negative values and values outside 1–63. A record's actual `rune` identity must separately resolve to a declared rune ID 1–63. | None |
+| `rune` | `ID` | A finite integer at the type-validator level, including negative values and values outside 1–63. A node's actual `rune` identity must separately resolve to a declared Rune ID 1–63. | None |
 
-RuneTree generates the required identity fields `rune` (field ID 0) and `stave` (field ID 1). User field definitions use IDs 2–127; IDs 0 and 1 are reserved. Because both are always present, a rune's `fields` may list 0 or 1 once: they are ignored and never exported (a repeated reference is still rejected). Record staves additionally follow structural rules such as sibling uniqueness and generated `rtIdx0`, `rtIdx1`, … keys for indexed children. See [Runes and structures](runes.md) and [Limits](../reference/limits.md).
+RuneTree generates the required identity fields `rune` (field ID 0) and `stave` (field ID 1). User field definitions use IDs 2–127; IDs 0 and 1 are reserved. Because both are always present, a Rune's `fields` may list 0 or 1 once: they are ignored and never exported (a repeated reference is still rejected). Node staves additionally follow structural rules such as sibling uniqueness and generated `rtIdx0`, `rtIdx1`, … keys for indexed children. See [Runes and structures](runes.md) and [Limits](../reference/limits.md).
 
 ## Constraint definitions and behavior
 
@@ -105,8 +109,8 @@ RuneTree generates the required identity fields `rune` (field ID 0) and `stave` 
 | `minItems` | Nonnegative safe integer | Variable-length array must have at least this many entries. |
 | `maxItems` | Nonnegative safe integer | Variable-length array must have at most this many entries. |
 | `uniqueItems` | Boolean | When `true`, duplicate values in variable-length arrays are rejected; `false` adds no restriction. |
-| `minProperties` | Nonnegative safe integer | Record must have at least this many entries. |
-| `maxProperties` | Nonnegative safe integer | Record must have at most this many entries. |
+| `minProperties` | Nonnegative safe integer | Dictionary must have at least this many entries. |
+| `maxProperties` | Nonnegative safe integer | Dictionary must have at most this many entries. |
 | `enum` | Array of 1–64 primitive choices | Whole scalar (or each collection member) must equal one choice, including primitive type. |
 | `const` | One primitive | Scalar must equal the constant, including primitive type. All collections reject this keyword. |
 
@@ -164,7 +168,7 @@ node.setKey("levels", { primary: 1, secondary: 3 }).ok; // true
 node.setKey("levels", { primary: 4 }).ok; // false
 ```
 
-The same member-level `enum` rule applies to `ary-num`, `ary-safe-int`, `obj-str`, and `obj-safe-int`. Record keys are unrestricted by `enum`; only property values are checked. Duplicate allowed values remain valid unless an array also sets `uniqueItems: true`. Empty arrays and records satisfy membership because they contain no disallowed values—use `minItems` or `minProperties` to require members.
+The same member-level `enum` rule applies to `ary-num`, `ary-safe-int`, `obj-str`, and `obj-safe-int`. Dictionary keys are unrestricted by `enum`; only property values are checked. Duplicate allowed values remain valid unless an array also sets `uniqueItems: true`. Empty arrays and dictionaries satisfy membership because they contain no disallowed values—use `minItems` or `minProperties` to require members.
 
 These definitions are rejected immediately, even when the field is absent:
 
@@ -175,19 +179,19 @@ These definitions are rejected immediately, even when the field is absent:
 { type: "vec3", constraint: { enum: [-1, 0, 1] } } // all constraint keywords forbidden on vectors
 ```
 
-Primitive collections deliberately provide a compact field value with a limited constraint vocabulary. When each member needs its own numeric bounds, string lengths, required fields, or richer structure, model the members as child records and put those constraints on their fields.
+Primitive collections deliberately provide a compact field value with a limited constraint vocabulary. When each member needs its own numeric bounds, string lengths, required fields, or richer structure, model the members as child nodes and put those constraints on their fields.
 
 ### Presence and processing limits
 
 `required` is a field property, not a constraint keyword. It defaults to `false` in RuneSet JSON and `typedRuneSet`, and to `true` in the `runetree-utils/builder` shorthand (see the [runetree-utils builder guide](https://github.com/runetree/runetree-ts-utils/blob/main/docs/builder.md)). Optional fields may be absent even when they have `const`, `enum`, or a positive minimum length/count. Required fields must be present; `const` and `enum` do not insert defaults.
 
-`null` is not a valid stored field value. Absence is the document model's representation of an optional value that has not been supplied; edit APIs accept `undefined` to remove an optional field. If your application must distinguish unknown, explicitly cleared, and not-applicable states, model that with an explicit status field or record structure.
+`null` is not a valid stored field value. Absence is the document model's representation of an optional value that has not been supplied; edit APIs accept `undefined` to remove an optional field. If your application must distinguish unknown, explicitly cleared, and not-applicable states, model that with an explicit status field or node structure.
 
 Every stored value must also fit the document's processing limits (defaults: 4,096 collection entries and 1,048,576 UTF-16 code units per string, plus aggregate string and value budgets). Note that constraint string lengths count **Unicode code points**, while processing string limits count **UTF-16 code units**. See [Limits](../reference/limits.md).
 
-### References between records
+### References between nodes
 
-RuneTree enforces parent/child relationships in the document tree. A field containing a UUID, stave, or path is still just a field value, not a foreign key: core does not check that its target exists, enforce unique UUID values across records, rewrite references when targets move or disappear, or cascade deletions. Assign a stable application ID field when identity must survive renames, moves, or indexed-list renumbering.
+RuneTree enforces parent/child relationships in the document tree. A field containing a UUID, stave, or path is still just a field value, not a foreign key: core does not check that its target exists, enforce unique UUID values across nodes, rewrite references when targets move or disappear, or cascade deletions. Assign a stable application ID field when identity must survive renames, moves, or indexed-list renumbering.
 
 ## Example field definitions
 

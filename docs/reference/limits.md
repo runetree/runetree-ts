@@ -7,7 +7,7 @@ keywords: [limits, RUNESET_LIMITS, maxRecords, maxDepth, maxBytes, maxCollection
 
 # Hard limits and processing budgets
 
-This page lists every fixed cap and configurable budget in `runetree`. See [Compatibility](compatibility.md#runtimes-budgets-and-practical-size) for budget-change policy and [Performance](performance.md#5-record-ceiling-benchmarks-45k--75k) for measured memory footprints at 45,000 and 75,000 records.
+This page lists every fixed cap and configurable budget in `runetree`. See [Compatibility](compatibility.md#runtimes-budgets-and-practical-size) for budget-change policy and [Performance](performance.md#5-record-ceiling-benchmarks-45k--75k) for measured memory footprints at 45,000 and 75,000 nodes.
 
 Limits fall into three groups:
 
@@ -39,14 +39,14 @@ These limits are fixed and exposed as `RUNESET_LIMITS`:
 
 | Limit | Value | Notes |
 | --- | --- | --- |
-| User-defined runes per RuneSet | **63** | The generated root rune (`rtRootBase`) takes ID 0. User rune IDs are 1–63. |
+| User-defined Runes per RuneSet | **63** | The generated root Rune (`rtRootBase`) takes ID 0. User Rune IDs are 1–63. |
 | User-defined fields per RuneSet | **126** | Built-in `rune` and `stave` fields take IDs 0 and 1. User field IDs are 2–127. |
-| Fields referenced by one rune | 128 | Every field ID slot; a single rune can reference all fields. |
-| Parent IDs per rune (`parentIds`) | 64 | IDs must be 0–63. |
-| Child IDs per rune (`childIds`) | 63 | |
-| Direct bases per rune (`extendIds`) | **8** | |
+| Fields referenced by one Rune | 128 | Every field ID slot; a single Rune can reference all fields. |
+| Parent IDs per Rune (`parentIds`) | 64 | IDs must be 0–63. |
+| Child IDs per Rune (`childIds`) | 63 | |
+| Direct bases per Rune (`extendIds`) | **8** | |
 | Inheritance depth | **8** | Counted as edges along an `extends` chain. |
-| `props` entries per rune | **32** | Values must be strings, finite numbers, or booleans. |
+| `props` entries per Rune | **32** | Values must be strings, finite numbers, or booleans. |
 | `props` string length | 256 code points | |
 | `enum` choices per field constraint | **64** | Must be nonempty. |
 | `enum` string choice length | 64 code points | |
@@ -83,9 +83,9 @@ tryParsePortableRuneTree(text, { limits: { maxDepth: 32 }, maxBytes: 8 * 1024 * 
 
 | Limit | Default | Ceiling | What it counts |
 | --- | --- | --- | --- |
-| `maxRecords` | 45,000 | 75,000 | Data records (nodes) in the document, and entries in any one `data` or `branches` array. |
-| `maxDepth` | **62** | 62 | Levels in the data tree. A root record is level 1. |
-| `maxCollectionEntries` | 4,096 | 65,536 | Entries in any single array or object field value (`ary-*` or `obj-*`). |
+| `maxRecords` | 45,000 | 75,000 | Nodes in the document, and entries in any one `data` or `branches` array. |
+| `maxDepth` | **62** | 62 | Levels in the data tree. A root node is level 1. |
+| `maxCollectionEntries` | 4,096 | 65,536 | Entries in any single array or dictionary field value (`ary-*` or `obj-*`). |
 | `maxStringCodeUnits` | 1,048,576 (1 Mi) | 16,777,216 (16 Mi) | Length of any single string, including object keys, in UTF-16 code units. |
 | `maxTotalStringCodeUnits` | 16,777,216 (16 Mi) | 67,108,864 (64 Mi) | Total length of all strings and keys in the document. |
 | `maxValueNodes` | 500,000 | 2,000,000 | Total JSON values (objects, arrays, primitives) in the document. |
@@ -110,10 +110,12 @@ Rules for the `limits` option:
 - Before `JSON.parse`, a single raw-text scan rejects bracket nesting deeper than `max(2 × maxDepth + 9, 34)` and more than `maxValueNodes + 100,000` JSON values.
 - `maxBytes` applies to buffered input already passed to RuneTree; your application must still bound streaming download/decompression sizes, timeouts, and concurrency. See [Trust boundaries](../trees/persistence.md#trust-boundaries).
 
-### Data paths and root records
+<a id="data-paths-and-root-records"></a>
+
+### Data paths and root nodes
 
 - **Path length:** Data path arguments (`getBranch`, `addBranch`, `moveBranch`, …) are capped at **8,320 characters** (`128 × 65`), checked before parsing.
-- **Root records:** No separate cap beyond `maxRecords`, subject to each root rune's `minCount`/`maxCount` rules (see [Runes and structures](../runesets/runes.md)).
+- **Root nodes:** No separate cap beyond `maxRecords`, subject to each root Rune's `minCount`/`maxCount` rules (see [Runes and structures](../runesets/runes.md)).
 
 ---
 
@@ -121,40 +123,40 @@ Rules for the `limits` option:
 
 | Identifier | Rule |
 | --- | --- |
-| Record key (`stave`) | **2–64 characters.** Starts with an ASCII letter, `_`, or `$`; remaining characters may also include digits or `-`, but the final character cannot be `-`. |
+| Node key (`stave`) | **2–64 characters.** Starts with an ASCII letter, `_`, or `$`; remaining characters may also include digits or `-`, but the final character cannot be `-`. |
 | Rune name, Rune `props` keys, Field key | Same rule as `stave`. |
 | Reserved in every identifier role | `__proto__`, `constructor`, `prototype` (case-sensitive). Document display labels are not identifiers. |
 | Additionally reserved in user Rune names | `$id`, `rtIdx`, `rtRootBase`, `stave`, `rune`, `branches`, `rtInfo` |
 | Additionally reserved in user Field keys and Rune `props` keys | All user Rune-name exclusions, plus `toJSON` |
-| Additionally reserved in actual record staves | `$id`, `rtIdx`, `rtRootBase`; this also restricts the matching record metadata name. |
-| User field values of type `stave` | Identifier grammar and prototype-name exclusions apply; actual-record placement/indexing restrictions do not. |
+| Additionally reserved in actual node staves | `$id`, `rtIdx`, `rtRootBase`; this also restricts the matching node metadata name. |
+| User field values of type `stave` | Identifier grammar and prototype-name exclusions apply; actual-node placement/indexing restrictions do not. |
 | Primitive object-collection member names | Well-formed Unicode; exclude `__proto__`, `constructor`, `prototype`, `toJSON`. |
 | Indexed child keys | Generated as `rtIdx0`, `rtIdx1`, … in position order. |
-| Sibling keys | Must be unique under the same parent (and among root records). |
+| Sibling keys | Must be unique under the same parent (and among root nodes). |
 
 ### `rtInfo` metadata and strings
 
 | Field | Rule |
 | --- | --- |
-| `name` (RuneSet) | At least 4 characters. |
-| `name` (record) | Must equal the record's `stave` (2–64 characters). |
+| `name` (RuneSet) | 4–64 characters. |
+| `name` (node) | Must equal the node's `stave` (2–64 characters). |
 | `name` (document) | Nonempty, well-formed Unicode display label (not a filesystem path). Subject to string budgets. |
 | `uniqId` (document/RuneSet) | Hyphenated UUIDv4 with RFC variant bits in stored files. |
-| `uniqId` (record) | Only the canonical 22-character unpadded Base64url encoding of the complete UUIDv4 bits; valid version/variant and zero unused tail bits. Hyphenated UUIDs are rejected here. |
+| `uniqId` (node) | Only the canonical 22-character unpadded Base64url encoding of the complete UUIDv4 bits; valid version/variant and zero unused tail bits. Hyphenated UUIDs are rejected here. |
 | `created`, `modified` | Integer Unix milliseconds in **−8,640,000,000,000,000 through +8,640,000,000,000,000** (`timestamp-ms` range). Either timestamp may precede the other. |
 | `lang` | Well-formed BCP 47 tag of at most **64 characters**, or `""`. Grandfathered tags are accepted only when they also match the regular tag form (for example `art-lojban`); others (`i-default`, `en-GB-oed`) are rejected. |
 | All strings & object keys | Must be well-formed Unicode; unpaired UTF-16 surrogates are rejected. |
 
 For built-in field type ranges (`int32`, `uint32`, `safe-int`, `date`, `uuid`, `uuid-v7`, `vec2`–`vec4`, etc.), see [Fields and constraints](../runesets/fields.md).
 
-The all-zero UUID has no version or variant bits, so it is never valid stored metadata; editing APIs accept it as a request to generate new metadata. Records of runes with `dataInfo: true` must carry `rtInfo` in stored files. `createInfoJD(name)` generates document/RuneSet metadata; use `createInfoJD(stave, true)` for compact record metadata. Writers should generate distinct metadata IDs across the document, RuneSet and records, but readers do not have to detect or reject duplicates. TypeScript does not perform that duplicate scan. Applications needing identity uniqueness must enforce it separately from the required sibling-stave checks.
+The all-zero UUID has no version or variant bits, so it is never valid stored metadata; editing APIs accept it as a request to generate new metadata. Nodes of Runes with `dataInfo: true` must carry `rtInfo` in stored files. `createInfoJD(name)` generates document/RuneSet metadata; use `createInfoJD(stave, true)` for compact node metadata. Writers should generate distinct metadata IDs across the document, RuneSet and nodes, but readers do not have to detect or reject duplicates. TypeScript does not perform that duplicate scan. Applications needing identity uniqueness must enforce it separately from the required sibling-stave checks.
 
 ---
 
 ## Planning notes
 
-- **Schema caps are permanent.** If a domain needs more than 63 record types or 126 distinct fields, split it across multiple RuneSets or documents.
-- **Fields are shared across the RuneSet.** Reusing a field key across multiple runes consumes only one of the 126 field slots.
+- **Schema caps are permanent.** If a domain needs more than 63 Runes or 126 distinct fields, split it across multiple RuneSets or documents.
+- **Fields are shared across the RuneSet.** Reusing a field key across multiple Runes consumes only one of the 126 field slots.
 - **Maximum depth is 62** so RTJ documents with 2-level value containers stay inside `serde_json`'s default 128-level recursion limit.
 - **File size does not predict peak memory.** Raw bytes, parsed JSON, runtime nodes, and export snapshots can coexist in memory; see [Performance](performance.md#5-record-ceiling-benchmarks-45k--75k).
 

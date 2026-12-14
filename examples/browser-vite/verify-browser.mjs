@@ -72,7 +72,7 @@ try {
   await page.goto('http://localhost/small.html', {waitUntil:'networkidle'});
   check('small validation build executes', await page.evaluate(text => globalThis.validateRTJ(text).ok, text));
   await page.goto('http://localhost/full.html', {waitUntil:'networkidle'});
-  check('full public API build executes', await page.evaluate(text => new globalThis.runetree.RuneTree(JSON.parse(text)).getRootKeys().includes('weekend'), text));
+  check('full public API build executes', await page.evaluate(text => new globalThis.runetree.RuneTree(JSON.parse(text)).getRootStaves().includes('weekend'), text));
   await page.goto('http://localhost/', {waitUntil:'networkidle'});
   await page.locator('#sample').click();
   check('no browser JavaScript errors',errors.length === 0);
@@ -83,7 +83,7 @@ try {
     package:bundles.package,version:bundles.version,integrity:bundles.integrity,packageDistSha256:bundles.packageDistSha256,
     bundleReportSha256:hash(readFileSync('reports/bundles.json')),fixtureSha256:hash(fixture),fixtureBytes:Buffer.byteLength(fixture),fixtureRecordDepth:2,
     timings:{...timings,summary,protocol:'Warm operations on a two-record fixture; 3 warmups then 9 samples. Setup/reset excluded; parse includes expect checks; export includes toRTJ and JSON stringify. Timer precision and JIT/GC limit interpretation.'},
-    checks,errors, qualification:'This pinned published-package example only; not unreleased core, all browsers, large-workload performance or cross-language exchange.'};
+    checks,errors, qualification:'This pinned published-package example only; not other source revisions, all browsers, large-workload performance or cross-language exchange.'};
   writeFileSync('reports/browser.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({browser:report.browser,checks:checks.length,summary},null,2));
 } finally {await context.close();await browser.close();}

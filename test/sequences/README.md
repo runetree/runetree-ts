@@ -1,6 +1,6 @@
 # Deterministic mixed operation sequences
 
-These are synthetic core tests, independent of the public example/conformance corpus. They import source directly, never build or load a release artifact, and never fetch fixtures or start an external runner.
+These are synthetic core tests, independent of the public conformance fixtures. They import source directly, never build or load a release artifact, and never fetch fixtures or start an external runner.
 
 ## Profiles
 
@@ -9,21 +9,21 @@ These are synthetic core tests, independent of the public example/conformance co
 | Routine | 20 fixed seeds x 100 top-level operations | `npm run test:sequences` | Executed and verified |
 | Extended | 200 fixed seeds x 500 top-level operations | `npm run test:sequences:extended` | Passed 200/200 on 2026-12-08 |
 
-The default Vitest configuration includes routine, reducer-control and saved-replay tests. It explicitly excludes `extended.test.mjs`. The extended configuration selects only that file and preserves all corpus/conformance exclusions. Generating and validating the shape of one extended log does not execute its implementation workload. Extended qualification requires separate authorization; do not invoke it as part of normal development. It is independent of corpus execution.
+The default Vitest configuration includes routine, reducer-control and saved-replay tests. It explicitly excludes `extended.test.mjs`. The extended configuration selects only that file and preserves all fixture/conformance exclusions. Generating and validating the shape of one extended log does not execute its implementation workload. The extended profile is opt-in and runs independently of the conformance fixtures.
 
-Every routine seed contains a coverage prelude followed by a seeded mixed suffix. Tests require accepted and rejected cases for all nine families: add, set, merge/overwrite update, optional/required field deletion, remove, move, rename, reorder and transaction. Named/indexed parents, subtree edits, root edits, finite counts, depth/record budgets, silent no-ops and metadata-only writes interact in the same histories.
+Every routine seed contains a coverage prelude followed by a seeded mixed suffix. Tests require accepted and rejected cases for all nine families: add, set, merge/overwrite update, optional/required field deletion, remove, move, rename, reorder and transaction. Named/indexed parents, subtree edits, root edits, finite counts, depth/node budgets, silent no-ops and metadata-only writes interact in the same histories.
 
-The profile uses a fixed three-rune schema with string/int32 fields and a bounded forest (depth 6, records 40). Harness-owned `uid` values are globally unique across attempted creations and immutable; this is a replay addressing convention, not an assertion that RuneTree enforces application-field uniqueness. Other field types and constraint combinations remain covered by their focused core matrices. The sequence format is not a general interpreter for arbitrary RTJ schemas.
+The profile uses a fixed three-Rune schema with string/int32 fields and a bounded forest (depth 6, nodes 40). Harness-owned `uid` values are globally unique across attempted creations and immutable; this is a replay addressing convention, not an assertion that RuneTree enforces application-field uniqueness. Other field types and constraint combinations remain covered by their focused core matrices. The sequence format is not a general interpreter for arbitrary RTJ schemas.
 
 ## Independent expectations
 
-`model.mjs` uses plain forests and arrays with no RuneTree imports or validators. It determines whether an operation should succeed and models values, sibling order, placement, counts, paths and tracked metadata. The generator consults this model, never live runtime state. Replay consumes the saved concrete command log without regenerating choices or rebinding logical IDs to different records.
+`model.mjs` uses plain forests and arrays with no RuneTree imports or validators. It determines whether an operation should succeed and models values, sibling order, placement, counts, paths and tracked metadata. The generator consults this model, never live runtime state. Replay consumes the saved concrete command log without regenerating choices or rebinding logical IDs to different nodes.
 
-`run.mjs` compares model expectations after every top-level operation and within transaction callbacks. It retains live objects by logical ID and verifies identity, parent, index, depth, paths, lookup, field presence/values, metadata and exported data. Removed or aborted newly created records cannot leak back into the live tree or keep live ancestors. Transactions exercise schema refusal, thrown errors, failed callback Results and caught nested rollback; drafts must be closed after every scope. Partial event delivery inside a transaction fails the oracle.
+`run.mjs` compares model expectations after every top-level operation and within transaction callbacks. It retains live objects by logical ID and verifies identity, parent, index, depth, paths, lookup, field presence/values, metadata and exported data. Removed or aborted newly created nodes cannot leak back into the live tree or keep live ancestors. Transactions exercise schema refusal, thrown errors, failed callback Results and caught nested rollback; drafts must be closed after every scope. Partial event delivery inside a transaction fails the oracle.
 
-Each effective observable commit must produce exactly one ordered revision. Rejections and silent no-ops preserve complete snapshots and emit nothing. Equal-value writes on tracked records are different: they can advance record/ancestor metadata and emit an event while preserving the document modification timestamp. The model checks that existing contract explicitly. Indexed deletion updates survivor metadata names while preserving their modification timestamps; moves/reorders have their own touch behavior.
+Each effective observable commit must produce exactly one ordered revision. Rejections and silent no-ops preserve complete snapshots and emit nothing. Equal-value writes on tracked nodes are different: they can advance node/ancestor metadata and emit an event while preserving the document modification timestamp. The model checks that existing contract explicitly. Indexed deletion updates survivor metadata names while preserving their modification timestamps; moves/reorders have their own touch behavior.
 
-Clock values and non-nil document/record identities are pinned in the trace. `Date.now` is restored even after failure. Public text reload is checked every ten top-level operations and at the end. Reload allows only absent-versus-empty child-array normalization; every other value and metadata field must match. Event `nodes` remain live references, while captured value payloads must remain stable through later edits.
+Clock values and nonzero document/node identities are pinned in the trace. `Date.now` is restored even after failure. Public text reload is checked every ten top-level operations and at the end. Reload allows only absent-versus-empty child-array normalization; every other value and metadata field must match. Event `nodes` remain live references, while captured value payloads must remain stable through later edits.
 
 ## Generate and replay
 
@@ -49,4 +49,4 @@ Oracle controls inject false-success writes, identity replacement and post-rollb
 
 ## Evidence and remaining gates
 
-See [verification.json](verification.json) for the identified routine and extended runs and [the coverage plan](../harness/PLAN.md) for progress. Source mappings now include both profile implementations. The extended profile passed 200 seeds x 500 operations, with zero failed or pending tests. Strict inventory inspection continues to reject the two exact-artifact/runtime mapping gaps. No corpus, package build, artifact qualification or publication is implied by these source tests.
+See [verification.json](verification.json) for the identified routine and extended runs and [the coverage plan](../harness/PLAN.md) for progress. Source mappings now include both profile implementations. The extended profile passed 200 seeds x 500 operations, with zero failed or pending tests. Strict inventory inspection continues to reject the two exact-artifact/runtime mapping gaps. No fixture qualification, package build, artifact qualification or publication is implied by these source tests.

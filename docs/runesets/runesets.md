@@ -7,7 +7,7 @@ keywords: [runeset, typedRuneSet, tryCreateRuneSet, tryParseSchemaDocument, infe
 
 # Authoring RuneSets
 
-A **RuneSet** is the schema for a RuneTree document: numbered fields, numbered runes, and the rules that connect them. Core accepts it in canonical RTJ v1 form. Choose an entry point based on where the definition lives and how you handle validation errors:
+A **RuneSet** is the schema for a RuneTree document: numbered fields, numbered Runes, and the rules that connect them. Core accepts it in canonical RTJ v1 form. Choose an entry point based on where the definition lives and how you handle validation errors:
 
 | API | Returns | Create a tree |
 | --- | --- | --- |
@@ -52,15 +52,15 @@ console.log(tree.findAll("task").length); // 1
 
 ### Reading RuneSet JSON
 
-- **IDs:** Field IDs start at 2 (0 and 1 are the reserved `rune` and `stave` fields). Rune IDs start at 1 (0 is the built-in document root). Records in files store the numeric rune ID in `rune`.
-- **Shared field keys:** A field is defined once and listed by ID on every rune that uses it; `title` (ID 5) above belongs to both runes.
+- **IDs:** Field IDs start at 2 (0 and 1 are the reserved `rune` and `stave` fields). Rune IDs start at 1 (0 is the built-in document root). Nodes in files store the numeric Rune ID in `rune`.
+- **Shared field keys:** A field is defined once and listed by ID on every Rune that uses it; `title` (ID 5) above belongs to both Runes.
 - **Presence:** An omitted `required` means `false`. Mark required fields explicitly.
 - **No implicit bounds:** RuneSet JSON adds no length or count limits beyond the type's own range and the [hard limits](../reference/limits.md); declare the constraints you want.
-- **Placement and structure:** A rune without `parentIds` may sit at the document root. Use `childIds`, `parentIds`, `extendIds`, and the structural properties `minCount`, `maxCount` and `childKeys` to shape the hierarchy. Required roots require complete valid initial data when constructing a tree. See [Runes and structures](runes.md) and [Fields and constraints](fields.md).
+- **Placement and structure:** A Rune without `parentIds` may sit at the document root. Use `childIds`, `parentIds`, `extendIds`, and the structural properties `minCount`, `maxCount` and `childKeys` to shape the hierarchy. Required roots require complete valid initial data when constructing a tree. See [Runes and structures](runes.md) and [Fields and constraints](fields.md).
 
 ## Type explicit-ID definitions
 
-Use `typedRuneSet` when you want explicit control over numeric rune and field IDs while keeping literal TypeScript inference.
+Use `typedRuneSet` when you want explicit control over numeric Rune and field IDs while keeping literal TypeScript inference.
 
 Save as `typed-rules.mts`. Compile with `npx tsc --strict --skipLibCheck --module NodeNext --target ES2022 typed-rules.mts`, then run `node typed-rules.mjs` (install TypeScript in the consumer first: `npm install --save-dev --save-exact typescript@6.0.3`).
 
@@ -78,13 +78,13 @@ tree.addBranch("/", { rune: "note", stave: "firstNote", title: "Hello" }).unwrap
 console.log(tree.getRootStaves().join(", ")); // firstNote
 ```
 
-Preserve literals inline or with `as const` for inference. `ModelOfRuneSet` and the related exported model types describe explicit RuneSet models. Broad runtime inputs cannot provide the same literal inference. See [API reference](../reference/api.md) and [Migration notes](../releases/migration.md) for constructor-level type inference details.
+Preserve literals inline or with `as const` for inference. `ModelOfRuneSet` and the related exported model types describe explicit RuneSet models. Broad runtime inputs cannot provide the same literal inference. See [API reference](../reference/api.md) for constructor-level type inference details.
 
 ## Keep IDs stable across revisions
 
 Files store numeric IDs, so an ID must keep its meaning for as long as files using it exist:
 
-- **Adding a rune or field:** Give it a new, unused ID. Renumbering existing runes changes what an older file's `"rune": 1` points to, and neither `expectMode: "enforce"` nor `versionPolicy` repairs shifted rune IDs.
+- **Adding a Rune or field:** Give it a new, unused ID. Renumbering existing Runes changes what an older file's `"rune": 1` points to, and neither `expectMode: "enforce"` nor `versionPolicy` repairs shifted Rune IDs.
 - **Renumbering fields** (for example to keep them alphabetical) changes the rules an older file was saved against, so `expectMode: "exact"` reports a mismatch.
 - **Explicit-ID definitions** (RuneSet JSON, schema `.rtj` files and `typedRuneSet`) keep exactly the IDs you assign.
 
@@ -93,7 +93,7 @@ Files store numeric IDs, so an ID must keep its meaning for as long as files usi
 
 A document's RuneSet is fixed for that runtime tree. Treat an application-authored RuneSet as a versioned, retained artifact rather than rebuilding an old definition from edited declarations.
 
-- **No live RuneSet replacement or automatic migration:** Authoring a revised RuneSet creates a separate schema definition. Accepting old revisions, selecting the right trusted definition when reopening a file, and explicitly converting records into a new tree are application responsibilities.
+- **No live RuneSet replacement or automatic migration:** Authoring a revised RuneSet creates a separate schema definition. Accepting old revisions, selecting the right trusted definition when reopening a file, and explicitly converting nodes into a new tree are application responsibilities.
 - **`runeSet.version` is application-owned:** It is independent of the npm package version and the RTJ format version. Changing `runeSet.version` or relaxing `versionPolicy` does not transform values or remap changed IDs.
 - **Retain definitions externally or as schema-only `.rtj` envelopes:** Save the exported RuneSet alongside your application's schema registry and pass it as `expect` when reopening untrusted files.
 

@@ -9,8 +9,8 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const readJSON = path => JSON.parse(readFileSync(path, 'utf8'));
 const installed = readJSON('node_modules/runetree/package.json');
 const lock = readJSON('package-lock.json');
-const expected = 'sha512-9ys3GIe9VrXa3MmbLKX36ppWmevckinbEKF9r9JNq8v09WA4g5hQfaTcYCrzR/hCnQYEePvk/CssqCQ2HPzD4A==';
-assert.equal(installed.version, '0.9.4-alpha.1');
+const expected = 'sha512-LIvrzqbYfmVwqG1KWhbZlfVCC4fM7pf0WXD4K/lObu7uSsWbP8CFXBUkEwzikXtUvKu6BnrqHbQP4gi9cgJwTA==';
+assert.equal(installed.version, '0.9.6');
 assert.equal(lock.packages['node_modules/runetree'].integrity, expected);
 const files = (folder, prefix = '') => readdirSync(folder, {withFileTypes:true}).sort((a,b) => a.name.localeCompare(b.name)).flatMap(entry =>
   entry.isDirectory() ? files(folder + '/' + entry.name, prefix + entry.name + '/') : [{path:prefix + entry.name, bytes:readFileSync(folder + '/' + entry.name)}]);

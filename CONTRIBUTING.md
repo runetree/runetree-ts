@@ -12,7 +12,7 @@ RuneTree is deliberately small and fixed. Its goal is that a v1 `.rtj` file save
 - new field types or new constraint keywords (including a regular-expression `pattern`, which is excluded by design);
 - anything listed under [Deliberate exclusions](docs/guides/overview.md#deliberate-exclusions), such as stored `null` values, referential integrity for application references, positional union/tuple rules, live RuneSet replacement or automatic schema conversion.
 
-RuneTree is licensed under Apache-2.0, so you are welcome to fork it and change any of this in your own project. A fork is not RuneTree's v1 format, and the project will not adopt a fork's format changes.
+RuneTree is licensed under Apache-2.0, so you are welcome to fork it and change any of this in your own project. A fork is not RuneTree's v1 format, and the project's contract has been frozen for stability, so acceptance of alternate forks, changes, or modifications is unlikely.
 
 ## What is welcome
 
@@ -33,6 +33,8 @@ For anything larger than a small fix, open an issue first and wait for agreement
 ```sh
 pnpm install --frozen-lockfile
 ```
+
+Package installation uses the pinned pnpm version. Package scripts shown with `npm run` also run with `pnpm run`.
 
 Tests import TypeScript from `src/` directly, so no build is needed to run them.
 

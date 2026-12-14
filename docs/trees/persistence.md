@@ -9,7 +9,7 @@ keywords: [portable, persistence, load, save, tryParsePortableRuneTree, expect, 
 
 Serialize any live tree with `JSON.stringify(tree.toRTJ(), null, 2)` and write the resulting UTF-8 text using your filesystem or browser file APIs. Core itself does not choose filenames or perform I/O.
 
-RTJ carries its own RuneSet so a conforming implementation can validate records without a separate schema file. However, **an embedded RuneSet does not establish your application's trust**—when loading files from outside your process, always supply your retained application RuneSet via `expect` and configure processing budgets for your workload.
+RTJ carries its own RuneSet so a conforming implementation can validate nodes without a separate schema file. However, **an embedded RuneSet does not establish your application's trust**—when loading files from outside your process, always supply your retained application RuneSet via `expect` and configure processing budgets for your workload.
 
 ## Choose an entry point
 
@@ -17,18 +17,18 @@ RTJ carries its own RuneSet so a conforming implementation can validate records 
 
 | Input and intent | API | Guarantee and boundary |
 | --- | --- | --- |
-| Untrusted JSON text or `Uint8Array` data document | `tryParsePortableRuneTree(input, options?)` | Enforces `maxBytes`, text preflight, UTF-8 decoding, strict JSON (duplicate keys rejected), portable representation, processing budgets, RuneSet/record semantics, and `expect`. |
-| Already-parsed portable object | `tryCreatePortableRuneTree(input, options?)` | Checks representation, budgets, RuneSet, records, and `expect`. Earlier decoding, raw byte limits, and duplicate-key checks remain the caller's responsibility. |
+| Untrusted JSON text or `Uint8Array` data document | `tryParsePortableRuneTree(input, options?)` | Enforces `maxBytes`, text preflight, UTF-8 decoding, strict JSON (duplicate keys rejected), portable representation, processing budgets, RuneSet/node semantics, and `expect`. |
+| Already-parsed portable object | `tryCreatePortableRuneTree(input, options?)` | Checks representation, budgets, RuneSet, nodes, and `expect`. Earlier decoding, raw byte limits, and duplicate-key checks remain the caller's responsibility. |
 | Representation/declaration pre-check without a live tree | `tryValidatePortableRuneTree(input, options?)` | Returns owned `RuneTreeJD` after raw-input, static shape and declaration validation, including compatible constraints and bounded contradictions. Does not resolve graph references, execute stored field rules or check placement/counts. |
-| Standalone RuneSet text/UTF-8 bytes | `tryParsePortableRuneSet(input, {maxBytes}?)` | Strict representation, metadata, duplicate direct references, inheritance/reference graph and declaration checks; no root records are instantiated. |
+| Standalone RuneSet text/UTF-8 bytes | `tryParsePortableRuneSet(input, {maxBytes}?)` | Strict representation, metadata, duplicate direct references, inheritance/reference graph and declaration checks; no root nodes are instantiated. |
 | Standalone RuneSet parsed object | `tryCreatePortableRuneSet(input)` | The same strict definition checks; earlier UTF-8 and duplicate JSON-member evidence remain the caller's responsibility. |
-| Convenient trusted programmatic construction | `new RuneTree(input, options?)` / `tryCreateRuneTree(input, options?)` | Validates construction input while allowing conveniences like symbolic rune names. Constructor throws; factory returns a `Result`. Does not check raw JSON text. |
+| Convenient trusted programmatic construction | `new RuneTree(input, options?)` / `tryCreateRuneTree(input, options?)` | Validates construction input while allowing conveniences like symbolic Rune names. Constructor throws; factory returns a `Result`. Does not check raw JSON text. |
 | Schema-only JSON text or bytes (`data: []`) | `tryParseSchemaDocument(input, options?)` | Checks portable envelope and RuneSet; requires explicit `data: []`. |
 | Schema-only parsed object (`data: []`) | `tryLoadSchemaDocument(input, options?)` | Produces a validated `SchemaDocument` handle, not an editable data tree. |
 
 Do not call `JSON.parse` on an upload before passing it to RuneTree. `JSON.parse` allocates objects before raw-input budgets can run and silently discards duplicate JSON members (`JSON.parse('{"x":1,"x":2}')` yields `{x: 2}`).
 
-The pre-check can succeed for a structurally representable document that still contains a dangling graph reference, a wrong stored field type, duplicate sibling staves or a missing required root. Full data-document validation uses `tryParsePortableRuneTree`; schema-only validation uses `tryParseSchemaDocument`. Standalone portable RuneSet readers use the fixed RuneSet processing budgets and reject nil metadata or duplicate direct references before construction can initialize or deduplicate them. Use `new RuneSet` / `tryCreateRuneSet` only when those trusted-construction conveniences are intended.
+The pre-check can succeed for a structurally representable document that still contains a dangling graph reference, a wrong stored field type, duplicate sibling staves or a missing required root. Full data-document validation uses `tryParsePortableRuneTree`; schema-only validation uses `tryParseSchemaDocument`. Standalone portable RuneSet readers use the fixed RuneSet processing budgets and reject all-zero metadata or duplicate direct references before construction can initialize or deduplicate them. Use `new RuneSet` / `tryCreateRuneSet` only when those trusted-construction conveniences are intended.
 
 ## Trust boundaries
 
@@ -38,10 +38,10 @@ The application and RuneTree own separate layers:
 | --- | --- | --- |
 | Network or file to buffered input | Bound bytes while receiving or decompressing; enforce request timeouts and upload concurrency. | Check buffered text/bytes against `maxBytes` before JSON parsing (API receives buffered input, not a stream). |
 | Buffered input to live tree | Choose `maxBytes` and `limits` for your capacity, and handle failed `Result`s. | Preflight raw text, parse strictly, validate representation and semantics, and enforce processing budgets. |
-| Document rules to application rules | Supply a trusted `expect` RuneSet and `versionPolicy` when enforcing an application schema. | Apply the selected expectation and validate records. Without `expect`, validates against the embedded rules. |
+| Document rules to application rules | Supply a trusted `expect` RuneSet and `versionPolicy` when enforcing an application schema. | Apply the selected expectation and validate nodes. Without `expect`, validates against the embedded rules. |
 | Valid tree to application actions | Enforce user authentication, ownership, permissions, business rules, and safe output rendering. | Maintain documented RuneTree structural and value invariants. Loading never authorizes an application action. |
 
-Keep `maxBytes`, `limits`, `expect`, `expectMode`, and `versionPolicy` strictly under application control—never copy them from upload metadata. Defaults (32 MiB raw, 45,000 records) and ceilings (128 MiB raw, 75,000 records) bound individual operations, not total process memory across concurrent requests; see [Limits](../reference/limits.md#2-document-processing-limits).
+Keep `maxBytes`, `limits`, `expect`, `expectMode`, and `versionPolicy` strictly under application control—never copy them from upload metadata. Defaults (32 MiB raw, 45,000 nodes) and ceilings (128 MiB raw, 75,000 nodes) bound individual operations, not total process memory across concurrent requests; see [Limits](../reference/limits.md#2-document-processing-limits).
 
 For example, once your server or browser receives an upload within its transport limit:
 
@@ -96,8 +96,8 @@ console.log(`Version ignored: ${tryParsePortableRuneTree(bytes, {
 `expectMode` and `versionPolicy` need a defined, valid `expect` RuneSet: supplying either without one fails with `options.expect.required` rather than loading without the pinning you asked for. An expectation option whose value is `undefined` counts as not given, so optional configuration such as `{expect: config.trustedRuneSet}` can be passed through unchanged; when that value is `undefined`, the file loads against its own embedded rules. If your application must always pin, check that the trusted RuneSet is defined before loading. A version predicate must return a synchronous boolean; promises and other return types produce `config_error`.
 
 - **`expectMode: "exact"` (default):** Resolved rules must match your supplied `expect` RuneSet (ignoring RuneSet metadata and `lang`).
-- **`expectMode: "enforce"`:** Ignores the file's embedded RuneSet and validates records directly against your supplied `expect` rules. It does **not** translate shifted rune IDs or transform values.
-- **`versionPolicy`:** Applies only with `expectMode: "exact"`. Defaults to `"exact"`, comparing `runeSet.version` only *after* the rules match. `"ignore"` or a predicate `(actual, expected) => boolean` relaxes version matching only; it cannot repair changed fields or rune IDs. With `expectMode: "enforce"`, versions are never compared and a predicate is not called.
+- **`expectMode: "enforce"`:** Ignores the file's embedded RuneSet and validates nodes directly against your supplied `expect` rules. It does **not** translate shifted Rune IDs or transform values.
+- **`versionPolicy`:** Applies only with `expectMode: "exact"`. Defaults to `"exact"`, comparing `runeSet.version` only *after* the rules match. `"ignore"` or a predicate `(actual, expected) => boolean` relaxes version matching only; it cannot repair changed fields or Rune IDs. With `expectMode: "enforce"`, versions are never compared and a predicate is not called.
 
 ### Inspecting a mismatch or rejection
 
@@ -158,8 +158,8 @@ A **schema-only document** uses the exact same `.rtj` envelope with `"data": []`
 
 - `tryExtractSchemaDocument(source)` validates a populated or schema-only parsed document and returns a detached `SchemaDocument` handle. It takes an object, so for a file read the bytes with `tryParsePortableRuneTree` first; an object from `JSON.parse` has already lost any duplicate members.
 - `exportSchemaDocument(handle)` returns a detached portable envelope with `"data": []`.
-- `tryParseSchemaDocument(textOrBytes)` / `tryLoadSchemaDocument(object)` reopen a schema-only envelope without requiring application root records; they reject nonempty `data`.
-- `tryInstantiateDataDocument(handle, initialRecords, options?)` creates a live tree only when the complete initial records (using numeric rune IDs) pass validation.
+- `tryParseSchemaDocument(textOrBytes)` / `tryLoadSchemaDocument(object)` reopen a schema-only envelope without requiring application root nodes; they reject nonempty `data`.
+- `tryInstantiateDataDocument(handle, initialRecords, options?)` creates a live tree only when the complete initial nodes (using numeric Rune IDs) pass validation.
 
 Run this after the README example as `schema-only.mjs`:
 

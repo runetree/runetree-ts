@@ -7,6 +7,8 @@ keywords: [migration, beta, upgrade, 0.9.6, expect, expectMode, versionPolicy, r
 
 # Migration notes
 
+> **Historical record.** Earlier packages and contracts are unsupported. Current documentation starts at [0.9.6](../reference/compatibility.md); see [current evidence](../reference/evidence.md). Statements below retain their original dated applicability and do not establish current support or instructions.
+
 Each section covers one upgrade step; apply them in order when skipping releases. Every change is also listed in the [CHANGELOG](../../CHANGELOG.md). `runetree-utils` releases in lockstep with core: upgrade both to the same version.
 
 ## 0.9.5-beta.3 to 0.9.6
@@ -154,4 +156,4 @@ These changes follow the RTJ v1 contract, frozen as `rtj-v1-2026-12-12` from can
 - **`value.builtin`:** now thrown as a plain `TypeError`, not a `RuneTreeError`. Code that caught it by error code should catch `TypeError`.
 - **New strict readers:** `tryParsePortableRuneSet` and `tryCreatePortableRuneSet` read standalone RuneSet JSON. `tryValidatePortableRuneTree` now also checks shared declaration rules, structural ID ranges, shallow field values and record metadata names.
 
-[API reference](../reference/api.md) · [Qualification](qualification.md) · [Publishing](publishing.md) · [Documentation index](../README.md).
+[API reference](../reference/api.md) · [Qualification](qualification.md) · [Installation](installation.md) · [Documentation index](../README.md).

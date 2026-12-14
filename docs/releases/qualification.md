@@ -1,75 +1,38 @@
 ---
-title: Successor alpha artifact qualification
-description: Exact-archive qualification record for the unpublished 0.9.4-alpha.2 candidate, including declaration checks, Node smokes, downstream probes, and Chromium verification.
+title: Qualification and evidence
+description: What the 0.9.6 package, runtime, and browser checks establish, and where to inspect their reports.
 section: releases
-keywords: [qualification, alpha.2, archive, sha256, declarations, smoke, chromium, downstream, fixtures]
+keywords: [qualification, evidence, 0.9.6, artifact, runtime, browser]
 ---
 
-# Successor alpha artifact qualification
+# Qualification and evidence
 
-> **History.** This records the unpublished `0.9.4-alpha.2` candidate, whose changes ship in `0.9.5-beta.2`. The beta is qualified separately; its evidence is in `evidence/qualification/` (`beta2-*`).
+Qualification records the checks performed on an exact package archive in identified environments. For **`runetree@0.9.6`**, the supported baseline is frozen **RTJ v1 `rtj-v1-2026-12-12`**. Reports identify the archive bytes, test scope, runtime versions, and results so readers can assess what was actually verified.
 
-Completed locally December 8, 2026. **`runetree@0.9.4-alpha.2` is an unpublished local candidate.** No npm/Git tag, registry publication, deployment, or commit was performed. This companion record was written after packing; its reports live outside the qualified archive to avoid a self-referential archive hash.
+## Recorded results for 0.9.6
 
-Later source changes invalidate the archive identity below. After this record, `Result.unwrap` gained a fallback parameter, so current type fixtures no longer compile against this archive's declarations (detected by `npm run qualify:artifact` on December 8, 2026). A rebuilt alpha.2 archive has a different SHA-256 and requires its own record.
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Package and declarations | The retained artifact assessment reports the published core archive as qualified for its package/declaration and runtime scenarios. | [Artifact report](../../evidence/qualification/0.9.6/artifact.json) |
+| Node.js | Four targets passed in each environment: Node 22.13.0 on Linux x64, Node 24.22.3 on Linux x64, and Node 24.16.0 on Windows x64. | [Runtime reports](../../evidence/qualification/0.9.6/runtime-reports.json) |
+| Bun and Deno | Bun 1.4.5 and Deno 2.9.8 on Windows x64 each passed 20 checks across module and bundled ESM entries. | [Exact-archive smoke results](../../evidence/runtime-evidence/0.9.6-bun-deno-win32-2026-12-13/summary.json) |
+| Browser integration | The current Vite example passed strict TypeScript compilation, three bundle builds, and 13 checks in headless Chromium 148.0.7778.96 on Windows x64. | [Browser report](../../evidence/browser/0.9.6/browser.json) and [integration guide](../guides/browser-integration.md) |
 
-## Exact artifact
+The core archive has SHA-256 `dc73fda8e143845b961962affa2074eda05920a5856ce2e63ae4dd56ca71a2b4`. The [evidence index](../reference/evidence.md) records its npm integrity, utilities evidence, and report applicability. The browser example identifies installed packages and built assets separately; it is not a blanket test of every browser or workload.
 
-- Archive retained under `_tarballs/run-NmiBCH/runetree-0.9.4-alpha.2.tgz` beside this repository.
-- SHA-256: `a38126468234cb3141168965afef8d3cdcf66c27188d31cb82134a31fc703faf`.
-- Integrity: `sha512-SeqVzc6bi66RM1EUtAfAXgqmHEwkDZXO1ZYi6G/fxurNquNqVMd05c0gkVRU2jgAFNBRwzRksl0B1u2TWLQCmw==`.
-- Installed dist manifest digest: `5b84bd44871afb82c102ad2639210b1f63c336bc1f8840cd3942900853bb3d48`.
-- Source snapshot digest: `7778a2f83b6564db7f3bb62d7f770669b50b7614355790081f3338d520dd99f2`.
+## What each kind of check establishes
 
-Reports: [successor-alpha2-qualification.json](../../evidence/benchmarks/successor-alpha2-qualification.json), [successor-alpha2-browser.json](../../evidence/benchmarks/successor-alpha2-browser.json), [successor-alpha2-bundles.json](../../evidence/benchmarks/successor-alpha2-bundles.json), and [successor-alpha2-fixture.json](../../evidence/benchmarks/successor-alpha2-fixture.json).
+- **Package checks** inspect the shipped imports, declarations, resources, and consumer behavior.
+- **Runtime smoke checks** exercise selected public API workflows in the named runtime and platform, including construction, validation, editing, rollback, and save/reopen.
+- **Contract integrity checks** verify frozen hashes, resource identities, references, and local schema mirrors. They do not execute conformance cases.
+- **Fixture qualification** runs an identified implementation archive against a pinned conformance fixture set. The package and runtime results above do not establish complete fixture qualification of 0.9.6 or independent-language interoperability.
 
-## Checks passed
+A report applies to its recorded bytes and scope. Source edits, rebuilding a package, or changing a runtime do not inherit another artifact's results. Unexecuted checks and exclusions are not passes.
 
-- **Staged clean build and package qualification:** exports, schema/example validation, source maps, strict declarations, zero runtime dependencies, and import/require class identity in isolated consumers.
-- **Installed public declarations:** full positive/negative consumer, typed-model, resolved-rule, inferred-add, and migration fixtures with `strict: true`, `skipLibCheck: false`, and both `exactOptionalPropertyTypes` settings.
-- **Migration guide compilation:** packed successor guide compiled and ran with `false undefined task 1`.
-- **Unchanged contract bytes:** both JSON Schemas, `SHA256SUMS`, and `error-rules.json` matched published alpha.1 byte-for-byte.
-- **Exact-archive Node smokes:** ESM, `require(ESM)`, prebuilt ESM, and web-only VM bundle checks passed on both Node lines:
+## Reproduce or assess another archive
 
-| Node | Checks by target (ESM, require, bundle, web-only VM) |
-| --- | --- |
-| v24.16.0 | 9/9, 10/10, 9/9, 9/9 |
-| v22.13.0 | 9/9, 10/10, 9/9, 9/9 |
+The [evidence index](../reference/evidence.md#reproduce-the-bundeno-smoke-checks) gives the Bun/Deno smoke command, and the [browser guide](../guides/browser-integration.md#build-and-check) gives the example's build and verification commands.
 
-- **Packed runtime & downstream probes:** node-returning adds, reindexing, move/rename identity, rollback, metadata, custom factories, downstream `EditorDocument` compilation/restoration, and `runetree-ts-utils` compilation/probes passed.
-- **Documentation & focused suites:** 11 runnable guide examples passed; 78 focused mutation/history/budget/type tests across 6 files passed.
+Fixture qualification is separate from ordinary development checks. The [harness guide](../../test/harness/README.md#bounded-regression-run) describes the workload, inputs, and report format.
 
-## Browser and bundle evidence
-
-An isolated copy of the Vite example substituted the alpha.2 archive and passed strict TypeScript, three production builds, and all 13 headless Chromium `148.0.7778.96` integration checks:
-
-| Build | Raw JS bytes | Gzip bytes | Brotli bytes |
-| --- | ---: | ---: | ---: |
-| small | 130,524 | 39,683 | 35,214 |
-| editor | 139,895 | 42,770 | 37,817 |
-| full | 141,162 | 42,702 | 37,684 |
-
-Build protocol: Vite 8.3.8, Rolldown 1.2.19, Oxc minification, ES2022, no source maps, no module-preload polyfill, gzip level 9 / Brotli quality 11 per JS asset.
-
-## Compatibility changes and boundaries
-
-[Migration notes](migration.md) document the breaking API shifts (node-returning `addBranch`, strict inferred-node boundaries). Published `runetree-utils` still declares an alpha.1 peer, and downstream boolean command wrappers need migration before full app qualification.
-
-## Conformance fixtures and reproduction
-
-The RTJ v1 conformance fixtures live in the adjacent `public-schemas/conformance/fixtures/rtj/v1/` (323 cases and 51 examples for `rtj-v1-2026-12-10`, the candidate adopted by the frozen `rtj-v1-2026-12-12`); start at `public-schemas/conformance/README.md`. `npm run fixtures:check` runs `public-schemas/scripts/check-fixtures.py`, which checks the fixture inventory, hashes and contract references without executing cases. Qualification runs against the fixtures are separate and excluded from the commands below. This record's `0.9.4-alpha.2` results used the earlier 280-case set, which has since been removed.
-
-Reproduce archive qualification:
-
-```sh
-npm run test:package
-node scripts/qualify-successor.mjs --package-report PACKAGE_REPORT.json --node PATH_TO_NODE_22_13
-```
-
-Then run `node verify-browser.mjs` in the printed browser directory and attach results back in this repository:
-
-```sh
-node scripts/finalize-successor.mjs --report SUCCESSOR_REPORT.json
-```
-
-[Migration notes](migration.md) · [Publishing](publishing.md) · [Supported runtimes](runtime-support.md) · [Documentation index](../README.md).
+[Supported runtimes](../reference/runtimes.md) · [Evidence index](../reference/evidence.md) · [Documentation index](../README.md).

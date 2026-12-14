@@ -25,7 +25,7 @@ Protected methods on `RuneTree` and `RuneData` are called through a subclass, ne
 
 ## Subclassing nodes and trees
 
-Override `createDataNode` on **both** `RuneTree` and `RuneData` so both root records and nested children instantiate your node subclass. Supply an owned definition (for example `definition.toRTJ()`) when constructing a custom tree:
+Override `createDataNode` on **both** `RuneTree` and `RuneData` so both root nodes and nested children instantiate your node subclass. Supply an owned definition (for example `definition.toRTJ()`) when constructing a custom tree:
 
 ```ts
 import {RuneTree, RuneData, createInfoJD, RUNE_SET_SCHEMA, tryCreateRuneSet, type RuneDataJD, type IRune} from "runetree";
@@ -63,7 +63,6 @@ Extensions must uphold these boundaries:
 - **Use one core instance:** Share one compatible `runetree` module instance across extensions so class identity and native checks match (verified on Node across both `import()` and `require(esm)`).
 - **Extension state ownership:** An extension's own auxiliary state, persistence format, rollback behavior, and external side effects remain its responsibility.
 
-> [!NOTE]
-> Since `0.9.5-beta.2`, `prepareAddRoot` and `prepareAddBranch` return prepared `IRuneData` results instead of booleans; see [Migration notes](../releases/migration.md) before upgrading overrides.
+`prepareAddRoot` and `prepareAddBranch` return prepared `IRuneData` results. Overrides must preserve those result types.
 
-[API reference](../reference/api.md) · [Compatibility](../reference/compatibility.md) · [Migration notes](../releases/migration.md) · [Documentation index](../README.md).
+[API reference](../reference/api.md) · [Compatibility](../reference/compatibility.md) · [Documentation index](../README.md).

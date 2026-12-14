@@ -34,9 +34,9 @@ from Node measurements. No browser run is implied by generating the HTML.
 ## Interpreting capacity
 
 - Depth counts data levels: a root is level one. Depth alone does not bound width,
-  root count, application-field nesting, or total records.
-- There is no universal initial-root-count cap; per-rune cardinality rules apply.
-  A root rune with `maxCount: 1`, for example, permits at most one root of that type.
+  root count, application-field nesting, or total nodes.
+- There is no universal initial-root-count cap; per-Rune cardinality rules apply.
+  A root Rune with `maxCount: 1`, for example, permits at most one root of that type.
 - Input, parsed objects, runtime nodes, export snapshots, and serialized strings
   can coexist. File size is not a prediction of peak memory. Heap deltas here include
   transient allocations and GC noise; they are not retained-size measurements.
@@ -60,4 +60,4 @@ The obsolete `description-access.mjs`, `realtime.mjs` and its `realtime-investig
 
 The uncollected `test/compatibility/numeric-checkpoint.delta.mjs` was also retired: it targets removed SDJ delta/realtime packages and APIs. Current integration qualification belongs to the maintained downstream/conformance owners and is not implied by core coverage.
 
-`npm run test:distribution` now runs the same isolated clean-package qualification as `npm run test:package`: freshly compiled/bundled output, archive resources, schema bytes, declarations, and packed consumer smoke checks. It does not run corpus tests.
+`npm run test:distribution` now runs the same isolated clean-package qualification as `npm run test:package`: freshly compiled/bundled output, archive resources, schema bytes, declarations, and packed consumer smoke checks. It does not run fixture qualification.

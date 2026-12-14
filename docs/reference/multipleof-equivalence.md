@@ -7,7 +7,7 @@ keywords: [multipleOf, binary64, rounding, constraints, equivalence]
 
 # multipleOf implementation equivalence
 
-The TypeScript evaluator implements the adopted RTJ Scale-to-Integer policy. This note explains its ECMAScript formatter shortcut and the independent verification behind retaining it. The normative procedure remains in `public-schemas/spec/rtj/v1/candidate.md`, under “Adopted cross-library multipleOf policy”; the historical alignment decision and preserved November 15/18 addendum named in `AGENTS.md` remain its provenance. Neither this note nor the tests changes that policy.
+The TypeScript evaluator implements the adopted RTJ Scale-to-Integer policy. This note explains its ECMAScript formatter shortcut and the independent verification behind retaining it. The normative procedure remains in `public-schemas/spec/rtj/v1/candidate.md`, under “Adopted cross-library multipleOf policy”; the [alignment record](https://github.com/runetree/public-schemas/blob/main/conformance/notes/multipleof-cross-library-alignment.md) and [policy addendum](https://github.com/runetree/public-schemas/blob/main/conformance/notes/runetree-multipleof-policy-addendum.md) record its provenance. Neither this note nor the tests changes that policy.
 
 ## Why the digit shortcut applies here
 
@@ -32,7 +32,7 @@ The oracle has explicit controls for nearest/ties-even binary64 rounding, underf
 
 ## Scope and result
 
-Run `node node_modules/vitest/vitest.mjs run test/core/multipleof-equivalence.test.mjs` from the core checkout. This is a bounded synthetic suite, not a qualification run against the fixtures. It writes runtime identity, evaluator source hash, coverage counters and mismatches to ignored `tmp/a11-multipleof-equivalence-report.json`.
+Run `node node_modules/vitest/vitest.mjs run test/core/multipleof-equivalence.test.mjs` from the core checkout. This is a bounded synthetic suite, not a qualification run against the fixtures. It writes a report under ignored `tmp/` with runtime identity, evaluator source hash, coverage counters, and mismatches.
 
 The December 9, 2026 run on Node 24.16.0 / V8 13.6.233.17-node.49, Windows x64 compared 137,312 evaluator pairs over 22,883 operand visits and checked 4,704 formatter/minimal-grid results, with zero mismatches. The pair comparisons included 258 cases with halfway scaled products. Both verdicts and all evaluator branches were exercised: safe integers, scaled remainder, zero scaled divisor, unsafe scaled operands, overflow and invalid nonfinite values.
 

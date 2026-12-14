@@ -1,13 +1,13 @@
 ---
 title: Workspace tutorial
-description: Hands-on tutorial for adding nested records, observing rejected edits, and saving and reopening RTJ files.
+description: Hands-on tutorial for adding nested nodes, observing rejected edits, and saving and reopening RTJ files.
 section: guides
 keywords: [tutorial, workspace, quickstart, nested, addBranch, tryParsePortableRuneTree, expect, rtIdxN]
 ---
 
 # Workspace tutorial
 
-Start with the [README first run](../../README.md#install-and-run). Keep its `workspace.mjs`, installed package, and saved `workspace.rtj` in the same working directory. That example uses a deliberately small two-rune schema; the packaged [projectWorkspace.rtj](../../examples/projectWorkspace.rtj) is a separate, larger workspace schema, not interchangeable with `taskRunes`.
+Start with the [README first run](../../README.md#install-and-run). Keep its `workspace.mjs`, installed package, and saved `workspace.rtj` in the same working directory. That example uses a deliberately small two-Rune schema; the packaged [projectWorkspace.rtj](../../examples/projectWorkspace.rtj) is a separate, larger workspace schema, not interchangeable with `taskRunes`.
 
 ## Add nested work and reject misplaced work
 
@@ -76,6 +76,6 @@ The saved `workspace-next.rtj` contains this `data` excerpt. Rune IDs are numeri
 
 ## Explore the larger fixture
 
-In a source checkout or installed package, [projectWorkspace.rtj](../../examples/projectWorkspace.rtj) demonstrates a workspace with multiple record types and nested placement. Inspect its `runeSet.runes` and numeric `parentIds`/`childIds` before editing it. Its embedded rules explain the file but do not establish your application's trust: retain a reviewed copy of that RuneSet and supply it as `expect` when accepting files of that schema. Do not load it against the unrelated two-rune definition above.
+In a source checkout or installed package, [projectWorkspace.rtj](../../examples/projectWorkspace.rtj) demonstrates a workspace with multiple Runes and nested placement. Inspect its `runeSet.runes` and numeric `parentIds`/`childIds` before editing it. Its embedded rules explain the file but do not establish your application's trust: retain a reviewed copy of that RuneSet and supply it as `expect` when accepting files of that schema. Do not load it against the unrelated two-Rune definition above.
 
 Next: [RuneSet authoring](../runesets/runesets.md), [editing trees](../trees/editing.md), or [loading and persistence](../trees/persistence.md). [Documentation index](../README.md).

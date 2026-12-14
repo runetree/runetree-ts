@@ -3,7 +3,7 @@
 
 import {freeze, hasOwn, isFrozen} from "../core/aliases.js";
 /*
-  Typed RuneSets: compile-time field and record types inferred from a literal RuneSet.
+  Typed RuneSets: compile-time field and node-data types inferred from a literal RuneSet.
 
   typedRuneSet(jd) validates a RuneSet written as a literal, returns a frozen copy, and
   brands it with an inferred model. Documents created from it, or loaded with {expect: it}, are
@@ -245,7 +245,7 @@ export type RuneRecordData<M extends RuneModel, E extends RuneKey<M>> = E extend
 // ---------------------------------------------------------------------------------------------
 // Typed views of the runtime classes
 
-/** Typed view of an RuneData node whose Rune is one of E. Narrow unions with isRune(). */
+/** Typed view of a RuneData node whose Rune is one of E. Narrow unions with isRune(). */
 export interface TypedRuneData<M extends RuneModel, E extends RuneKey<M> = RuneKey<M>>
   extends Omit<IRuneData, "rune" | "runeId" | "data" | "branches" | "parent" | "getKey" | "setKey" | "deleteKey"
   | "updateKeys" | "getBranch" | "addBranch" | "updateBranch" | "deleteBranch" | "isRune" | "toRTJ"
