@@ -8,6 +8,7 @@ import type {IRuneField, IRuneSet} from "../classes/class-interfaces.js";
 import {fieldValidator} from "./rune-set-access.js";
 import {type IFieldValidator, type RuneProps, type RuneSetJD} from "../core/interfaces.js";
 import type {FieldConstraint} from "../core/constraints.js";
+import {exportConstraint} from "../core/constraint-output.js";
 import {RuneSet, StoredRuneSet, tryCreateRuneSet} from "../classes/rune-set.js";
 import {tryCreatePortableRuneSet} from "../io/portable-rune-set.js";
 import {type ChildKeys, VERSION} from "../core/statics.js";
@@ -142,11 +143,12 @@ export function resolveStoredRuneSetRules(input: RuneSetJD | IRuneSet,
   }
   const items = [...byId.values()].map((item): ResolvedStoredFieldRule => {
       const rule: {-readonly [K in keyof ResolvedStoredFieldRule]: ResolvedStoredFieldRule[K]} = {id: item.id,
-        key: item.key,
-        type: item.type,
-        required: item.required};
-      if (item.constraint !== undefined) {
-        rule.constraint = item.constraint;
+          key: item.key,
+          type: item.type,
+          required: item.required},
+        constraint = exportConstraint(item.constraint);
+      if (constraint !== undefined) {
+        rule.constraint = constraint;
       }
       return rule;
     }),

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2023-2026 RuneTree, LLC, Will Rudolph
 // SPDX-License-Identifier: Apache-2.0
 
-import {freeze, getOwnPropertyDescriptor, getPrototypeOf, isArray, objectEntries, objectKeys} from "./aliases.js";
+import {freeze, getOwnPropertyDescriptor, getPrototypeOf, isArray} from "./aliases.js";
 import type {
   FuncJsonValueValidator,
   FuncValueInput,
@@ -13,7 +13,7 @@ import type {
 import {isArrayIndex, isContainerPrototype, isDataDescriptor, isOrdinaryPrimitive} from "./value-checks.js";
 import {isNil, UUID} from "../util/std-funcs.js";
 import type {IntAny, IntObject} from "./internal.js";
-import {TIMESTAMP_MS_MAX, MIN_NAME_CHAR, PROTOTYPE_NAMES} from "./statics.js";
+import {TIMESTAMP_MS_MAX, MIN_NAME_CHAR, PROTOTYPE_NAMES, RESTRICT_WORDS} from "./statics.js";
 import {RuneTreeErrorCode, ruleError, ruleMessage} from "../util/error.js";
 import {getRegEx} from "../util/regex.js";
 
@@ -166,9 +166,9 @@ export function isRuneStoreValue(value: IntAny | JDValue, orObjAry = true): bool
 export const isStrMin4: FuncJsonValueValidator = (checkVal: JDValue):boolean =>
   Boolean((typeof checkVal === "string") && (<string>checkVal).length >= MIN_NAME_CHAR);
 
-/** Record metadata names follow the stave key rule (2-64 characters); other metadata roles have separate rules. */
+/** Record metadata names follow the actual record stave rule (2-64 characters, excluding reserved sentinels). */
 export const isRecordInfoName: FuncJsonValueValidator = (checkVal: JDValue): boolean =>
-  typeof checkVal === "string" && getRegEx("key").test(checkVal);
+  typeof checkVal === "string" && getRegEx("key").test(checkVal) && !RESTRICT_WORDS.includes(checkVal);
 
 
 // Manual validation of any JavaScript array, confirms just isArray and length
@@ -184,30 +184,43 @@ export const isInfoDate: FuncJsonValueValidator = (checkVal: JDValue):boolean =>
 export const isInfoName: FuncJsonValueValidator = (value: JDValue): boolean =>
   typeof value === "string" && value.length > 0 && value.isWellFormed();
 
-export const isInfo = (inSet: Info, compact: boolean = false): boolean => {
-  const keys: string[] = ["name", "uniqId", "created", "modified"],
-    verifyActs: FuncJsonValueValidator[] = [isInfoName, UUID.isId, isInfoDate, isInfoDate];
+const INFO_KEYS: readonly string[] = ["name", "uniqId", "created", "modified"];
 
-  if (!inSet || objectKeys(inSet).length !== keys.length) {
+function isPlainInfoObject(value: unknown): value is Record<string, JDValue> {
+  if (!value || typeof value !== "object" || isArray(value) || !isContainerPrototype(getPrototypeOf(value), false)) {
     return false;
   }
-  // Compact metadata belongs to records: its name is a stave and its uniqId may use the Base64url form.
-  if (compact) {
-    verifyActs[0] = isRecordInfoName;
-    verifyActs[1] = UUID.isDataId;
+  const ownKeys = Reflect.ownKeys(value);
+  if (ownKeys.length !== INFO_KEYS.length) {
+    return false;
   }
-  for (const [key, value] of objectEntries(inSet)) {
-    const keyIdx = keys.indexOf(key),
-      verType = (keyIdx !== -1) ? verifyActs[keyIdx] : () => false,
-      isValid = (verType && keyIdx !== -1 && !isNil(value)) ? verType(value) : false;
-
-    if (isValid) {
-      keys.splice(keyIdx, 1);
-      verifyActs.splice(keyIdx, 1);
+  for (const key of ownKeys) {
+    if (typeof key !== "string" || !INFO_KEYS.includes(key) || !isDataDescriptor(getOwnPropertyDescriptor(value, key))) {
+      return false;
     }
   }
-  return (keys.length === 0);
+  return true;
+}
+
+/** Validate a plain metadata container, allowing the all-zero UUID placeholder accepted by editor inputs. */
+export const isInfoInput = (inSet: unknown, compact: boolean = false): boolean => {
+  try {
+    if (!isPlainInfoObject(inSet)) {
+      return false;
+    }
+    const name = <JDValue>inSet["name"],
+      id = inSet["uniqId"],
+      nameValid = compact ? isRecordInfoName(name) : isInfoName(name),
+      idValid = typeof id === "string" && (compact ? UUID.isDataId(id) : UUID.isId(id));
+    return nameValid && idValid && isInfoDate(<JDValue>inSet["created"]) && isInfoDate(<JDValue>inSet["modified"]);
+  } catch {
+    return false;
+  }
 };
+
+/** Validate stored RTJ metadata (plain object, exact 4 keys, role-valid name, non-nil UUID, integer timestamps). */
+export const isInfo = (inSet: Info, compact: boolean = false): boolean =>
+  isInfoInput(inSet, compact) && inSet.uniqId !== UUID.GetEmpty(compact);
 
 
 export const childTreeDepth = (startArray: RuneDataJD[]) => {

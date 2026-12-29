@@ -89,6 +89,11 @@ runtime.moveBranch('/home', runtime.data[0]);
 // @ts-expect-error reorder requires a final index
 runtime.reorderBranch('/home');
 const saved: RuneTreeJD = runtime.toRTJ();
+const savedRecords: RuneDataJD[] = saved.data;
+// @ts-expect-error portable RuneTreeJD requires a data array
+const missingDataDoc: RuneTreeJD = {$id: saved.$id, rtInfo: saved.rtInfo, runeSet: saved.runeSet};
+void savedRecords;
+void missingDataDoc;
 const description: IRuneSet = runtime.runeSet;
 const savedDesc: RuneSetJD = description.toRTJ();
 declare const item: IRuneField;

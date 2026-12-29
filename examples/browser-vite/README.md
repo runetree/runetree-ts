@@ -19,8 +19,8 @@ npm run measure
 npm run verify
 ```
 
-If Playwright's pinned Chromium is missing, run `npx playwright install chromium`. The build checks installed declarations. Measurement builds three variants with the same Vite configuration: `small.ts` (representation pre-check only), `main.ts` (working editor), and `full.ts` (full public namespace). It nodes source hashes, retained modules, raw/gzip/Brotli JavaScript bytes, and installed core integrity. HTML/CSS and HTTP/cache overhead are excluded.
+If Playwright's pinned Chromium is missing, run `npx playwright install chromium`. The build checks installed declarations. Measurement builds three variants with the same Vite configuration: `small.ts` (representation pre-check only), `main.ts` (working editor), and `full.ts` (full public namespace). It records source hashes, retained modules, raw/gzip/Brotli JavaScript bytes, and installed core integrity. HTML/CSS and HTTP/cache overhead are excluded.
 
 Verification launches real headless Chromium against measured static bytes served through localhost request interception. It checks controls, refusal atomicity, download/reopen, secure context, and all three variants, then writes ignored `reports/browser.json`, `reports/bundles.json`, a fixture, download, and screenshot. Changed sources or bundles fail verification. Warm two-node timings exclude setup/reset; they are not network, cold-navigation, or large-workload measurements.
 
-Keep `package-lock.json` when reproducing the selection. `dist*`, `reports/`, and `node_modules/` are generated and ignored. No package publication or tags are changed. See the [integration guide](../../docs/guides/browser-integration.md) and [current evidence index](../../docs/reference/evidence.md).
+Keep `package-lock.json` when reproducing the selection. `dist*`, `reports/`, and `node_modules/` are generated and ignored. See the [integration guide](../../docs/guides/browser-integration.md) and [current evidence index](../../docs/reference/evidence.md).

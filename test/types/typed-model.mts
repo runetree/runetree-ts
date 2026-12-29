@@ -21,7 +21,9 @@ declare const mixedList: TypedRuneData<Mixed, 'list'>;
 mixedList.addBranch({rune: 2, stave: 'rtIdxN', value: 'text'});
 mixedList.addBranch({rune: 3, stave: 'rtIdxN', value: 2, url: 'image'});
 mixedList.updateBranch(0, {rune: 3, stave: 'rtIdx0', url: 'new'});
-mixedList.updateBranch('rtIdx0', {rune: 3, url: 'new'});
+mixedList.updateBranch('rtIdx0', {rune: 3, url: 'new', rtInfo: createInfoJD('rtIdx0', true)});
+// @ts-expect-error rtInfo must be Info when provided on a patch
+mixedList.updateBranch('rtIdx0', {rune: 3, url: 'new', rtInfo: 'bad'});
 // @ts-expect-error image requires url
 mixedList.addBranch({rune: 3, stave: 'rtIdxN', value: 2});
 // @ts-expect-error wrong variant field type
@@ -125,8 +127,16 @@ if (created.ok) {
       // @ts-expect-error value type is checked
       folder.setKey('title', 5);
       folder.updateKeys({notes: 'n'});
+      folder.updateKeys({notes: 'n', rtInfo: createInfoJD('office', true)});
+      // @ts-expect-error patch rtInfo must be Info
+      folder.updateKeys({rtInfo: 123});
       // @ts-expect-error patch values are checked
       folder.updateKeys({notes: 1});
+      doc.manage(draft => {
+        draft.update('/office', {title: 'Updated', rtInfo: createInfoJD('office', true)});
+        // @ts-expect-error draft update rtInfo must be Info
+        draft.update('/office', {rtInfo: false});
+      });
       const child = folder.getBranch('desk');
       if (child.ok) {
         const kind: 1 | 2 = child.value.runeId;

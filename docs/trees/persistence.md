@@ -95,8 +95,8 @@ console.log(`Version ignored: ${tryParsePortableRuneTree(bytes, {
 
 `expectMode` and `versionPolicy` need a defined, valid `expect` RuneSet: supplying either without one fails with `options.expect.required` rather than loading without the pinning you asked for. An expectation option whose value is `undefined` counts as not given, so optional configuration such as `{expect: config.trustedRuneSet}` can be passed through unchanged; when that value is `undefined`, the file loads against its own embedded rules. If your application must always pin, check that the trusted RuneSet is defined before loading. A version predicate must return a synchronous boolean; promises and other return types produce `config_error`.
 
-- **`expectMode: "exact"` (default):** Resolved rules must match your supplied `expect` RuneSet (ignoring RuneSet metadata and `lang`).
-- **`expectMode: "enforce"`:** Ignores the file's embedded RuneSet and validates nodes directly against your supplied `expect` rules. It does **not** translate shifted Rune IDs or transform values.
+- **`expectMode: "exact"` (default):** Resolved rules must match your supplied `expect` RuneSet (ignoring RuneSet metadata and `lang`). The rules are compared before any node is built, so a file written for other rules is refused without checking its nodes.
+- **`expectMode: "enforce"`:** Validates nodes directly against your supplied `expect` rules instead of the file's embedded RuneSet. It does **not** translate shifted Rune IDs or transform values. An embedded RuneSet must still be valid on its own (`doc.runeset.init`), and node metadata is still required wherever the embedded RuneSet or `expect` sets `dataInfo: true`; readers never generate it.
 - **`versionPolicy`:** Applies only with `expectMode: "exact"`. Defaults to `"exact"`, comparing `runeSet.version` only *after* the rules match. `"ignore"` or a predicate `(actual, expected) => boolean` relaxes version matching only; it cannot repair changed fields or Rune IDs. With `expectMode: "enforce"`, versions are never compared and a predicate is not called.
 
 ### Inspecting a mismatch or rejection
@@ -159,7 +159,7 @@ A **schema-only document** uses the exact same `.rtj` envelope with `"data": []`
 - `tryExtractSchemaDocument(source)` validates a populated or schema-only parsed document and returns a detached `SchemaDocument` handle. It takes an object, so for a file read the bytes with `tryParsePortableRuneTree` first; an object from `JSON.parse` has already lost any duplicate members.
 - `exportSchemaDocument(handle)` returns a detached portable envelope with `"data": []`.
 - `tryParseSchemaDocument(textOrBytes)` / `tryLoadSchemaDocument(object)` reopen a schema-only envelope without requiring application root nodes; they reject nonempty `data`.
-- `tryInstantiateDataDocument(handle, initialRecords, options?)` creates a live tree only when the complete initial nodes (using numeric Rune IDs) pass validation.
+- `tryInstantiateDataDocument(handle, data, options?)` creates a live tree only when the complete initial nodes (using numeric Rune IDs) pass validation.
 
 Run this after the README example as `schema-only.mjs`:
 
@@ -180,13 +180,13 @@ writeFileSync("taskRunes.schema.rtj", JSON.stringify(exportSchemaDocument(extrac
 // 2. Reopen it as a schema. The schema loader requires "data": [].
 const schema = tryParseSchemaDocument(readFileSync("taskRunes.schema.rtj", "utf8"));
 if (!schema.ok) throw schema.error;
-console.log(`Schema records: ${schema.value.document.data.length}`);
+console.log(`Schema nodes: ${schema.value.document.data.length}`);
 
 // The schema loader rejects a populated document.
 const populated = tryParseSchemaDocument(readFileSync("workspace.rtj", "utf8"));
 if (!populated.ok) console.log(`${populated.error.code}: ${populated.error.message}`);
 
-// 3. Create a new data document. Records here use the rune IDs from the file (taskList is 2).
+// 3. Create a new data document. Nodes here use the Rune IDs from the file (taskList is 2).
 const taskList = schema.value.document.runeSet.runes.find((rune) => rune.name === "taskList");
 const created = tryInstantiateDataDocument(schema.value, [
     { rune: taskList.id, stave: "home", name: "Home repairs" },
@@ -201,7 +201,7 @@ console.log(`Reopened home.rtj: ${reopened.value.getBranch("/home").unwrap().get
 Output:
 
 ```text
-Schema records: 0
+Schema nodes: 0
 data_structure: [runetree] schema.data.nonempty
 Reopened home.rtj: Home repairs
 ```

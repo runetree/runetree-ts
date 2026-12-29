@@ -294,14 +294,15 @@ export class RuneStructure implements IRuneStructure {
 
   #checkChildStructure(rune: IRune, dataJD: StructuralNode, checkIndexing: boolean,
     childPresent: Record<number | string, number>, rtnErrs: StructureIssue[], countsVerified = false): void {
-    const branches = dataJD.branches ?? [];
+    // The definition getters return copies; read them once, not once per child.
+    const branches = dataJD.branches ?? [], {branchRefs, childIds} = rune;
     // Sibling staves are unique, as record construction requires (assertDataJD).
     if (branches.length > 1 && !hasUniqKeys(<RuneDataJD[]><unknown>branches, true)) {
       rtnErrs.push(["record.children.duplicate", {stave: dataJD.stave}]);
     }
     for (const [idx, childItem] of branches.entries()) {
-      const entRef = rune.branchRefs[childItem.rune];
-      if (rune.childIds?.indexOf(childItem.rune) === -1) {
+      const entRef = branchRefs[childItem.rune];
+      if (childIds?.indexOf(childItem.rune) === -1) {
         rtnErrs.push(["structure.child.not-allowed", {rune: rune.name, child: childItem.rune}]);
       }
       if (entRef) {

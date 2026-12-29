@@ -118,8 +118,8 @@ export const isStave = (checkVal: JDValue) => {
   return (typeof checkVal === "string") ? regEx.test(<string>checkVal) : false;
 };
 
-/** Actual record identities exclude structural sentinels; user stave fields retain the general key grammar. */
-export const isRecordStave = (value: unknown): value is string =>
+/** Actual node identities exclude structural sentinels; user stave fields retain the general key grammar. */
+export const isNodeStave = (value: unknown): value is string =>
   typeof value === "string" && isStave(value) && !RESTRICT_WORDS.includes(value);
 
 export const isFieldKey = (checkVal: JDValue): boolean =>

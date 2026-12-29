@@ -9,10 +9,10 @@ keywords: [npm, dist-tags, beta, latest, install, save-exact]
 
 ## Installation and dist-tag policy
 
-**`0.9.6` is the first supported beta.** Install matching exact versions of core and utilities:
+**`0.9.7` is the first supported beta.** Install matching exact versions of core and utilities:
 
 ```sh
-npm install --save-exact runetree@0.9.6 runetree-utils@0.9.6
+npm install --save-exact runetree@0.9.7 runetree-utils@0.9.7
 ```
 
 Only install utilities if your application needs its helpers. It declares core as a `^0.9.6` peer dependency; using the same exact version for both packages keeps the documented baseline reproducible. Retain your lockfile and use your package manager's frozen-lockfile installation mode (`npm ci` for npm).
@@ -30,6 +30,6 @@ Earlier package versions and contract revisions are unsupported. The supported f
 
 ## Published package versus development source
 
-Published archives are immutable. A source correction does not change an installed `0.9.6` archive; distributing corrected code requires a separately identified release. See the [evidence index](../reference/evidence.md) for exact package identities and the scope of recorded checks.
+Published archives are immutable. A source correction does not change an installed `0.9.7` archive; distributing corrected code requires a separately identified release. See the [evidence index](../reference/evidence.md) for exact package identities and the scope of recorded checks.
 
 [Qualification and evidence](qualification.md) · [Supported runtimes](../reference/runtimes.md) · [Documentation index](../README.md).

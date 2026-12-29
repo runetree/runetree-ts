@@ -17,7 +17,7 @@ Branch on `code` and `context.rule`; never parse the message text.
 
 The guides call document elements nodes; exact error messages and `record.*` rule IDs retain their runtime spelling. See [Vocabulary](vocabulary.md#exact-names-in-the-api-and-specification).
 
-The 0.9.6 rule catalog is the supported baseline; no changes are planned until further notice.
+The 0.9.7 rule catalog is the supported baseline; no changes are planned until further notice.
 The same data is published in machine-readable form as `runetree/error-rules.json`.
 
 Each rule below has an anchor made from its ID with dots replaced by hyphens, for example `#rune-count-order`.

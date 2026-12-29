@@ -9,7 +9,7 @@ keywords: [modeling, methodology, schema, fields, branches, identity, placement,
 
 Start with the nodes people edit and the relationships that must remain true. A RuneSet contains the Runes and shared field definitions that form the document schema. Runes govern the nodes in the document. The schema is a graph of permissions and inheritance; the document is an ordered tree of actual nodes. See the [vocabulary reference](../reference/vocabulary.md) for the full term mapping.
 
-Consider the [quickstart](../../README.md#install-and-run): one task-list node named `weekend` contains two `task` nodes. Both task nodes are governed by the task Rune and use the same field definitions.
+Consider the [workspace tutorial](workspace-tutorial.md) (continuing from the [quickstart](../../README.md#install-and-run)): one task-list node named `weekend` contains two `task` nodes. Both task nodes are governed by the task Rune and use the same field definitions.
 
 ```mermaid
 flowchart LR

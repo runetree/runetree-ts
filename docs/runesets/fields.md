@@ -140,7 +140,7 @@ Numeric interval checks use finite representable binary64 values. Exclusive boun
 
 ### Adopted cross-library multipleOf policy
 
-Scale-to-Integer was adopted across RuneTree libraries on November 15, 2026 and clarified on November 18. The alignment record `public-schemas/conformance/notes/multipleof-cross-library-alignment.md` documents historical reader alignment for TypeScript, C#, Go, Rust, Python and Java. It is an established interoperability decision, not a TypeScript-only workaround; historical results do not qualify a new artifact. The authoritative RTJ contract contains the complete normative procedure under "Adopted cross-library multipleOf policy" in `public-schemas/spec/rtj/v1/candidate.md`.
+Scale-to-Integer was adopted across RuneTree libraries on November 15, 2026 and clarified on November 18. The [alignment record](https://github.com/runetree/public-schemas/blob/main/conformance/notes/multipleof-cross-library-alignment.md) documents historical reader alignment for TypeScript, C#, Go, Rust, Python and Java. It is an established interoperability decision, not a TypeScript-only workaround; historical results do not qualify a new artifact. The authoritative RTJ contract contains the complete normative procedure under "Adopted cross-library multipleOf policy" in [candidate.md](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/candidate.md).
 
 `multipleOf` retains that binary64 Scale-to-Integer procedure: when both operands are safe integers, check their exact integer remainder directly. Otherwise fractional digits are zero for integers and nonzero magnitudes below 10^-6; other operands use the shortest fixed-point digit count independent of native formatter defaults or input exponent spelling. Compute the scale and products in binary64 (round-to-nearest, ties-to-even), then round products to integers with halfway ties toward positive infinity (including −1.5 becoming −1). Require safe-integer scaled operands and a nonzero scaled divisor, then check integer remainder. Thus 0.3/0.1 passes, 0.31/0.1 fails, 5e-324/1 and 1e-7/1 pass after rounding to zero, 1e-7/1e-7 fails because the scaled divisor is zero, and 1e21/1 fails the safe-integer guard. These results are intentional. Neither native floating-point remainder alone nor exact-decimal divisibility is interchangeable with this procedure; positive finite divisors are not restricted to safe integers.
 
@@ -233,14 +233,5 @@ Hex colors omit the `#` prefix (add `#` when displaying). For RGB/RGBA, the buil
 ### Exact integer and decimal strings
 
 Use `str` to store exact integer or decimal strings beyond the safe-integer range. Supply them as strings from the start (converting an already-rounded number loses precision). RuneTree validates the string and its length/choice constraints; your application owns any additional 64-bit integer or decimal syntax checks on load and write.
-
-## Implementation references
-
-- [Type names and fixed constants](../../src/core/statics.ts)
-- [Built-in value checks](../../src/core/field-types.ts) and [primitive collection checks](../../src/core/primitive-collections.ts)
-- [Constraint compatibility and definition validation](../../src/core/restrict.ts)
-- [Constraint evaluation](../../src/core/constraints.ts)
-- [Contradictory-definition checks](../../src/core/constraint-consistency.ts)
-- [Field construction and validation](../../src/classes/rune-field.ts)
 
 [Authoring RuneSets](runesets.md) · [Runes and structures](runes.md) · [Limits](../reference/limits.md) · [Documentation index](../README.md).

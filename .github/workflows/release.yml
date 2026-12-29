@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Exact version from package.json (such as 0.9.6 or 0.9.5-beta.3)
+        description: Exact version from package.json (such as 0.9.7 or 0.9.5-beta.3)
         required: true
-        default: 0.9.6
+        default: 0.9.7
         type: string
       channel:
         description: npm dist-tag to publish under; must match package.json publishConfig.tag and any prerelease suffix

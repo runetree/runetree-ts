@@ -13,16 +13,32 @@ Each release is tagged `v<VERSION>`. Entries that affect compatibility start wit
 - **Extension:** `runetree/extend` protocols and hooks.
 
 ## [Unreleased]
-- **Document Revisions:** Populated to github for runetree-docs/ alignment. Runtime support updates.
+
+## [0.9.7] - 2026-12-28
+
+- **Security:** `setKey` copies a value once before validating it, so a Proxy that changes between reads can no longer store a value that violates its field.
+- **API:** `node.addBranch` resolves symbolic Rune names nested under a node given by numeric Rune ID.
+- **Accepted data / Error rules:** portable readers (`tryParsePortableRuneTree`, `tryCreatePortableRuneTree`, `tryInstantiateDataDocument`) with `expectMode: "enforce"` now require node `rtInfo` for every Rune that has `dataInfo: true` in either the file's embedded RuneSet or the supplied `expect` (`record.info.required`). Previously, enforce mode read the requirement only from the embedded RuneSet, so a node whose `expect` Rune required metadata loaded without it and the reader generated new metadata. RTJ v1 readers never generate node metadata. A file whose embedded RuneSet requires metadata that a node omits stays invalid even when `expect` does not track that Rune. Supplied metadata on Runes that `expect` does not track is validated and then dropped.
+- **Accepted data / Error rules:** with `expectMode: "enforce"`, `tryCreateRuneTree` and the portable readers now reject a document whose embedded RuneSet is invalid on its own, such as an inheritance diamond, a Rune ID gap, a missing field reference or a mandatory child cycle (`doc.runeset.init`, `invalid_jd`, with the specific rule in `error.cause`). Previously enforce mode skipped semantic validation of the embedded RuneSet and accepted these files, which RTJ v1 readers must reject. Records-only enforce input without a `runeSet` is unaffected.
+- **Accepted data / API:** `new RuneTree` and `tryCreateRuneTree` reject a document whose `rtInfo` is missing or is not a valid metadata object (`doc.input`, `invalid_jd`). Previously a missing `rtInfo`, `{}`, or an object with a non-string `name` produced default metadata named `document.json`. The `{name}` shorthand still creates new metadata, and the all-zero identity still means "assign a new identity" in construction input.
+- **API:** `isInfo(info, compact)` now validates stored metadata only. It returns `false` for the all-zero UUID (`00000000-0000-0000-0000-000000000000`, compact `AAAAAAAAAAAAAAAAAAAAAA`), for non-plain containers (arrays, class instances, `Date`), for accessor or symbol-keyed members, and, with `compact = true`, for the reserved node names `$id`, `rtIdx` and `rtRootBase`. Editor inputs that use the all-zero identity are unaffected.
+- **API:** `RuneTreeJD.data` is now a required `RuneDataJD[]` in the TypeScript declarations, matching the required RTJ envelope member and what `toRTJ()` always returns. Code that builds a `RuneTreeJD` without `data` no longer type-checks.
+- **API:** `RuneDataPatch`, typed `updateBranch` patches, typed `updateKeys` and typed `draft.update` accept an optional `rtInfo: Info`, matching the runtime [node metadata on edits](docs/trees/editing.md#node-metadata-on-edits) rules.
+- **Extension:** `resolveRuneSetRules` (`runetree/extend`) returns field constraints in their canonical export form, the same as `snapshot()` and `toRTJ()`: no-op keywords such as `minLength: 0`, `minItems: 0`, `minProperties: 0` and `uniqueItems: false` are omitted, a constraint left empty is omitted, and duplicate enum choices are removed in first-occurrence order. Effective validation is unchanged.
+- **Security / Error rules:** with `expect` in the default `"exact"` mode, the embedded RuneSet's rules are compared before any node is built. Previously a crafted file of about 2 MB with an expensive embedded RuneSet was built in full, taking about 10 seconds, before `expect.mismatch` refused it. A file that has both different rules and invalid nodes now reports `expect.mismatch` instead of the node error. Version matching still runs last, and a version predicate is still called at most once per load.
+- **Security / Performance:** loading and root insertion check each node against its direct children only, instead of rescanning every descendant at every level. Work on deeply nested files no longer multiplies with depth. Checks, limits and results are unchanged.
+- **Security / Error rules:** error messages quote path segments that are not plain identifiers and escape control, line-separator and text-direction characters in paths and arguments, so document text cannot add lines or terminal codes to a log. `context.path` and `context.args` keep their values.
+- **Documentation:** added the exhaustive editing matrix report for the published 0.9.6 archive.
+- **Documentation:** Runtime support updates; documentation uses "node" for stored document data.
 
 ## [0.9.6] - 2026-12-12
 
 - **API / Error rules:** `tryCreateRuneTree` and the portable loaders reject `expectMode` or `versionPolicy` given without an `expect` RuneSet (`options.expect.required`, `config_error`) instead of silently loading without schema pinning. An expectation option whose value is `undefined` counts as not given, so optional configuration such as `{expect: config.trusted}` can be passed through unchanged. Version predicates must return synchronous booleans; invalid returns and thrown callbacks produce `config_error` (`options.version-policy.result` / `options.version-policy.failed`), and rejected promises are handled.
-- **API / Error rules:** per-record placement validators reject supplied parents whose Rune ID is absent from the RuneSet (`structure.parent.unknown`, `data_structure`).
+- **API / Error rules:** per-node placement validators reject supplied parents whose Rune ID is absent from the RuneSet (`structure.parent.unknown`, `data_structure`).
 - **Accepted data:** expected RuneSets are cached only when their entire object graph is frozen, so changes to nested rules in shallow-frozen definitions are honored on subsequent loads.
-- **Accepted data / Limits:** `tryInstantiateDataDocument` validates candidate records before copying them, rejecting accessors and symbol properties without normalization and enforcing processing budgets before allocation of a candidate copy.
-- **Error rules:** every invalid `reorderBranch` / draft `reorder` index (negative, non-integer, missing or past the end) now fails with `tree.reorder.index` (`operation_illegal`, args `max`) and `context.path` naming the record. Previously negative and non-integer indexes gave `tree.reorder.index` (`operation_failed`, no args) while indexes past the end gave `tree.move.index`.
-- **Performance:** structural edits no longer copy a parent's child list once per sibling. Deleting, moving, reordering or appending under a parent with many children is now linear in that parent's size instead of quadratic (for example, deleting the first of 20,000 indexed children drops from about 2 s to about 60 ms; appending 40,000 records in one `manage` from about 16 s to about 2 s). Observed commit batches are unchanged.
+- **Accepted data / Limits:** `tryInstantiateDataDocument` validates candidate nodes before copying them, rejecting accessors and symbol properties without normalization and enforcing processing budgets before allocation of a candidate copy.
+- **Error rules:** every invalid `reorderBranch` / draft `reorder` index (negative, non-integer, missing or past the end) now fails with `tree.reorder.index` (`operation_illegal`, args `max`) and `context.path` naming the node. Previously negative and non-integer indexes gave `tree.reorder.index` (`operation_failed`, no args) while indexes past the end gave `tree.move.index`.
+- **Performance:** structural edits no longer copy a parent's child list once per sibling. Deleting, moving, reordering or appending under a parent with many children is now linear in that parent's size instead of quadratic (for example, deleting the first of 20,000 indexed children drops from about 2 s to about 60 ms; appending 40,000 nodes in one `manage` from about 16 s to about 2 s). Observed commit batches are unchanged.
 - **API:** `manage` rejects promise-returning callbacks in TypeScript and handles rejected promises during runtime rejection/rollback, preventing unhandled async callback failures.
 
 ## [0.9.5-beta.3] - 2026-12-11
@@ -93,7 +109,7 @@ First beta. It includes every change of the local `0.9.4-alpha.2` candidate, whi
 
 ## [0.9.4-alpha.1] - 2026-12-07
 
-Initial public release of `runetree`. Published artifact and qualification identities are recorded in [Installation](docs/releases/installation.md). This is an API alpha; the RTJ v1 contract (then frozen as `rtj-v1-2026-12-07`) is maintained separately.
+Initial public release of `runetree`. Published artifact and qualification identities are recorded in [Runtime support](docs/releases/runtime-support.md). This is an API alpha; the RTJ v1 contract (then frozen as `rtj-v1-2026-12-07`) is maintained separately.
 
 ### Added
 
@@ -106,7 +122,8 @@ Initial public release of `runetree`. Published artifact and qualification ident
 - Errors with stable rule IDs in `error.context.rule` and arguments in `error.context.args`, listed in [Error rules](docs/reference/errors.md) and shipped as `runetree/error-rules.json`.
 - `runetree/extend` for subclass factories, mutation and restoration hooks, resolved-rule inspection and RuneSet comparison.
 
-[Unreleased]: https://github.com/runetree/runetree-ts/compare/v0.9.6...HEAD
+[Unreleased]: https://github.com/runetree/runetree-ts/compare/v0.9.7...HEAD
+[0.9.7]: https://github.com/runetree/runetree-ts/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.3...v0.9.6
 [0.9.5-beta.3]: https://github.com/runetree/runetree-ts/compare/v0.9.5-beta.2...v0.9.5-beta.3
 [0.9.5-beta.2]: https://github.com/runetree/runetree-ts/compare/v0.9.4-alpha.1...v0.9.5-beta.2

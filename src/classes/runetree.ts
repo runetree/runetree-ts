@@ -94,7 +94,7 @@ import {copyInfoJD, createInfoJD, createStubInfoJD, isBlankInfo} from "../util/i
 import {cloneJsonExact, hasUniqKeys} from "../util/verify.js";
 import {assertAllowedKeys, validateRecordIdentity} from "../core/restrict.js";
 import {assertInstance} from "../core/instance-checks.js";
-import {childTreeDepth, isInfo, isInfoName, isRuneStoreValue} from "../core/validators.js";
+import {childTreeDepth, isInfoInput, isInfoName, isRuneStoreValue} from "../core/validators.js";
 import {asStoredRuneValidator, type IRune, type IRuneData, type IRuneSet, type IRuneTree} from "./class-interfaces.js";
 import {finalizeRuneSet, normalizeRuneSetInput, RuneSet, StoredRuneSet} from "./rune-set.js";
 import {RuneData, StoredRuneData, validateDelete} from "./data.js";
@@ -130,6 +130,20 @@ function assertDocumentOptions(options: RuneTreeOptions | undefined): void {
       })) {
     throw createValidError("options.document", undefined, "RuneTree options");
   }
+}
+
+function normalizeDocumentInfo(rawInfo: unknown, storedInput: boolean): Info {
+  if (isInfoInput(rawInfo)) {
+    return <Info>rawInfo;
+  }
+  if (!storedInput && rawInfo && typeof rawInfo === "object" && !isArray(rawInfo)
+      && objectKeys(rawInfo).length === 1 && hasOwn(rawInfo, "name")) {
+    const name = (<Record<string, unknown>>rawInfo)["name"];
+    if (typeof name === "string" && isInfoName(name)) {
+      return createInfoJD(name);
+    }
+  }
+  throw createValidError("doc.info", undefined, "RuneTree");
 }
 
 // Schema-aware signatures are compile-time views of this one runtime class. Internal authority
@@ -1170,14 +1184,7 @@ export class RuneTree<M extends RuneModel = RuneModel> {
         const rtj = <RuneTreeJD>setOrJson,
           normalizedData = isArray(rtj.data) ? rtj.data.map((d) => normalizeDataInput(d)) : [],
           normDesc = normalizeRuneSetInput(rtj.runeSet),
-          rawInfo = rtj.rtInfo,
-          docInfo = isInfo(rawInfo)
-            ? rawInfo
-            : createInfoJD(typeof rawInfo?.name === "string" ? rawInfo.name : "document.json");
-        if (rawInfo !== undefined && !isInfo(rawInfo) &&
-          (rawInfo === null || typeof rawInfo !== "object" || objectKeys(rawInfo).some((key) => key !== "name"))) {
-          throw createValidError("doc.info", undefined, "RuneTree");
-        }
+          docInfo = normalizeDocumentInfo(rtj.rtInfo, this.#storedInput);
         rtnJson = {
 
           $id: typeof rtj.$id === "string" ? rtj.$id : RUNETREE_SCHEMA,
@@ -1219,7 +1226,14 @@ export class RuneTree<M extends RuneModel = RuneModel> {
         inDataJD.rune = entRef.id;
       }
       try {
-        asStoredRuneValidator(entRef).assertStruct(inDataJD, parent);
+        // Loading and insertion already checked the whole input as ordinary data. The built-in checker needs only this
+        // record and its direct children, so do not rescan every descendant at every level.
+        const structure = incrementalStructure(entRef);
+        if (structure) {
+          structure.assertStagedStructure(entRef, inDataJD, parent);
+        } else {
+          asStoredRuneValidator(entRef).assertStruct(inDataJD, parent);
+        }
       } catch (cause: unknown) {
         return resultError(ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "record.structure", {stave: inDataJD.stave},
           {jdType: "RuneTree", operation: "validateStruct"}, cause));
@@ -1275,11 +1289,11 @@ export class RuneTree<M extends RuneModel = RuneModel> {
       throw createValidError("doc.empty", undefined, "RuneTree.");
     }
 
-    if (!isInfo(inJson.rtInfo)) {
+    if (!isInfoInput(inJson.rtInfo)) {
       throw createValidError("doc.info.missing", undefined, label);
     }
 
-    if (!inJson.runeSet || !inJson.runeSet.rtInfo || !isInfo(inJson.runeSet.rtInfo)) {
+    if (!inJson.runeSet || !inJson.runeSet.rtInfo || !isInfoInput(inJson.runeSet.rtInfo)) {
       throw createValidError("doc.runeset.missing", undefined, label);
     }
     assertSchemaIdentity(inJson, "RuneTree");

@@ -11,16 +11,16 @@ Implemented December 7, 2026: move, reorder, and rename optimization. Transforma
 
 ## Findings and changes
 
-The T3 CPU profile attributed approximately 75% of inclusive samples to restoration-target validation, largely constructing a full replacement document. Restoration also cloned each record together with its descendants and then discarded the cloned branches. Both costs scaled with unrelated document size and nesting.
+The T3 CPU profile attributed approximately 75% of inclusive samples to restoration-target validation, largely constructing a full replacement document. Restoration also cloned each node together with its descendants and then discarded the cloned branches. Both costs scaled with unrelated document size and nesting.
 
-- **Direct detached candidate validation:** Native structural edits now validate the detached candidate directly using existing envelope, record-shape, metadata, field, and structure validators. All records are still validated (no cached prior-valid shortcuts). Shared unchanged definitions and captured native prototype/static surfaces gate this fast path; subclasses, overridden methods, internal stored-node facades, and any failed fast validation fall back to the original constructor path so rejection error chains stay identical. Full restoration continues to use the constructor path.
-- **Local-only restoration cloning:** Restoration closures clone only local record data; children carry their own identity-bound restoration entries. Commit order, guards, per-node mutation versions, processing budgets, metadata, notifications, and rollback remain unchanged.
+- **Direct detached candidate validation:** Native structural edits now validate the detached candidate directly using existing envelope, node-shape, metadata, field, and structure validators. All nodes are still validated (no cached prior-valid shortcuts). Shared unchanged definitions and captured native prototype/static surfaces gate this fast path; subclasses, overridden methods, internal stored-node facades, and any failed fast validation fall back to the original constructor path so rejection error chains stay identical. Full restoration continues to use the constructor path.
+- **Local-only restoration cloning:** Restoration closures clone only local node data; children carry their own identity-bound restoration entries. Commit order, guards, per-node mutation versions, processing budgets, metadata, notifications, and rollback remain unchanged.
 
-This retains full candidate snapshots, all-record checks, binding walks, and budget scans—improving constant factors rather than claiming subtree-only complexity. Large moves remain discrete actions, and no-op/rejected latencies stayed similar.
+This retains full candidate snapshots, all-node checks, binding walks, and budget scans—improving constant factors rather than claiming subtree-only complexity. Large moves remain discrete actions, and no-op/rejected latencies stayed similar.
 
 ## Evidence
 
-Reports below record sorted dist file SHA-256 manifest digests, runtime, hardware, fixture hashes, record counts, depths, moved subtree size, harness hashes, and raw samples. Baseline is installed published `0.9.4-alpha.1`; the candidate was unpublished when measured and shipped in `0.9.5-beta.2`.
+Reports below record sorted dist file SHA-256 manifest digests, runtime, hardware, fixture hashes, node counts, depths, moved subtree size, harness hashes, and raw samples. Baseline is installed published `0.9.4-alpha.1`; the candidate was unpublished when measured and shipped in `0.9.5-beta.2`.
 
 - [Published baseline](../../evidence/benchmarks/structural-published-baseline.json)
 - [Candidate](../../evidence/benchmarks/structural-candidate.json)

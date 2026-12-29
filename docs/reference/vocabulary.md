@@ -33,8 +33,10 @@ Placement permissions are links between Runes in the schema. Parent/child relati
 
 ## Exact names in the API and specification
 
-Some existing technical names use `Record` or `record`, including `JDRecord`, `RuneRecordData`, the `records` JSON Schema target, `*_RECORD` constants, and `record.*` error IDs. TypeScript's `Record<string, T>` describes dictionary values; it is not the definition of a Rune.
+Some existing technical names use `Record` or `record`, including `JDRecord`, `RuneRecordData`, the `recordInfo` JSON Schema definition, `*_RECORD` constants, and `record.*` error IDs. TypeScript's `Record<string, T>` describes dictionary values; it is not the definition of a Rune.
 
 The RTJ specification and some error messages use “record” for a stored node. In these guides, **node** refers to that same data element. Generated TypeScript annotations may also use the older term.
+
+For capability names, terms such as detachment and re-indexing, and the editor operation vocabulary shared by every RuneTree library, see the informative [RTJ v1 terms and capabilities](https://github.com/runetree/public-schemas/blob/main/docs/rtj-v1-terms-and-capabilities.md) page in public-schemas.
 
 [Model a document](../guides/modeling.md) · [Runes and structural rules](../runesets/runes.md) · [Field types](../runesets/fields.md) · [Documentation index](../README.md).

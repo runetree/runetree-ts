@@ -118,7 +118,7 @@ export interface RuneTreeJD extends JDRecord {
   runeSet: RuneSetJD;
   rtInfo: Info;
   lang?: string;
-  data?: RuneDataJD[];
+  data: RuneDataJD[];
 }
 
 
@@ -187,4 +187,5 @@ export interface RuneTreeInput extends JDRecord {
 export interface RuneDataPatch extends JDRecord {
   stave?: string;
   rune?: number | string;
+  rtInfo?: Info;
 }

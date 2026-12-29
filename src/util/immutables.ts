@@ -5,7 +5,7 @@ import {objectEntries} from "../core/aliases.js";
 import {cloneJson, isNil, UUID} from "./std-funcs.js";
 import type {Info, RuneDataJD, RuneFieldJD, RuneJD, RuneProps} from "../core/interfaces.js";
 import {DATAJD_WORDS} from "../core/statics.js";
-import {isArrayWithLen, isInfo} from "../core/validators.js";
+import {isArrayWithLen, isInfoInput} from "../core/validators.js";
 import {assertFieldRequiredRule, assertRuneStructureOptions} from "../core/restrict.js";
 import {assertPropertyMap} from "../runeset/rune-set-access.js";
 
@@ -120,7 +120,7 @@ export function copyInfoJD(orgInfo: Info): Info {
 
 
 export function isBlankInfo(info: Info, compact: boolean = false) {
-  let rtnVal = isInfo(info, compact);
+  let rtnVal = isInfoInput(info, compact);
   if (rtnVal) {
     rtnVal = (info.uniqId === UUID.GetEmpty(compact));
   }

@@ -7,7 +7,7 @@ import {type JDRecord, type Result, type RuneDataJD, type RuneFieldJD, type Rune
 import {DATAJD_WORDS, RESTRICT_WORDS, RUNESET_LIMITS} from "./statics.js";
 import {countsConflict, isChildKeys, isCountValue} from "./definition-rules.js";
 import {hasRuneSetStringLength, isStructuralId} from "../runeset/rune-set-limits.js";
-import {isFieldKey, isRecordStave, isStave} from "./field-types.js";
+import {isFieldKey, isNodeStave, isStave} from "./field-types.js";
 import {createValidError, excerpt, resultError, resultOk, type ErrorArgs} from "../util/error.js";
 import {isDataDescriptor, isFiniteNumber, isOrdinaryPrimitive} from "./value-checks.js";
 import {hasOwnKey, isNil} from "../util/std-funcs.js";
@@ -61,7 +61,7 @@ export const assertCoreSD = (dataJD: KeyedId, rtcType: string, keyValidator: typ
     key = dataJD[keyName], id = dataJD[idName],
     hasKey = hasOwnKey(dataJD, keyName) && (typeof key === "string"),
     hasId = hasOwnKey(dataJD, idName) && typeof id === "number",
-    keyValid = hasKey && (isRuneData ? isRecordStave(key) : keyValidator(key)),
+    keyValid = hasKey && (isRuneData ? isNodeStave(key) : keyValidator(key)),
     idValid: boolean = hasId && isStructuralId(id, slots);
   if (!hasKey) {
     throw createValidError("definition.key.missing", {name: keyName}, rtcType + ".identity");

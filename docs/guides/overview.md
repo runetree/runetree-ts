@@ -7,7 +7,7 @@ keywords: [overview, comparison, zod, valibot, typebox, ajv, exclusions, non-goa
 
 # Overview and library comparison
 
-This guide explains what RuneTree is designed for, what it deliberately leaves out, and how `runetree` (`0.9.6`) compares with four widely used schema libraries: Zod 4, Valibot 1, TypeBox 1, and Ajv 8. Facts about the other libraries come from their own documentation and published benchmarks as of December 2026; check their current releases before relying on a specific figure.
+This guide explains what RuneTree is designed for, what it deliberately leaves out, and how `runetree` (`0.9.7`) compares with four widely used schema libraries: Zod 4, Valibot 1, TypeBox 1, and Ajv 8. Facts about the other libraries come from their own documentation and published benchmarks as of December 2026; check their current releases before relying on a specific figure.
 
 ## The short version
 
@@ -22,7 +22,7 @@ RuneTree leaves these features out on purpose. They are not missing pieces plann
 - **No `null` values.** A field either holds a valid value or is absent. Use an optional field and leave it out instead of storing `null`. See [Presence and absence](../runesets/fields.md#presence-and-processing-limits).
 - **No automatic links between nodes.** If a field holds an ID or path that points to another node, RuneTree does not check that the target exists or update the field when the target moves or is deleted. Your application keeps those references correct.
 - **One member type per collection.** An array or dictionary field (`ary-*`, `obj-*`) holds members of a single built-in type. To mix different kinds of data, use child nodes with different Runes.
-- **No fields with the same name but different types.** A named Field is unique to a RuneSet. RuneTree does not allow you to use "userId" as a number in one Rune and a string in another.
+- **No fields with the same name but different types.** A named field is unique to a RuneSet. RuneTree does not allow you to use "userId" as a number in one Rune and a string in another.
 - **No position-based child rules.** An indexed list can allow several child Rune types, but it cannot require a particular type at a particular position (no tuples or positional unions).
 - **No swapping a document's RuneSet.** A loaded document keeps the RuneSet it was built with. To change the schema, author a new RuneSet and convert the nodes yourself.
 - **No automatic schema migration.** RuneTree does not convert nodes from one RuneSet version to another. See [Retaining definitions and schema evolution](../runesets/runesets.md#retain-definitions-and-evolve-schemas).
@@ -40,9 +40,9 @@ Approximate minified + gzipped size added to a browser bundle:
 | Zod 4 | ~5–13 KB | About 7 KB more with `z.compile`. |
 | TypeBox 1 | ~14–23 KB | Depends on which submodules you import. |
 | Ajv 8 | 30+ KB | Standalone (build-time) code avoids most of the Ajv runtime. |
-| RuneTree | ~42.0 kB | 140 KB minified, no runtime dependencies. |
+| RuneTree | ~42.7 kB | 143.1 kB minified, no runtime dependencies. |
 
-RuneTree's figure is the full minified bundle of the `0.9.6` build (`dist/runetree.esm.js`, gzip -9; 141,419 bytes minified, 42,045 gzipped, measured 2026-12-12). Its size includes the document model, editing, change notification, and hardened file loading, not only validation, so compare it against a validator *plus* the libraries you would pair it with. See [Browser integration](browser-integration.md#recorded-bundle-results) and [Performance](../reference/performance.md) for measured consumer bundles.
+RuneTree's figure is the prebuilt ESM bundle of the `0.9.7` build (`dist/runetree.esm.js`, gzip -9; 143,120 bytes minified, 42,666 gzipped, measured 2026-12-28). Its size includes the document model, editing, change notification, and hardened file loading, not only validation, so compare it against a validator *plus* the libraries you would pair it with. See [Browser integration](browser-integration.md#recorded-bundle-results) and [Performance](../reference/performance.md) for measured consumer bundles.
 
 ## Feature comparison matrix
 
@@ -87,7 +87,7 @@ RuneTree ships two JSON Schemas (draft-07): `rune-set-schema.json` checks that a
 | Existing JSON Schema, or high-throughput server validation | Ajv | Most complete JSON Schema support; compiled validators |
 | A hierarchy of typed nodes that users save, reopen, and share (editors, workspaces, outlines, project files) | RuneTree | Structure rules, editing, change notification, and a portable file format together |
 | Loading user-uploaded documents safely | RuneTree, or Ajv plus your own hardening | RuneTree bounds input before parsing and checks it against your trusted RuneSet |
-| One JSON payload with nested unions | Zod, Valibot, TypeBox, or Ajv | RuneTree fields cannot nest objects or hold unions |
+| One JSON payload with nested unions | Zod, Valibot, TypeBox, or Ajv | RuneTree fields cannot nest dictionaries or hold unions |
 
 ## How to choose
 

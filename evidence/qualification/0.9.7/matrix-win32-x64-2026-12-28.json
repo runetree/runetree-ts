@@ -1,0 +1,165 @@
+{
+  "kind": "matrix-aggregation",
+  "planId": "665beb0e3d64c89315b7003612c64614a0756d75dd575f1eeee0b7eb24b196e6",
+  "identity": {
+    "archiveSha256": "cf8c0a675cc6b78f40c49e3f898b81820b24a067985fb2c72634ccba56393cc9",
+    "packageVersion": "0.9.7",
+    "fixturesSha256": "68235ac504510877be507abcdd442a817210d652d244a84fac9078c1d5332794",
+    "fixturesId": "rtj-v1-fixtures"
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "maxDurationMs": 60000,
+  "batchSize": 50,
+  "qualified": true,
+  "batchStates": {
+    "passed": 1155
+  },
+  "blockedBatches": [],
+  "bindingErrors": [],
+  "requirementGaps": [],
+  "layers": {
+    "baseline": {
+      "passed": 323,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "example": {
+      "passed": 55665,
+      "failed": 0,
+      "excluded": 213,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "audit": {
+      "passed": 3,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    }
+  },
+  "requirements": {
+    "semantic.multiple-of": {
+      "passed": 15,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "semantic.values": {
+      "passed": 52,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "semantic.portable": {
+      "passed": 24,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.indexing": {
+      "passed": 16,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "values.vocabulary": {
+      "passed": 58,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.presets": {
+      "passed": 10,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.inheritance": {
+      "passed": 3,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "shape.rune-set": {
+      "passed": 39,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "values.collections": {
+      "passed": 44,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.cardinality": {
+      "passed": 8,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "schema.documents": {
+      "passed": 17,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "processing.budgets": {
+      "passed": 9,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "text.encoding": {
+      "passed": 18,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "shape.document": {
+      "passed": 4,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "structure.cycles": {
+      "passed": 3,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    },
+    "exchange.normalization": {
+      "passed": 3,
+      "failed": 0,
+      "excluded": 0,
+      "unresolved": 0,
+      "unexecuted": 0
+    }
+  },
+  "additiveTotal": null,
+  "exclusionsCountAsPassed": false,
+  "scope": "Pinned fixture cases, example targets and auxiliary audits; not artifact/runtime or full release qualification.",
+  "workspace": "C:\\_work\\code\\_github_runetree\\_release\\matrix-0.9.7"
+}

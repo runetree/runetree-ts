@@ -12,7 +12,7 @@ import {resolveBuiltinType} from "../core/builtin-types.js";
 import {isInfoName, isRuneStoreValue} from "../core/validators.js";
 import {isConstraintObj} from "../core/restrict.js";
 import {hasCodePointLength} from "../core/value-checks.js";
-import {isRecordStave} from "../core/field-types.js";
+import {isNodeStave} from "../core/field-types.js";
 import {assertFieldDefinition, assertRuneDefinition} from "../runeset/definition-validation.js";
 import {UUID, isLanguage} from "../util/std-funcs.js";
 import {getRegEx} from "../util/regex.js";
@@ -56,7 +56,7 @@ function metadata(value: unknown, path: Path, compact = false): Record<string, u
   // Record names are staves; document names are display labels. RuneSets add their own identifier rules.
   if (compact) {
     key(info["name"], [...path, "name"]);
-    if (!isRecordStave(info["name"])) {
+    if (!isNodeStave(info["name"])) {
       reject([...path, "name"]);
     }
   } else if (!isInfoName(<JDValue>info["name"])) {
@@ -114,7 +114,7 @@ function records(input: unknown, path: Path, depth: number, maxDepth: number, tr
     const at = [...path, index], node = object(inputNode, at);
     integer(node["rune"], [...at, "rune"], MAX_RUNE_ID, 1);
     key(node["stave"], [...at, "stave"]);
-    if (!isRecordStave(node["stave"])) {
+    if (!isNodeStave(node["stave"])) {
       reject([...at, "stave"]);
     }
     if (hasOwn(node, "rtInfo")) {
@@ -230,7 +230,8 @@ export function portableRuneSetRepresentation(input: unknown): RuneSetJD {
 }
 
 /** Own and validate representation/declarations without resolving graphs or executing stored field rules. */
-export function portableRepresentation(input: unknown, limits: RuneTreeProcessingLimits): RuneTreeJD {
+export function portableRepresentation(input: unknown, limits: RuneTreeProcessingLimits,
+  resolveTracked?: () => TrackedRunes): RuneTreeJD {
   preflightDocument(input, limits);
   if (!isRuneStoreValue(<JDValue>input)) {
     reject([]);
@@ -241,6 +242,10 @@ export function portableRepresentation(input: unknown, limits: RuneTreeProcessin
   metadata(doc["rtInfo"], ["rtInfo"]);
   language(doc, []);
   assertPortableRuneSet(doc["runeSet"], ["runeSet"]);
-  records(doc["data"], ["data"], 1, limits.maxDepth, trackedRunes(doc["runeSet"]));
+  // RTJ v1: a record of a rune with `dataInfo: true` in the embedded RuneSet must carry `rtInfo`, whatever the
+  // application expects. An enforced expectation can add tracked runes (readers never generate metadata) but never removes them.
+  const embedded = trackedRunes(doc["runeSet"]),
+    tracked = resolveTracked ? new Set([...embedded, ...resolveTracked()]) : embedded;
+  records(doc["data"], ["data"], 1, limits.maxDepth, tracked);
   return <RuneTreeJD><unknown>snapshot;
 }

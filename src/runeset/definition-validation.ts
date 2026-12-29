@@ -13,7 +13,7 @@ import {assertConstraintSatisfiable} from "../core/constraint-consistency.js";
 import {FIELD_KEYS, RUNE_KEYS, RUNE_SET_KEYS} from "../core/definition-rules.js";
 import {resolveBuiltinType} from "../core/builtin-types.js";
 import {fixedEnumChoices, isFieldKey, isIntArray, isStave} from "../core/field-types.js";
-import {isArrayWithLen, isInfo} from "../core/validators.js";
+import {isArrayWithLen, isInfoInput} from "../core/validators.js";
 import {isLanguage, isNil} from "../util/std-funcs.js";
 import {hasUniqKeys} from "../util/verify.js";
 import {createValidError} from "../util/error.js";
@@ -129,9 +129,9 @@ export function assertRuneDefinition(inEnt: RuneJD) {
 
 export function assertRuneSetDefinition(inDesc: RuneSetJD) {
   assertRuneSetCounts(inDesc);
-  if (!isInfo(inDesc.rtInfo) || inDesc.rtInfo.name.length < 4) {
+  if (!isInfoInput(inDesc.rtInfo) || inDesc.rtInfo.name.length < 4) {
     throw createValidError("runeset.info", undefined, "RuneSet." + inDesc.rtInfo?.name);
-  } else if (isInfo(inDesc.rtInfo) && !isStave(inDesc.rtInfo.name)) {
+  } else if (isInfoInput(inDesc.rtInfo) && !isStave(inDesc.rtInfo.name)) {
     throw createValidError("runeset.name.key", {name: inDesc.rtInfo.name}, "RuneSet." + inDesc.rtInfo.name,);
   }
   if ((!inDesc.fields || !isArray(inDesc.fields))) {

@@ -124,13 +124,13 @@ Rules for the `limits` option:
 | Identifier | Rule |
 | --- | --- |
 | Node key (`stave`) | **2–64 characters.** Starts with an ASCII letter, `_`, or `$`; remaining characters may also include digits or `-`, but the final character cannot be `-`. |
-| Rune name, Rune `props` keys, Field key | Same rule as `stave`. |
+| Rune name, Rune `props` keys, field key | Same rule as `stave`. |
 | Reserved in every identifier role | `__proto__`, `constructor`, `prototype` (case-sensitive). Document display labels are not identifiers. |
 | Additionally reserved in user Rune names | `$id`, `rtIdx`, `rtRootBase`, `stave`, `rune`, `branches`, `rtInfo` |
-| Additionally reserved in user Field keys and Rune `props` keys | All user Rune-name exclusions, plus `toJSON` |
+| Additionally reserved in user field keys and Rune `props` keys | All user Rune-name exclusions, plus `toJSON` |
 | Additionally reserved in actual node staves | `$id`, `rtIdx`, `rtRootBase`; this also restricts the matching node metadata name. |
 | User field values of type `stave` | Identifier grammar and prototype-name exclusions apply; actual-node placement/indexing restrictions do not. |
-| Primitive object-collection member names | Well-formed Unicode; exclude `__proto__`, `constructor`, `prototype`, `toJSON`. |
+| Dictionary member keys (`obj-*`) | Well-formed Unicode; exclude `__proto__`, `constructor`, `prototype`, `toJSON`. |
 | Indexed child keys | Generated as `rtIdx0`, `rtIdx1`, … in position order. |
 | Sibling keys | Must be unique under the same parent (and among root nodes). |
 

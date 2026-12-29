@@ -10,7 +10,7 @@ import {nodeRestorers, restorationOwners} from "./restoration-state.js";
 import {mutationGuard} from "./mutations.js";
 import {copyFieldsJD, copyInfoJD} from "../util/immutables.js";
 
-import {isInfo} from "../core/validators.js";
+import {isInfoInput} from "../core/validators.js";
 import {hasUniqKeys, initInfo} from "../util/verify.js";
 import {jsonEqual} from "../util/std-funcs.js";
 import {RuneTreeErrorCode, ruleError, ruleMessage} from "../util/error.js";
@@ -35,7 +35,7 @@ export function constructFreshNode(constructor: typeof RuneData, factory: (data:
   // Runes without dataInfo discard supplied metadata, so there is nothing to compare.
   // The built-in factory copies its input itself and cannot alter fields, so it needs neither copies nor a field comparison.
   const expected = nativeFields ? localNodeInput(data) : structuredClone(data),
-    keepsInfo = Boolean(rune.dataInfo && expected.rtInfo && isInfo(expected.rtInfo, true));
+    keepsInfo = Boolean(rune.dataInfo && expected.rtInfo && isInfoInput(expected.rtInfo, true));
   if (keepsInfo && expected.rtInfo) {
     expected.rtInfo = initInfo(copyInfoJD(expected.rtInfo), true);
   }

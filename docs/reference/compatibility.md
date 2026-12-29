@@ -7,7 +7,7 @@ keywords: [compatibility, policy, stability, imports, versioning, deprecation, p
 
 # Compatibility and maintenance policy
 
-This policy applies to **`runetree@0.9.6`**, the first supported beta, including `runetree/extend`, and frozen **RTJ v1 `rtj-v1-2026-12-12`**. Earlier package versions and contract revisions are unsupported. No changes to the current core API or contract are planned until further notice.
+This policy applies to **`runetree@0.9.7`**, the first supported beta, including `runetree/extend`, and frozen **RTJ v1 `rtj-v1-2026-12-12`**. Earlier package versions and contract revisions are unsupported. No changes to the current core API or contract are planned until further notice.
 
 ## Supported imports
 
@@ -43,7 +43,7 @@ Format and TypeScript API revisions are separate identities: the v1 contract is 
 
 | Identity | Meaning in this release |
 | --- | --- |
-| Core package / `VERSION` | `0.9.6` (first supported beta). Identifies the TypeScript package; see [Installation](../releases/installation.md). |
+| Core package / `VERSION` | `0.9.7` (first supported beta). Identifies the TypeScript package; see [Installation](../releases/installation.md). |
 | RTJ schema resource IDs | `https://schemas.runetree.dev/rtj/v1/runetree-schema.json` and `https://schemas.runetree.dev/rtj/v1/rune-set-schema.json`. No other schema IDs, aliases, or network fetches are accepted. |
 | RTJ format metadata | v1 frozen as `rtj-v1-2026-12-12` in [public-schemas](https://github.com/runetree/public-schemas); no `formatVersion` member is added to document data. |
 | Specification revision | `rtj-v1-2026-12-12` (frozen). |
@@ -55,7 +55,7 @@ Readers validate current rules within their configured processing budgets. There
 
 ## Support and corrections
 
-`0.9.6` is the supported starting point. There is no support or migration path for earlier packages, import paths, or contract revisions. No changes to the current core API or contract are planned until further notice. This states current intent, not a perpetual promise about future releases.
+`0.9.7` is the supported starting point. There is no support or migration path for earlier packages, import paths, or contract revisions. No changes to the current core API or contract are planned until further notice. This states current intent, not a perpetual promise about future releases.
 
 Install exact matching versions of core and utilities and retain your lockfile. The builder and its defaults belong to `runetree-utils`. Public schema identities and frozen bytes are governed by the [RTJ v1 maintenance policy](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/maintenance.md); frozen bytes are not rewritten in place.
 
@@ -63,14 +63,14 @@ Install exact matching versions of core and utilities and retain your lockfile. 
 
 ## Runtimes, budgets, and practical size
 
-The declared Node.js floor is **22.13** (`engines.node: ">=22.13"`). Core 0.9.6 also passed exact-archive smoke tests on Bun 1.4.5 and Deno 2.9.8 on Windows x64. See [Supported runtimes](runtimes.md) for results and tested configurations, and [Browser integration](../guides/browser-integration.md) for the real-Chromium recipe and evidence.
+The declared Node.js floor is **22.13** (`engines.node: ">=22.13"`). Core 0.9.7 also passed exact-archive smoke tests on Bun 1.5.0 and Deno 2.9.10 on Linux x64. See [Supported runtimes](runtimes.md) for results and tested configurations, and [Browser integration](../guides/browser-integration.md) for the real-Chromium recipe and evidence.
 
 RuneSet caps, configurable processing budgets (default 45,000 nodes / depth 62 / 4,096 collection entries / 32 MiB raw; ceilings 75,000 nodes / 65,536 collection entries / 128 MiB raw), and process memory are distinct limits—see [Limits](limits.md). Fitting within a processing limit is not a latency or frame-rate guarantee; see [Performance](performance.md).
 
 ## Error rule stability
 
 - Every error carries a readable rule ID such as `structure.count.min` (`context.rule`) and frozen argument values (`context.args`, strings truncated to 120 characters).
-- Compact messages follow `[runetree] <rule>[ at <path>][: name=value ...]`. Branch on `code` and `context.rule`, never message text.
-- The 0.9.6 rule catalog is the supported baseline; no changes are planned until further notice. Do not infer compatibility promises for other releases from message wording. `internal.*` rules indicate a RuneTree bug and are outside the stable set. All rules are listed in [Error rules](errors.md) and exported as `runetree/error-rules.json`.
+- Compact messages follow `[runetree] <rule>[ at <path>][: name=value ...]`. Path segments and values that are not plain identifiers are quoted, with control characters escaped. Branch on `code` and `context.rule`, never message text.
+- The 0.9.7 rule catalog is the supported baseline; no changes are planned until further notice. Do not infer compatibility promises for other releases from message wording. `internal.*` rules indicate a RuneTree bug and are outside the stable set. All rules are listed in [Error rules](errors.md) and exported as `runetree/error-rules.json`.
 
 [Extending RuneTree](../trees/extending.md) · [Limits](limits.md) · [Installation](../releases/installation.md) · [Documentation index](../README.md).

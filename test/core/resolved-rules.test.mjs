@@ -5,6 +5,7 @@ import {STORAGE_SNAPSHOT} from "../../src/core/internal.ts";
 import {expect, test} from "vitest";
 import {createInfoJD, resolveRuneSetRules, RuneSet, RuneTree, RuneFieldType, RuneTreeErrorCode,
   RUNETREE_SCHEMA, VERSION} from "../../src/internal.ts";
+import {resolveRuneSetRules as resolvePublicRuneSetRules} from "../../src/extend.ts";
 
 
 const description = () => ({ $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
@@ -133,4 +134,30 @@ test("rejects option getters without invoking them and never retains the options
   options.freezeViews = true;
   expect(Object.isFrozen(rules.items)).toBe(false);
   expect(Object.isFrozen(resolveRuneSetRules(description()).fields)).toBe(true);
+});
+
+test("resolved field rules emit canonical exported constraints matching snapshot()", () => {
+  const input = {
+    $id: "https://schemas.runetree.dev/rtj/v1/rune-set-schema.json",
+    rtInfo: createInfoJD("canonical_constraints"),
+    fields: [
+      {id: 2, key: "title", type: RuneFieldType.STRING, constraint: {minLength: 0}},
+      {id: 3, key: "tags", type: RuneFieldType.STRING_ARRAY, constraint: {minItems: 0, uniqueItems: false, enum: ["a", "a", "b"]}},
+      {id: 4, key: "meta", type: RuneFieldType.STRING_RECORD, constraint: {minProperties: 0}}
+    ],
+    runes: [{id: 1, name: "entry", fields: [2, 3, 4]}]
+  };
+  const publicRules = resolvePublicRuneSetRules(input);
+  const publicSnapshot = publicRules.snapshot();
+  expect(publicRules.fields[0]).not.toHaveProperty("constraint");
+  expect(publicRules.fields[1].constraint).toEqual({enum: ["a", "b"]});
+  expect(publicRules.fields[2]).not.toHaveProperty("constraint");
+  expect(publicRules.fields.map(f => f.constraint)).toEqual(publicSnapshot.fields.map(f => f.constraint));
+  expect(publicRules.validator(3).isValue(["a", "b"])).toBe(true);
+  expect(publicRules.validator(3).isValue(["c"])).toBe(false);
+
+  const storedRules = resolveRuneSetRules(input);
+  expect(storedRules.items[0]).not.toHaveProperty("constraint");
+  expect(storedRules.items[1].constraint).toEqual({enum: ["a", "b"]});
+  expect(storedRules.items[2]).not.toHaveProperty("constraint");
 });

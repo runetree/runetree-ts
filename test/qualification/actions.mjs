@@ -45,7 +45,8 @@ function alternate(node, item) {
   const fixedCandidates = {
     date: ['2000-02-29','2024-01-01'], uuid: ['00000000-0000-0000-0000-000000000000','123e4567-e89b-42d3-a456-426614174000'],
     base64url: ['','AA','AAA'], hex: ['','00','0000'], vec2: [[0,0],[1,1]],
-    'ary-safe-int': [[],[0]], 'obj-safe-int': [{},{entry:0}], 'timestamp-ms': [-1,0,1], int32: [-1,0,1]
+    'ary-safe-int': [[],[0]], 'obj-safe-int': [{},{entry:0}], 'timestamp-ms': [-1,0,1], int32: [-1,0,1],
+    'obj-bool': [{},{entry:true},{entry:false}]
   };
   const candidates = [...(c.enum ?? []), c.const, current, ...(fixedCandidates[item.type] ?? []),
     ...(typeof current === "string" ? [current + "x", current.toUpperCase(), "probe", "", current.slice(0, -1)] : []),

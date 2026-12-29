@@ -7,7 +7,7 @@ keywords: [documentation, index, guides, runesets, trees, reference, releases]
 
 # RuneTree documentation
 
-These guides start at **0.9.6**, the first supported beta, and frozen **RTJ v1 `rtj-v1-2026-12-12`**. Earlier versions and contract revisions are unsupported. No changes to the current core API or contract are planned until further notice. Start with the [README quickstart](../README.md#install-and-run), then browse by concern below.
+These guides start at **0.9.7**, the first supported beta, and frozen **RTJ v1 `rtj-v1-2026-12-12`**. Earlier versions and contract revisions are unsupported. No changes to the current core API or contract are planned until further notice. Start with the [README quickstart](../README.md#install-and-run), then browse by concern below.
 
 ## Guides
 
@@ -43,7 +43,7 @@ These guides start at **0.9.6**, the first supported beta, and frozen **RTJ v1 `
 
 ## Support and evidence
 
-- [0.9.6 evidence](reference/evidence.md) — current artifact identities, scope, and limitations
+- [0.9.7 evidence](reference/evidence.md) — current artifact identities, scope, and limitations
 - [Qualification and evidence](releases/qualification.md) — what package, runtime, browser, and fixture checks establish
 - [Installation and package versions](releases/installation.md) — exact-version installs and npm dist-tags
 - [Supported runtimes](reference/runtimes.md) — Node ≥22.13 floor and browser requirements

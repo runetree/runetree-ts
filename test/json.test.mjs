@@ -66,10 +66,10 @@ describe("RuneTree Init and Setup", () => {
     }).toThrow();
     expect(() => {
       let sdjClass = new RuneTree({ $id:"https://schemas.runetree.dev/rtj/v1/runetree-schema.json", runeSet: goodDesc, rtInfo: {}, data: []});
-    }).not.toThrow();
+    }).toThrow();
     expect(() => {
       let sdjClass = new RuneTree({ $id:"https://schemas.runetree.dev/rtj/v1/runetree-schema.json", runeSet: goodDesc, data: []});
-    }).not.toThrow();
+    }).toThrow();
     expect(() => {
       let sdjClassA = new RuneTree({ $id:"https://schemas.runetree.dev/rtj/v1/runetree-schema.json", runeSet: goodDesc, rtInfo: goodsdInfo, data: {}});
     }).toThrow();

@@ -9,7 +9,7 @@
 
 **Portable JSON documents (`.rtj`) that describe and validate themselves for TypeScript and JavaScript.**
 
-RuneTree is a TypeScript and JavaScript library for building shareable, editable data. Define your data’s fields and relationships, then work with a live tree that validates changes as you make them. Save the data and its schema together in a human-readable .rtj file, ready to share and reopen.
+RuneTree is a TypeScript and JavaScript library for building shareable, editable data. Define your data’s fields and relationships, then work with a live tree that validates changes as you make them. Save the data and its schema together in a human-readable `.rtj` file, ready to share and reopen.
 
 Your application gives the data meaning and behavior. RuneTree keeps it consistent as you create, edit, save, and load it—with zero runtime dependencies.
 
@@ -55,13 +55,13 @@ See [Model a document](docs/guides/modeling.md) for the schema/node diagram and 
 
 ## Install and run
 
-Requires **Node.js ≥22.13** (ESM or `require(esm)`). The quickstart targets `0.9.6`. Pin the exact version when reproducing this quickstart (see [installation policy](docs/releases/installation.md#installation-and-dist-tag-policy)):
+Requires **Node.js ≥22.13** (ESM or `require(esm)`). The quickstart targets `0.9.7`. Pin the exact version when reproducing this quickstart (see [installation policy](docs/releases/installation.md#installation-and-dist-tag-policy)):
 
 ```sh
 mkdir runetree-first-run
 cd runetree-first-run
 npm init -y
-npm install --save-exact runetree@0.9.6
+npm install --save-exact runetree@0.9.7
 ```
 
 An application's rules live in a **RuneSet**. Save this schema-only document as `taskRunes.rtj` (also in this repository as [examples/taskRunes.rtj](examples/taskRunes.rtj)). It defines two Runes: `taskList`, whose children are indexed, and `task`, which must sit inside a `taskList`:
@@ -136,7 +136,7 @@ Continue with the [Workspace tutorial](docs/guides/workspace-tutorial.md) or the
 ## Key capabilities
 
 - **Rich schemas with TypeScript inference:** Author RuneSet JSON or `typedRuneSet` literals (or code-first shorthand with `runetree-utils/builder`) across 26 built-in field types (`int32`, `uint32`, `safe-int`, `date`, `uuid`, `uuid-v7`, `hex`, `base64url`, `vec2`–`vec4`, `ary-*`, `obj-*`, and more), 14 deterministic constraints, 8 structural presets expressed as `minCount`/`maxCount`/`childKeys`, and Rune inheritance (`extendIds`; `extends` in the builder).
-- **Customizable shapes, hierarchical or flat.** Define your own Runes and arrange them as flat root lists, nested trees, or a mix. Choose named or indexed children, typed arrays, dictionaries, and vectors. Along with composable Rune types with inheritance it provides large range of simple or complex options that you can suit to your application's structure.
+- **Customizable shapes, hierarchical or flat.** Define your own Runes and arrange them as flat root lists, nested trees, or a mix. Choose named or indexed children, typed arrays, dictionaries, and vectors. Along with composable Rune types with inheritance, it provides a large range of simple or complex options that you can suit to your application's structure.
 
 - **Always-valid live editing & transactions:** Mutate nodes with `addBranch`, `updateBranch`, `moveBranch`, `renameBranch`, `reorderBranch`, and `deleteBranch`, group multi-step edits with synchronous `tree.manage((draft) => ...)` rollback, and observe committed batches via `tree.subscribe(...)`.
 - **Hardened portable `.rtj` files:** Embed schema + data in one file (or `"data": []` for schema-only `.rtj` envelopes), enforce pre-parse byte/depth/value budgets before `JSON.parse`, reject duplicate keys and malformed UTF-8, and verify uploads against trusted rules with `expect` and `versionPolicy`.
@@ -152,7 +152,7 @@ Continue with the [Workspace tutorial](docs/guides/workspace-tutorial.md) or the
 | **RuneSets** | [Authoring RuneSets](docs/runesets/runesets.md) · [Runes & structures](docs/runesets/runes.md) · [Fields & constraints](docs/runesets/fields.md) |
 | **Trees & RTJ** | [Editing trees](docs/trees/editing.md) · [Saving, loading & trust](docs/trees/persistence.md) · [RTJ file format](docs/trees/rtj-format.md) · [Extending RuneTree](docs/trees/extending.md) |
 | **Reference** | [API reference](docs/reference/api.md) · [Hard limits](docs/reference/limits.md) · [Error rules](docs/reference/errors.md) · [Performance](docs/reference/performance.md) · [Compatibility](docs/reference/compatibility.md) |
-| **Releases** | [Installation](docs/releases/installation.md) · [Support policy](docs/reference/compatibility.md) · [Supported runtimes](docs/reference/runtimes.md) · [0.9.6 evidence](docs/reference/evidence.md) |
+| **Releases** | [Installation](docs/releases/installation.md) · [Support policy](docs/reference/compatibility.md) · [Supported runtimes](docs/reference/runtimes.md) · [0.9.7 evidence](docs/reference/evidence.md) |
 
 Full index: [docs/README.md](docs/README.md). Shipped `.rtj` sample fixtures: [projectWorkspace.rtj](examples/projectWorkspace.rtj), [indexedReadingQueue.rtj](examples/indexedReadingQueue.rtj), and [runeStructures.rtj](examples/runeStructures.rtj) ([repository sample index](examples/sample-data.md)).
 
@@ -167,7 +167,7 @@ Full index: [docs/README.md](docs/README.md). Shipped `.rtj` sample fixtures: [p
 
 ## Project status & license
 
-> **First supported beta: `0.9.6`.** These guides support `runetree@0.9.6` and the frozen **RTJ v1 contract `rtj-v1-2026-12-12`**. Earlier packages and contract revisions are unsupported. No changes to the current core API or contract are planned until further notice. See [Installation and package versions](docs/releases/installation.md) for package selection and [0.9.6 evidence](docs/reference/evidence.md) for recorded checks.
+> **First supported beta: `0.9.7`.** These guides support `runetree@0.9.7` and the frozen **RTJ v1 contract `rtj-v1-2026-12-12`**. Earlier packages and contract revisions are unsupported. No changes to the current core API or contract are planned until further notice. See [Installation and package versions](docs/releases/installation.md) for package selection and [0.9.7 evidence](docs/reference/evidence.md) for recorded checks.
 
 
 Licensed under **Apache-2.0**. See [LICENSE](LICENSE).

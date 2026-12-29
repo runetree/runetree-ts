@@ -22,8 +22,9 @@ import {exportConstraint} from "../core/constraint-output.js";
   its own RuneSet instead:
   - "exact" (default): load the input as usual, then require its RuneSet to equal the
     expected one. Metadata (rtInfo) and the RuneSet language are not part of the comparison.
-  - "enforce": ignore any embedded RuneSet and validate the input's records against the
-    expected one. Accepts a full document or a records-only object ({data, rtInfo?, lang?}).
+  - "enforce": validate the input's records against the expected RuneSet instead of an
+    embedded one. An embedded RuneSet must still be valid on its own (RTJ v1), and node
+    metadata stays required wherever it sets dataInfo: true. Accepts a full document or a records-only object ({data, rtInfo?, lang?}).
 */
 
 export type RuneTreeExpectMode = "exact" | "enforce";
@@ -33,7 +34,10 @@ export type RuneSetVersionPolicy = "exact" | "ignore" | ((actual: number, expect
 export interface RuneTreeExpectOptions<D extends RuneSetJD | IRuneSet = RuneSetJD | IRuneSet> {
   /** The RuneSet the document must follow. */
   readonly expect: D;
-  /** "exact" (default) requires an equal embedded RuneSet; "enforce" replaces it. */
+  /**
+   * "exact" (default) requires an equal embedded RuneSet; "enforce" validates records against `expect`
+   * (an embedded RuneSet must still be valid on its own).
+   */
   readonly expectMode?: RuneTreeExpectMode;
   /** Version matching policy: "exact" (default), "ignore", or a predicate `(actual, expected) => boolean`. */
   readonly versionPolicy?: RuneSetVersionPolicy;
@@ -66,6 +70,11 @@ const EXPECT_KEYS = ["expect", "expectMode", "versionPolicy"],
 
 function failure(code: RuneTreeErrorCode, rule: string, args?: ErrorArgs, path?: readonly string[]): Result<never> {
   return resultError(ruleError(code, rule, args, {operation: "tryCreateRuneTree", jdType: "RuneSet", ...(path ? {path} : {})}));
+}
+
+function mismatch(comparison: Extract<RuneSetComparison, {equal: false}>): Result<never> {
+  return failure(RuneTreeErrorCode.RUNESET_MISMATCH, "expect.mismatch",
+    {expected: comparison.expected, actual: comparison.actual}, comparison.path);
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -311,6 +320,19 @@ function resolveExpected(expect: unknown): Result<{jd: RuneSetJD; description: I
   return resultOk(resolved);
 }
 
+/** Resolve the Rune IDs whose stored records require `rtInfo` under an enforced expected RuneSet. */
+export function resolveEnforcedTrackedRunes(expect: unknown, runeTree: boolean): Result<ReadonlySet<number>> {
+  if (runeTree && !(expect instanceof RuneSet) && (!isPlainRecord(expect) || !hasOwn(expect, "fields") ||
+    !hasOwn(expect, "runes") || !hasOwn(expect, "rtInfo"))) {
+    return failure(RuneTreeErrorCode.CONFIG_ERROR, "options.expect.json", undefined);
+  }
+  const expected = resolveExpected(expect);
+  if (!expected.ok) {
+    return expected;
+  }
+  return resultOk(new Set(expected.value.jd.runes.filter((rune) => rune.dataInfo === true).map((rune) => rune.id)));
+}
+
 function toRuneSet(value: RuneSetJD | IRuneSet): Result<IRuneSet> {
   if (hasStorageSnapshot(value) && isArray((<IRuneSet>value).runes)) {
     return resultOk(<IRuneSet>value);
@@ -424,8 +446,41 @@ export function withoutUnsetExpectOptions<T>(options: T): T {
   return <T>out;
 }
 
+/**
+ * Compare the embedded RuneSet's rules before any record is built, so a document written for other rules is
+ * refused at the cost of its RuneSet instead of its whole content. Versions are left to the final comparison, which
+ * runs a version predicate exactly once. A missing or invalid RuneSet gives no verdict here: the loader reports it.
+ */
+function embeddedRuleMismatch(expected: IRuneSet, input: unknown): Result<never> | undefined {
+  const embedded = input !== null && typeof input === "object" ? getOwnPropertyDescriptor(input, "runeSet")?.value : undefined,
+    actual = isPlainRecord(embedded) ? tryCreateRuneSet(embedded) : undefined;
+  if (!actual?.ok) {
+    return undefined;
+  }
+  const comparison = differenceWithPolicy(expected, actual.value, "ignore");
+  return comparison.equal ? undefined : mismatch(comparison);
+}
+
 export type DocumentFactory<Options> =
   (input: RuneTreeJD | RuneTreeJD, options: Options | undefined) => Result<IRuneTree>;
+
+/**
+ * RTJ v1: an embedded RuneSet must be valid on its own (references, inheritance, ID contiguity, mandatory cycles)
+ * even when "enforce" validates the records against the expected rules instead.
+ */
+function embeddedRuneSetError(parts: Record<string, unknown>, runeTree: boolean): RuneTreeError | undefined {
+  if (!hasOwn(parts, "runeSet")) {
+    return undefined;
+  }
+  const embedded = parts["runeSet"],
+    checked = runeTree ? tryCreateRuneSet(embedded) : tryCreateStoredRuneSet(embedded);
+  if (checked.ok) {
+    return undefined;
+  }
+  const name = (<{rtInfo?: {name?: unknown}} | undefined>embedded)?.rtInfo?.name;
+  return ruleError(RuneTreeErrorCode.INVALID_JD, "doc.runeset.init", {name: typeof name === "string" ? name : ""},
+    {jdType: "RuneTree", operation: "createExpectedDocument"}, checked.error);
+}
 
 export function createExpectedDocument<Options>(input: unknown, options: unknown,
   otherKeys: readonly string[], factory: DocumentFactory<Options>, runeTree = false): Result<IRuneTree> {
@@ -475,6 +530,10 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
       } catch (cause) {
         return resultError(<RuneTreeError>cause); 
       }
+      const embeddedError = embeddedRuneSetError(parts, runeTree);
+      if (embeddedError) {
+        return resultError(embeddedError);
+      }
       const definition = expected.value.description.toRTJ(),
         schema = RUNETREE_SCHEMA;
       return factory({
@@ -499,6 +558,10 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
     return factory(composed, passOptions);
   }
 
+  const refused = embeddedRuleMismatch(expected.value.description, input);
+  if (refused) {
+    return refused;
+  }
   const loaded = factory(<RuneTreeJD>input, passOptions);
   if (!loaded.ok) {
     return loaded;
@@ -508,9 +571,5 @@ export function createExpectedDocument<Options>(input: unknown, options: unknown
     return compared;
   }
   const comparison = compared.value;
-  if (!comparison.equal) {
-    return failure(RuneTreeErrorCode.RUNESET_MISMATCH, "expect.mismatch",
-      {expected: comparison.expected, actual: comparison.actual}, comparison.path);
-  }
-  return loaded;
+  return comparison.equal ? loaded : mismatch(comparison);
 }

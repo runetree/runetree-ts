@@ -10,7 +10,7 @@ import {resultOk, resultError, RuneTreeError, RuneTreeErrorCode, ruleError} from
 import {portableRepresentation} from "./portable-representation.js";
 import {hasInvalidPortableOptions, parsePortableJson} from "./portable-json.js";
 export {DEFAULT_RAW_MAX_BYTES, RAW_MAX_BYTES_CEILING} from "./portable-json.js";
-import {hasExpectOptions,
+import {hasExpectOptions, resolveEnforcedTrackedRunes,
   type RuneSetVersionPolicy, type RuneTreeExpectMode, type RuneTreeExpectOptions} from "../runeset/rune-set-expect.js";
 import type {RuneModel, TypedRuneSet, TypedRuneTree} from "../runeset/typed-model.js";
 
@@ -45,9 +45,18 @@ function createPortableTree(input: unknown, options: StoredPortableOptions | und
       throw ruleError(RuneTreeErrorCode.CONFIG_ERROR, "options.portable");
     }
     const limits = resolveProcessingLimits(options?.limits),
-      snapshot = portableRepresentation(input, limits),
-      // The shared semantic path checks keys, definitions, metadata roles, storage.
-      expected = expectSettings(options);
+      expected = expectSettings(options),
+      resolveTracked = expected.expect !== undefined && expected.expectMode === "enforce"
+        ? () => {
+          const tracked = resolveEnforcedTrackedRunes(expected.expect, !stored);
+          if (!tracked.ok) {
+            throw tracked.error;
+          }
+          return tracked.value;
+        }
+        : undefined,
+      snapshot = portableRepresentation(input, limits, resolveTracked);
+    // The shared semantic path checks keys, definitions, metadata roles, storage.
     if (!stored) {
       return expected.expect !== undefined
         ? tryCreateRuneTree(snapshot, {limits, ...expected, expect: expected.expect})

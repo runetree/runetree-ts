@@ -9,7 +9,7 @@ keywords: [api, RuneTree, RuneData, RuneSet, Result, unwrap, tryParsePortableRun
 
 This curated reference covers the public application entry points of `runetree`. TypeScript declarations ship with the package. Import application APIs from `runetree`; use `runetree/extend` only for the [maintained extension protocol](../trees/extending.md). Unexported module paths and storage symbols are internal.
 
-This reference starts at 0.9.6. Use the [support policy](compatibility.md) for the supported baseline.
+This reference starts at 0.9.7. Use the [support policy](compatibility.md) for the supported baseline.
 
 ## Results and construction
 
@@ -42,7 +42,7 @@ This reference starts at 0.9.6. Use the [support policy](compatibility.md) for t
 | `tryLoadSchemaDocument(object, options?)` | `Result<SchemaDocument>` | `limits` |
 | `tryExtractSchemaDocument(object, options?)` | `Result<SchemaDocument>`; validates populated sources before detaching their schema | `limits` |
 | `exportSchemaDocument(schema)` | Detached `RuneTreeJD` with empty data; invalid handles throw | No options |
-| `tryInstantiateDataDocument(schema, records, options?)` | `Result<IRuneTree>` after validating complete numeric-ID initial nodes | `limits`, `expect`, `expectMode`, `versionPolicy` |
+| `tryInstantiateDataDocument(schema, data, options?)` | `Result<IRuneTree>` after validating complete numeric-ID initial nodes | `limits`, `expect`, `expectMode`, `versionPolicy` |
 
 `SchemaDocument` exposes `document` (the empty-data envelope) and `runeSet` (the validated definition). `expectMode` defaults to `"exact"` (alternative: `"enforce"`); `versionPolicy` defaults to `"exact"` (alternatives: `"ignore"` or a predicate). See [Saving, loading, and trust boundaries](../trees/persistence.md).
 
@@ -105,7 +105,7 @@ Do not interpret every successful boolean as "the value changed." For example, `
 
 | Group | Public exports and purpose |
 | --- | --- |
-| Identity helpers | `isStave(value)`, `isInfo(info, compact = false)`, `isLanguage(value)` return booleans; `makeIndexedStave(index)` formats an indexed key; `createInfoJD(name = "", compact = false)` creates metadata with a fresh UUID and timestamps |
+| Identity helpers | `isStave(value)`, `isInfo(info, compact = false)` (stored metadata: rejects the all-zero identity), `isLanguage(value)` return booleans; `makeIndexedStave(index)` formats an indexed key; `createInfoJD(name = "", compact = false)` creates metadata with a fresh UUID and timestamps |
 | Constants | `VERSION`, `RuneFieldType`, `RUNETREE_SCHEMA`, `RUNE_SET_SCHEMA`, `RUNESET_LIMITS`, `DEFAULT_PROCESSING_LIMITS`, `PROCESSING_LIMIT_CEILINGS`, `DEFAULT_RAW_MAX_BYTES`, `RAW_MAX_BYTES_CEILING` |
 | Errors | `RuneTreeError`, `RuneTreeErrorCode`, `ErrorArgs`, `ErrorContext`; see [Error rules](errors.md) |
 | JSON and Runes | `JDValue`, `JDRecord`, `JDArray`, `JDPrimitive`, `Info`, `RuneTreeJD`, `RuneSetJD`, `RuneJD`, `RuneFieldJD`, `RuneDataJD`; `*Input`/`RuneDataPatch` for construction and edits |

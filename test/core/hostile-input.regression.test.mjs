@@ -112,6 +112,42 @@ describe("constructors detach caller input after preflight", () => {
   });
 });
 
+describe("setKey validates the same value it stores", () => {
+  const numbers = () => {
+    const input = file();
+    input.runeSet.fields = [{id: 2, key: "value", type: "ary-num"}];
+    input.data[0].value = [1];
+    return new RuneTree(input);
+  };
+
+  test("a Proxy that changes between reads cannot store an invalid value", () => {
+    // Give the wrong type on each read in turn, so the result does not depend on how many copies setKey makes.
+    for (let badRead = 1; badRead <= 8; badRead += 1) {
+      const tree = numbers(), node = tree.data[0];
+      let reads = 0;
+      const hostile = new Proxy([5, 6], {get(target, key, receiver) {
+          if (key !== "0") {
+            return Reflect.get(target, key, receiver);
+          }
+          reads += 1;
+          return reads === badRead ? "invalid" : 5;
+        }}),
+        result = node.setKey("value", hostile);
+      expect(reads).toBeGreaterThan(0);
+      expect(node.getKey("value").value).toEqual(result.ok ? [5, 6] : [1]);
+      expect(node.isValid()).toBe(true);
+      expect(tryParsePortableRuneTree(JSON.stringify(tree.toRTJ())).ok).toBe(true);
+    }
+  });
+
+  test("a well-behaved Proxy is still accepted and detached", () => {
+    const tree = numbers(), node = tree.data[0], target = [7, 8];
+    expect(node.setKey("value", new Proxy(target, {})).ok).toBe(true);
+    target[0] = 9;
+    expect(node.getKey("value").value).toEqual([7, 8]);
+  });
+});
+
 describe("subscriber failures stay visible", () => {
   test("hosts without reportError log to console.error and still commit", () => {
     const original = globalThis.reportError, logged = vi.spyOn(console, "error").mockImplementation(() => {});

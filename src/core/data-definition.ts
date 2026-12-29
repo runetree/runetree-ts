@@ -4,17 +4,17 @@
 import {isArray} from "./aliases.js";
 import type {RuneDataJD} from "./interfaces.js";
 import {assertCoreSD, assertDataKeys} from "./restrict.js";
-import {isInfo} from "./validators.js";
-import {isStave} from "./field-types.js";
+import {isInfoInput} from "./validators.js";
+import {isNodeStave} from "./field-types.js";
 import {hasUniqKeys} from "../util/verify.js";
 import {isObjectOrFunction} from "../util/std-funcs.js";
 import {createValidError, ruleMessage} from "../util/error.js";
 
 function assertRecordInfo(inData: RuneDataJD): void {
   const info = inData.rtInfo;
-  if (info !== undefined && !isInfo(info, true)) {
-    // Compact metadata names must be valid keys; name that problem when it is the only one.
-    if (info && typeof info.name === "string" && !isStave(info.name) && isInfo({...info, name: inData.stave}, true)) {
+  if (info !== undefined && !isInfoInput(info, true)) {
+    // Compact metadata names must be valid record staves; name that problem when it is the only one.
+    if (info && typeof info.name === "string" && !isNodeStave(info.name) && isInfoInput({...info, name: inData.stave}, true)) {
       throw createValidError("record.info.name", {name: info.name}, "RuneData");
     }
     throw new Error(ruleMessage("record.info.invalid", {stave: inData.stave}));

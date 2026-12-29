@@ -1,13 +1,13 @@
 ---
 title: Browser integration
-description: Bundle the 0.9.6 packages with Vite, load original bytes against trusted rules, observe edits, and save RTJ.
+description: Bundle the 0.9.7 packages with Vite, load original bytes against trusted rules, observe edits, and save RTJ.
 section: guides
 keywords: [browser, vite, typescript, upload, download, subscribe]
 ---
 
 # Browser integration
 
-Use **`runetree@0.9.6`** with **`runetree-utils@0.9.6`**, the first supported beta baseline. Core provides the tree and strict loaders; the optional builder is imported from `runetree-utils/builder`. Both packages bundle for browsers without Node filesystem polyfills.
+Use **`runetree@0.9.7`** with **`runetree-utils@0.9.7`**, the first supported beta baseline. Core provides the tree and strict loaders; the optional builder is imported from `runetree-utils/builder`. Both packages bundle for browsers without Node filesystem polyfills.
 
 ## Run the current example
 
@@ -58,7 +58,7 @@ npm run measure
 npm run verify
 ```
 
-`build` checks TypeScript and builds the editor. `measure` builds the small-validation, editor, and full-namespace variants, pins package integrity, and nodes source/bundle hashes and compressed JavaScript sizes. `verify` uses installed Playwright Chromium to check those measured bytes, rejected edits, save/reopen, and JavaScript errors. If the pinned browser is missing, install it with `npx playwright install chromium` before verification.
+`build` checks TypeScript and builds the editor. `measure` builds the small-validation, editor, and full-namespace variants, pins package integrity, and records source/bundle hashes and compressed JavaScript sizes. `verify` uses installed Playwright Chromium to check those measured bytes, rejected edits, save/reopen, and JavaScript errors. If the pinned browser is missing, install it with `npx playwright install chromium` before verification.
 
 Generated `reports/bundles.json` and `reports/browser.json` identify the actual packages, browser, environment, source hashes, and results. Generated output is ignored. Report bytes, decimal kB (1,000 bytes), or KiB (1,024 bytes) explicitly. A new source or dependency change needs its own measurements; earlier results do not qualify this example.
 
@@ -75,6 +75,6 @@ Measured 2026-12-13 from the exact installed 0.9.6 packages on Windows x64, Node
 | Full core public namespace | 139,548 | 41,920 | 37,054 |
 | Prebuilt core ESM file | 141,412 | 42,198 | 37,183 |
 
-The matching [Chromium report](../../evidence/browser/0.9.6/browser.json) nodes all 13 checks passing in headless Chromium 148.0.7778.96. The [bundle report](../../evidence/browser/0.9.6/bundles.json) retains hashes, tools and measured bytes. These results describe this example and environment only.
+The matching [Chromium report](../../evidence/browser/0.9.6/browser.json) records all 13 checks passing in headless Chromium 148.0.7778.96. The [bundle report](../../evidence/browser/0.9.6/bundles.json) retains hashes, tools and measured bytes. These results describe this example and environment only; the example has not been measured with 0.9.7.
 
 Next: [Editing trees](../trees/editing.md) · [Persistence](../trees/persistence.md) · [Documentation index](../README.md).

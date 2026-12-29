@@ -229,7 +229,11 @@ export type RuneRecordInput<M extends RuneModel, E extends RuneKey<M>> = E exten
 
 /** A patch identifying a record by rune (stave is optional for path-addressed tree.updateBranch). */
 export type RuneRecordPatch<M extends RuneModel, E extends RuneKey<M>> = E extends RuneKey<M>
-  ? {readonly rune: E | (number extends RuneId<M, E> ? never : RuneId<M, E>); readonly stave?: string} & Partial<RuneFields<M, E>>
+  ? {
+    readonly rune: E | (number extends RuneId<M, E> ? never : RuneId<M, E>);
+    readonly stave?: string;
+    readonly rtInfo?: Info;
+  } & Partial<RuneFields<M, E>>
   : never;
 
 /** A record snapshot (node.data) or export (node[STORAGE_SNAPSHOT]()). */
@@ -266,7 +270,7 @@ export interface TypedRuneData<M extends RuneModel, E extends RuneKey<M> = RuneK
   getKey<K extends RuneFieldKey<M, E>>(dataKey: K): Result<RuneFieldRead<M, E, K>>;
   setKey<K extends RuneFieldKey<M, E>>(dataKey: K, value: RuneFieldWrite<M, E, K>): Result<boolean>;
   deleteKey(dataKey: OptionalRuneFieldKey<M, E>): Result<boolean>;
-  updateKeys(patch: {[K in RuneFieldKey<M, E>]?: RuneFieldWrite<M, E, K>}, overwrite?: boolean): Result<boolean>;
+  updateKeys(patch: {[K in RuneFieldKey<M, E>]?: RuneFieldWrite<M, E, K>} & {readonly rtInfo?: Info}, overwrite?: boolean): Result<boolean>;
   getBranch(childRef: string | number): Result<TypedRuneData<M, BranchRuneKey<M, E>>>;
   addBranch<const R extends RuneRecordInput<M, BranchRuneKey<M, E>>>(record: R & ExactRuneInput<M, R>):
   Result<TypedRuneData<M, InputRuneKey<M, R>>>;
@@ -319,7 +323,8 @@ export interface TypedRuneTreeDraft<M extends RuneModel>
   get(path: string): TypedRuneData<M>;
   deleteBranch(path: string): TypedRuneData<M>;
   set<K extends RuneFieldKey<M, RuneKey<M>>>(path: string, key: K, value: RuneFieldWrite<M, RuneKey<M>, K>): boolean;
-  update(path: string, patch: {[K in RuneFieldKey<M, RuneKey<M>>]?: RuneFieldWrite<M, RuneKey<M>, K>}, overwrite?: boolean): boolean;
+  update(path: string, patch: {[K in RuneFieldKey<M, RuneKey<M>>]?: RuneFieldWrite<M, RuneKey<M>, K>} & {readonly rtInfo?: Info},
+    overwrite?: boolean): boolean;
 }
 
 /** Infer a live input's semantic rune, retaining literal numeric IDs only when known. */

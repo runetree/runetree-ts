@@ -18,7 +18,7 @@ This index itself is repository-only in the initial published package. The [docu
 
 ## Names, keys and IDs
 
-Existing record `stave` values are retained. Display values describe the keyed node: animal names match `maple`/`cedar`, a `field_guide` has a field-guide title, recipes name their dishes, and spacecraft and vessels have fictional display names. Business IDs use explicit domain prefixes such as `ORDER`, `STATION`, `PATIENT` and `ASSET`. The same student keeps the same student ID across courses. The clinical nodes reuse a fictional patient identity across that patient's nodes.
+Existing node `stave` values are retained. Display values describe the keyed node: animal names match `maple`/`cedar`, a `field_guide` has a field-guide title, recipes name their dishes, and spacecraft and vessels have fictional display names. Business IDs use explicit domain prefixes such as `ORDER`, `STATION`, `PATIENT` and `ASSET`. The same student keeps the same student ID across courses. The clinical nodes reuse a fictional patient identity across that patient's nodes.
 
 These are invented examples. Identifiers with familiar formats, including ISBN-13 values with valid check digits, do not assert actual registration or ownership. Certificate nodes illustrate metadata rather than usable cryptographic credentials. No asset files, live services or external integrations are supplied by these documents.
 

@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-28T21:59:41.720Z",
+  "artifact": {
+    "name": "runetree",
+    "version": "0.9.7",
+    "sha256": "cf8c0a675cc6b78f40c49e3f898b81820b24a067985fb2c72634ccba56393cc9",
+    "integrity": "sha512-LOvAPjF7mYbrpaVI9G/HMf/Y/MZxvj154EQQNe0gBJdR9iW6CMnhjAyiml9PPM3gpJsMJefX8cgdQ1b0Nh8rzQ==",
+    "source": "tmp/ci/package/package.tgz"
+  },
+  "status": "passed",
+  "reports": [
+    {
+      "runtime": "bun",
+      "file": "bun.json",
+      "sha256": "d00d9ee611405e8052ae100f4e0a66f3dbc7d814da49b6a9f3ecb05b4b6999fd",
+      "status": "passed",
+      "summary": {
+        "expectedTargets": 2,
+        "passedTargets": 2,
+        "failedTargets": 0,
+        "unexecutedTargets": 0,
+        "passedChecks": 20,
+        "failedChecks": 0
+      }
+    },
+    {
+      "runtime": "deno",
+      "file": "deno.json",
+      "sha256": "8cdcfae5e336ed48aa7402dfd615ba6d46f3fdd1e4856d9ec7957c219cdf9279",
+      "status": "passed",
+      "summary": {
+        "expectedTargets": 2,
+        "passedTargets": 2,
+        "failedTargets": 0,
+        "unexecutedTargets": 0,
+        "passedChecks": 20,
+        "failedChecks": 0
+      }
+    }
+  ]
+}

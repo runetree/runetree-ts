@@ -64,7 +64,7 @@ import {copyFieldsJD, copyInfoJD, createInfoJD} from "../util/immutables.js";
 import {cloneJsonExact, initInfo} from "../util/verify.js";
 import {validateRecordIdentity} from "../core/restrict.js";
 import {DATAJD_WORDS, INDEXED_STAVE_PREFIX} from "../core/statics.js";
-import {isInfo, isRuneStoreValue} from "../core/validators.js";
+import {isInfoInput, isRuneStoreValue} from "../core/validators.js";
 import {asStoredRuneValidator, type IRune, type IRuneData} from "./class-interfaces.js";
 import {incrementalStructure} from "../tree/structure.js";
 import {UUID, isNil, jsonEqual} from "../util/std-funcs.js";
@@ -153,7 +153,7 @@ export class RuneData implements IRuneData {
         "new RuneData", [normalizedData.stave, runeRef.name], cause);
     }
     if (this.#runeRef.dataInfo) {
-      this.#rtInfo = (workData.rtInfo && isInfo(workData.rtInfo, true))
+      this.#rtInfo = (workData.rtInfo && isInfoInput(workData.rtInfo, true))
         ? initInfo(copyInfoJD(workData.rtInfo), true)
         : createInfoJD(workData.stave, true);
     }
@@ -411,7 +411,7 @@ export class RuneData implements IRuneData {
         if (!this.#storedInput) {
           assertRTData(dataJD);
         }
-        const normalized = normalizeDataInput(detachPreflighted(dataJD)), owner = restorationOwners.get(this);
+        const normalized = normalizeDataInput(detachPreflighted(dataJD));
         if (this.#runeRef.childKeys === "indexed" && normalized.stave === "rtIdxN") {
           // The append convenience assigns the stave, so a caller cannot supply metadata naming it.
           if (hasOwn(normalized, "rtInfo")) {
@@ -420,9 +420,7 @@ export class RuneData implements IRuneData {
           }
           normalized.stave = INDEXED_STAVE_PREFIX + (this.#branches?.length ?? 0);
         }
-        if (owner && typeof normalized?.rune === "string") {
-          resolveSymbolicRuneInput(owner.runeSet, normalized);
-        }
+        resolveSymbolicRuneInput(this.constructionRuneSet, normalized);
         return this.prepareAddBranch(normalized);
       } catch (cause: unknown) {
         return resultError(cause instanceof RuneTreeError ? cause : ruleError(RuneTreeErrorCode.DATA_STRUCTURE, "record.child.invalid",
@@ -625,7 +623,8 @@ export class RuneData implements IRuneData {
       try {
       // Input transformation: Capture the normalized stored value for replay rather than rerunning this callback.
         measureProcessing(value, limitsFor(this), "value", 0, true);
-        inValue = fieldValidator(fieldRef).input(value);
+        // Copy once before validation: a Proxy could otherwise return a different value when it is stored.
+        inValue = fieldValidator(fieldRef).input(cloneFieldValue(value));
       } catch (cause: unknown) {
         return resultError(this.#operationError(RuneTreeErrorCode.OPERATION_FAILED,
           "field.convert", {key: dataKey, type: fieldRef.type}, "setKey", [this.path], cause));
@@ -1016,7 +1015,7 @@ export class RuneData implements IRuneData {
     if (supplied === undefined) {
       return resultOk(tracked && !this.#rtInfo ? createInfoJD(this.#stave, true) : undefined);
     }
-    if (!supplied || typeof supplied !== "object" || isArray(supplied) || !isInfo(<Info>supplied, true)) {
+    if (!supplied || typeof supplied !== "object" || isArray(supplied) || !isInfoInput(<Info>supplied, true)) {
       return resultError(this.#operationError(RuneTreeErrorCode.INVALID_JD,
         "record.update.info-invalid", {stave: this.#stave}, "updateKeys", [this.path, "rtInfo"]));
     }

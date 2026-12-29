@@ -1,15 +1,32 @@
 ---
 title: Migration notes
-description: Upgrading between runetree releases — 0.9.5-beta.3 to 0.9.6 (expectation options, version predicates, synchronous manage, reorder diagnostics), 0.9.5-beta.2 to 0.9.5-beta.3 (per-record checks), and 0.9.4-alpha.1 to 0.9.5-beta.2, including the builder's move to runetree-utils/builder, constructor type inference, addBranch/deleteBranch/getRootStaves renames, leading-slash node.path, node-returning add operations, required record metadata in files, and rune/stave field constraints.
+description: Upgrading between runetree releases — 0.9.6 to 0.9.7 (stricter enforce mode, document metadata, isInfo), 0.9.5-beta.3 to 0.9.6 (expectation options, version predicates, synchronous manage, reorder diagnostics), 0.9.5-beta.2 to 0.9.5-beta.3 (per-record checks), and 0.9.4-alpha.1 to 0.9.5-beta.2, including the builder's move to runetree-utils/builder, constructor type inference, addBranch/deleteBranch/getRootStaves renames, leading-slash node.path, node-returning add operations, required record metadata in files, and rune/stave field constraints.
 section: releases
-keywords: [migration, beta, upgrade, 0.9.6, expect, expectMode, versionPolicy, reorderBranch, defineRuneSet, runetree-utils/builder, addBranch, deleteBranch, getRootStaves, inference, TypedRuneData, prepareAddBranch, rtInfo, dataInfo, setNameLang]
+keywords: [migration, beta, upgrade, 0.9.7, 0.9.6, expect, expectMode, versionPolicy, reorderBranch, defineRuneSet, runetree-utils/builder, addBranch, deleteBranch, getRootStaves, inference, TypedRuneData, prepareAddBranch, rtInfo, dataInfo, setNameLang]
 ---
 
 # Migration notes
 
-> **Historical record.** Earlier packages and contracts are unsupported. Current documentation starts at [0.9.6](../reference/compatibility.md); see [current evidence](../reference/evidence.md). Statements below retain their original dated applicability and do not establish current support or instructions.
+> **Historical record.** Earlier packages and contracts are unsupported. Current documentation starts at [0.9.7](../reference/compatibility.md); see [current evidence](../reference/evidence.md). Statements below retain their original dated applicability and do not establish current support or instructions.
 
 Each section covers one upgrade step; apply them in order when skipping releases. Every change is also listed in the [CHANGELOG](../../CHANGELOG.md). `runetree-utils` releases in lockstep with core: upgrade both to the same version.
+
+## 0.9.6 to 0.9.7
+
+```sh
+npm install --save-exact runetree@0.9.7 runetree-utils@0.9.7
+```
+
+Some input that 0.9.6 accepted is now rejected, mostly where RTJ v1 already required it:
+
+- **`expectMode: "enforce"` checks the embedded RuneSet.** A document whose embedded RuneSet is invalid on its own, such as an inheritance diamond or a Rune ID gap, fails with `doc.runeset.init`. Records-only input without a `runeSet` is unaffected.
+- **`enforce` requires node metadata.** Portable readers reject a node without `rtInfo` when its Rune has `dataInfo: true` in either the embedded RuneSet or `expect` (`record.info.required`). Earlier, a Rune tracked only by `expect` got generated metadata.
+- **Constructors need document metadata.** `new RuneTree` and `tryCreateRuneTree` reject a document whose `rtInfo` is missing or invalid (`doc.input`). `{name}` still creates new metadata.
+- **`isInfo` checks stored metadata only.** It returns `false` for the all-zero identity and, with `compact = true`, for reserved node names.
+- **Mismatch errors come first.** With `expect` in `"exact"` mode, a file with both different rules and invalid nodes now reports `expect.mismatch` instead of the node error.
+- **TypeScript.** `RuneTreeJD.data` is required. Patches for `updateBranch`, `updateKeys` and `draft.update` accept an optional `rtInfo`.
+- **Error messages.** Path segments that are not plain identifiers are quoted and unsafe characters escaped. `context.path` and `context.args` keep their values.
+- **Extension.** `resolveRuneSetRules` returns constraints in canonical export form, without no-op keywords or duplicate enum choices.
 
 ## 0.9.5-beta.3 to 0.9.6
 
@@ -30,12 +47,12 @@ npm install --save-exact runetree@0.9.6 runetree-utils@0.9.6
 
 - **Version predicates return booleans.** A `versionPolicy` function must return `true` or `false` synchronously. Other results fail with `options.version-policy.result`; a predicate that throws fails with `options.version-policy.failed` (both `config_error`) inside the returned `Result`.
 - **`manage()` callbacks are synchronous.** TypeScript now rejects a callback that returns a promise. At runtime such a callback still fails with `tree.manage.async`, and its rejected promise is handled rather than surfacing as an unhandled rejection.
-- **Reorder diagnostics.** Every invalid `reorderBranch` or draft `reorder` index fails with `tree.reorder.index` (`operation_illegal`, argument `max`), and `context.path` names the record. Previously negative and fractional indexes gave `tree.reorder.index` with `operation_failed`, and indexes past the end gave `tree.move.index`. Update code that matched either form.
-- **Placement checks.** Per-record placement validators reject a parent whose rune ID is not in the RuneSet (`structure.parent.unknown`, `data_structure`).
-- **Schema instantiation.** `tryInstantiateDataDocument` rejects accessors and symbol-keyed properties in candidate records instead of normalizing them, and applies processing budgets before copying.
+- **Reorder diagnostics.** Every invalid `reorderBranch` or draft `reorder` index fails with `tree.reorder.index` (`operation_illegal`, argument `max`), and `context.path` names the node. Previously negative and fractional indexes gave `tree.reorder.index` with `operation_failed`, and indexes past the end gave `tree.move.index`. Update code that matched either form.
+- **Placement checks.** Per-node placement validators reject a parent whose Rune ID is not in the RuneSet (`structure.parent.unknown`, `data_structure`).
+- **Schema instantiation.** `tryInstantiateDataDocument` rejects accessors and symbol-keyed properties in candidate nodes instead of normalizing them, and applies processing budgets before copying.
 - **Expected RuneSet caching.** An `expect` RuneSet is cached only when its whole object graph is frozen, so edits to nested rules of a shallow-frozen definition are honored on later loads.
 - **Performance.** Structural edits under large parents are much faster; no code changes are needed. See [Performance](../reference/performance.md#structural-edit-improvements).
-- **runetree-utils.** `runetree-utils@0.9.6` declares `runetree` as a `^0.9.6` peer dependency instead of an exact pin. Its TypeScript codegen now types `stave` as `` `rtIdx${number}` `` for runes that sit only under indexed parents, so records typed with the generated interfaces must use position keys there.
+- **runetree-utils.** `runetree-utils@0.9.6` declares `runetree` as a `^0.9.6` peer dependency instead of an exact pin. Its TypeScript codegen now types `stave` as `` `rtIdx${number}` `` for Runes that sit only under indexed parents, so nodes typed with the generated interfaces must use position keys there.
 
 ## 0.9.5-beta.2 to 0.9.5-beta.3
 

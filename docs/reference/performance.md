@@ -44,7 +44,7 @@ Reorder and rename improved similarly, while no-op and rejected-operation timing
 
 ## 1. Package & bundle footprint
 
-Runtime dependencies: **`0`**. Historical prebuilt bundle sizes for `runetree@0.9.4-alpha.1` (`node test/workload/measure-bundle.mjs`, decimal KB). Moving the builder out of core for the beta reduced the minified ESM bundle by 7,217 bytes (−5.0%). The `0.9.5-beta.2` archive's `dist/runetree.esm.js` is 139,677 bytes minified and 41,567 bytes with gzip -9; full beta sizes are recorded at release qualification:
+Runtime dependencies: **`0`**. Moving the builder out of core reduced the minified ESM bundle; for `runetree@0.9.7`, the prebuilt `dist/runetree.esm.js` is 143,120 bytes minified, 42,666 bytes with gzip -9, and 37,590 bytes with Brotli (0.9.6 was 141,412, 42,198 and 37,183; see [Browser integration](../guides/browser-integration.md#recorded-bundle-results)). Historical bundle sizes for `runetree@0.9.4-alpha.1` (`node test/workload/measure-bundle.mjs`, decimal KB):
 
 | Artifact | Format | Minified | Gzip (level 9) | Brotli (max) |
 | --- | --- | ---: | ---: | ---: |
@@ -89,7 +89,7 @@ Measured on the Chrome main thread using `dist/runetree.esm.js`:
 
 ## 4. Untrusted-input & adversarial rejection
 
-Historical alpha.1 measurement via `tryParsePortableRuneTree` (warm p50 / p95), retained without changing its recorded verdicts. In the supported 0.9.6 API, duplicate decoded JSON members report `duplicate_key`; the historical `json_conversion` cells below are not current diagnostics:
+Historical alpha.1 measurement via `tryParsePortableRuneTree` (warm p50 / p95), retained without changing its recorded verdicts. In the supported 0.9.7 API, duplicate decoded JSON members report `duplicate_key`; the historical `json_conversion` cells below are not current diagnostics:
 
 | Case | Input Size | Error Code | Node p50 / p95 | Chrome p50 / p95 |
 | --- | ---: | --- | ---: | ---: |

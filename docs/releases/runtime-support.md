@@ -7,13 +7,13 @@ keywords: [runtime, node, esm, require, smoke, ci, platform, linux, windows]
 
 # Supported runtimes
 
-> **Historical record.** Earlier packages and contracts are unsupported. Current documentation starts at [0.9.6](../reference/compatibility.md); see [current evidence](../reference/evidence.md). Statements below retain their original dated applicability and do not establish current support or instructions.
+> **Historical record.** Earlier packages and contracts are unsupported. Current documentation starts at [0.9.7](../reference/compatibility.md); see [current evidence](../reference/evidence.md). Statements below retain their original dated applicability and do not establish current support or instructions.
 
 Node.js 22.13 is the declared minimum for `runetree` (`engines.node` is `>=22.13`). Node 22.12 is outside the claimed range.
 
 `runetree/extend` is supported. On Node, the `require(ESM)` smoke entry verifies that `require()` and `import()` of `runetree` share the same module instance as `runetree/extend`. See [Extending RuneTree](../trees/extending.md) and [Compatibility](../reference/compatibility.md) for the maintained extension contract.
 
-The runtime evidence on this historical page identifies the published `0.9.4-alpha.1` archive. Current results are indexed in [0.9.6 evidence](../reference/evidence.md). Older smoke rows below do not identify that archive by digest and must not be used to qualify its bytes. Skipped or unavailable evidence is not a pass.
+The runtime evidence on this historical page identifies the published `0.9.4-alpha.1` archive. Current results are indexed in [0.9.7 evidence](../reference/evidence.md). Older smoke rows below do not identify that archive by digest and must not be used to qualify its bytes. Skipped or unavailable evidence is not a pass.
 
 ## Published artifact and documentation checks
 
@@ -23,7 +23,7 @@ The 2026-12-07 documentation pass independently installed that published version
 
 ## Focused Vite browser integration
 
-The [browser integration guide](../guides/browser-integration.md) records a Vite 8.3.8 / TypeScript 6.0.3 build against published `0.9.4-alpha.1` passing strict declaration checking and 13 checks in headless Chromium 148.0.7778.96 on Windows x64.
+The historical `0.9.4-alpha.1` Vite 8.3.8 / TypeScript 6.0.3 browser build passed strict declaration checking and 13 checks in headless Chromium 148.0.7778.96 on Windows x64. The [browser integration guide](../guides/browser-integration.md) records the later `0.9.6` measurements.
 
 ## Floor evidence for the published archive
 

@@ -1,6 +1,6 @@
 # RuneTree for AI agents
 
-Condensed orientation for the first supported beta: TypeScript core `0.9.6` and matching `runetree-utils@0.9.6`. Earlier versions are unsupported. No core API or contract changes are planned until further notice. For detail, follow `README.md` and `docs/`.
+Condensed orientation for the first supported beta: TypeScript core `0.9.7` and matching `runetree-utils@0.9.7`. Earlier versions are unsupported. No core API or contract changes are planned until further notice. For detail, follow `README.md` and `docs/`.
 
 The RTJ v1 file contract is frozen as `rtj-v1-2026-12-12` in `public-schemas`, independently of the API. Its freeze record pins the qualification evidence. Frozen bytes are never rewritten in place: a contract issue becomes an erratum or a new format version under the public-schemas maintenance policy, never a quiet library change. Preserve historical artifact and qualification evidence. None of this authorizes commits, tags, pushes or publication.
 

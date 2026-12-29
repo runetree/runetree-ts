@@ -7,7 +7,7 @@ keywords: [multipleOf, binary64, rounding, constraints, equivalence]
 
 # multipleOf implementation equivalence
 
-The TypeScript evaluator implements the adopted RTJ Scale-to-Integer policy. This note explains its ECMAScript formatter shortcut and the independent verification behind retaining it. The normative procedure remains in `public-schemas/spec/rtj/v1/candidate.md`, under “Adopted cross-library multipleOf policy”; the [alignment record](https://github.com/runetree/public-schemas/blob/main/conformance/notes/multipleof-cross-library-alignment.md) and [policy addendum](https://github.com/runetree/public-schemas/blob/main/conformance/notes/runetree-multipleof-policy-addendum.md) record its provenance. Neither this note nor the tests changes that policy.
+The TypeScript evaluator implements the adopted RTJ Scale-to-Integer policy. This note explains its ECMAScript formatter shortcut and the independent verification behind retaining it. The normative procedure remains in [candidate.md](https://github.com/runetree/public-schemas/blob/main/spec/rtj/v1/candidate.md), under “Adopted cross-library multipleOf policy”; the [alignment record](https://github.com/runetree/public-schemas/blob/main/conformance/notes/multipleof-cross-library-alignment.md) and [policy addendum](https://github.com/runetree/public-schemas/blob/main/conformance/notes/runetree-multipleof-policy-addendum.md) record its provenance. Neither this note nor the tests changes that policy.
 
 ## Why the digit shortcut applies here
 
@@ -28,7 +28,7 @@ This reasoning relies on ECMAScript's specified shortest Number conversion and t
 3. Form the scale and exact rational products, then explicitly round each to binary64 with nearest/ties-even behavior, including subnormal underflow and overflow. Exact arithmetic stops at each required binary64 rounding boundary; it does not replace the policy with exact-decimal divisibility.
 4. Round the decoded products to integers using exact quotient/remainder arithmetic and halfway ties toward positive infinity. Enforce scaled safe-integer bounds and a nonzero divisor, then evaluate a BigInt integer remainder. The both-safe-integer fast path uses an exact integer remainder too.
 
-The oracle has explicit controls for nearest/ties-even binary64 rounding, underflow/overflow, shortest decimal grids, and positive/negative halfway integer rounding. The production comparisons use `compileConstraints`, with additional portable loading, live-add atomicity, declaration-domain and JSON spelling checks. No private production helper is exported for testing, and the production arithmetic is unchanged.
+The oracle has explicit controls for nearest/ties-even binary64 rounding, underflow/overflow, shortest decimal grids, and positive/negative halfway integer rounding. The production comparisons exercise constraint evaluation with portable loading, live-add atomicity, declaration-domain, and JSON spelling checks. No private production helper is exported for testing, and the production arithmetic is unchanged.
 
 ## Scope and result
 

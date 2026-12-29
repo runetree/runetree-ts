@@ -9,7 +9,7 @@ import type {RuneTree} from "../classes/runetree.js";
 import type {MetadataChange, NodeLocation, StoredMutationDetails} from "./mutations.js";
 import type {RuneDataJD, RuneTreeJD} from "../core/interfaces.js";
 import type {RestorationBinding} from "./restoration.js";
-import {isRecordStave} from "../core/field-types.js";
+import {isNodeStave} from "../core/field-types.js";
 import {makeIndexedStave} from "../util/std-funcs.js";
 
 import {RuneTreeErrorCode, ruleError, ruleMessage} from "../util/error.js";
@@ -102,7 +102,7 @@ function relocate(target: RuneTreeJD, entries: Entry[], source: Entry,
 }
 
 function rename(entries: Entry[], source: Entry, key: string): void {
-  if (!isRecordStave(key)) {
+  if (!isNodeStave(key)) {
     throw ruleError(RuneTreeErrorCode.OPERATION_ILLEGAL, "tree.rename.key", undefined,
       {operation: "renameBranch", path: [source.before.path]});
   }

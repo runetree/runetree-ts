@@ -108,7 +108,7 @@ All edits enforce placement, fields, counts, and processing limits, and rejected
 `tree.subscribe(listener)` delivers committed state as one `RuneTreeCommitBatch` (with an ordered `revision`) per successful effective edit or transaction. Rejected edits, rolled-back transactions, and edits that change neither data nor metadata publish nothing. An equal-value field write can still update tracked node/ancestor metadata and emit a batch whose effect has `changesData: false`, while document `rtInfo.modified` stays unchanged.
 
 - **Delivery order:** Protected commit recorders run before public tree subscribers, which run before affected node subscribers (`node.subscribe(listener, {children: false})`; descendants are excluded by default and included only with `{children: true}`). Reentrant notifications are queued.
-- **Error isolation:** Subscriber exceptions are routed to `setObservationErrorHandler(handler?)` and never roll back a committed edit.
+- **Error isolation:** Subscriber exceptions are routed to `tree.setObservationErrorHandler(handler?)` and never roll back a committed edit.
 
 ### When `rtInfo.modified` updates
 
